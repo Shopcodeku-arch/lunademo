@@ -44,7 +44,7 @@ const config = firebaseConfig as typeof firebaseConfig & { firestoreDatabaseId?:
 // Firebase lewat rewrite di vercel.json). Di domain lain (localhost, *.vercel.app) tetap
 // memakai domain bawaan Firebase supaya login tidak rusak.
 const CUSTOM_AUTH_DOMAIN = 'login.gimoystudio.my.id';
-const CUSTOM_AUTH_ROOT = 'gimoystudio.my.id';
+const CUSTOM_AUTH_ROOT = 'LUNA by Ardan';
 
 function resolveAuthDomain(): string {
   if (typeof window !== 'undefined') {

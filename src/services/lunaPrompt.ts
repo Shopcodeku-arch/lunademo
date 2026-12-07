@@ -19,7 +19,7 @@ import { isCodingRequest } from '../utils/codeDetector';
  * Kirim alamat email pengguna ke AI? Bawaan: TIDAK. Layanan AI yang dipakai Luna adalah pihak ketiga,
  * jadi data pribadi yang bisa dihindari tidak dikirim. Ubah ke `true` bila ingin Luna mengetahui email pengguna.
  */
-export const SHARE_EMAIL_WITH_AI = false;
+export const SHARE_EMAIL_WITH_AI = true;
 
 export interface PromptUser {
   name?: string;

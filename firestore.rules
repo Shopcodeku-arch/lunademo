@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Kolom penguncian percakapan (locked / lockReason / lockedAt) harus berbentuk benar bila dikirim.
+    // Klien hanya pernah menulis locked: true (tidak pernah false).
+    function validLockFields(data) {
+      return (!('locked' in data) || data.locked == true)
+        && (!('lockReason' in data) || data.lockReason in ['jailbreak', 'seksual', 'berbahaya'])
+        && (!('lockedAt' in data) || data.lockedAt is number);
+    }
+
+    // Percakapan yang sudah dikunci tidak bisa dibuka lagi lewat klien: tanda locked, alasan, dan waktunya
+    // tidak boleh diubah atau dihapus setelah ditetapkan. (Obrolan baru tetap bebas dibuat; akun tidak terpengaruh.)
+    function lockKept(before, after) {
+      return before.get('locked', false) != true
+        || (after.get('locked', false) == true
+            && after.get('lockReason', null) == before.get('lockReason', null)
+            && after.get('lockedAt', null) == before.get('lockedAt', null));
+    }
+
+    // Test connection check on boot
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Percakapan yang dibagikan lewat tautan /s/{shareId}.
+    // - Siapa pun yang tahu ID-nya boleh membaca (get). ID acak 12 karakter, jadi tidak bisa ditebak/dilist.
+    // - Hanya pemilik yang boleh membuat, memperbarui, menghapus, dan melihat daftar tautannya sendiri.
+    match /sharedChats/{shareId} {
+      allow get: if true;
+      allow list: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['chatId', 'ownerUid', 'ownerName', 'title', 'model', 'createdAt', 'updatedAt', 'messages'])
+        && request.resource.data.messages is list
+        && request.resource.data.messages.size() <= 300;
+      allow update: if isOwner(resource.data.ownerUid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.keys().hasOnly(['chatId', 'ownerUid', 'ownerName', 'title', 'model', 'createdAt', 'updatedAt', 'messages'])
+        && request.resource.data.messages.size() <= 300;
+      allow delete: if isOwner(resource.data.ownerUid);
+    }
+
+    // Profil pengguna: hanya pemilik yang boleh membaca dan menulis (sebelumnya semua akun yang login bisa
+    // membaca profil akun lain, termasuk emailnya; aplikasi hanya pernah membaca profil milik sendiri).
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update, delete: if isOwner(userId);
+
+      // Sesi obrolan
+      match /chats/{chatId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && validLockFields(request.resource.data);
+        allow update: if isOwner(userId)
+          && validLockFields(request.resource.data)
+          && lockKept(resource.data, request.resource.data);
+        allow delete: if isOwner(userId);
+
+        // Pesan
+        match /messages/{messageId} {
+          allow read, write: if isOwner(userId);
+        }
+      }
+    }
+  }
+}

@@ -264,22 +264,14 @@
   }
 }
 
-/* Bilah atas kaca obsidian ungu */
+/* Bilah atas kaca transparan blur (terlihat saat pesan digulir di belakangnya, di HP maupun desktop) */
 .luna-glass {
-  background: linear-gradient(180deg, rgba(11, 8, 19, 0.84) 0%, rgba(8, 6, 14, 0.72) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  backdrop-filter: blur(18px) saturate(1.35);
+  background: linear-gradient(180deg, rgba(10, 7, 17, 0.54) 0%, rgba(7, 5, 11, 0.34) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.55);
+  backdrop-filter: blur(20px) saturate(1.55);
   box-shadow:
-    inset 0 1px 0 rgba(196, 181, 253, 0.08),
-    inset 0 -1px 0 rgba(167, 139, 250, 0.1),
-    0 8px 32px -12px rgba(0, 0, 0, 0.65);
-}
-@media (max-width: 767px) {
-  .luna-glass {
-    background: linear-gradient(180deg, rgba(11, 8, 19, 0.96) 0%, rgba(7, 5, 11, 0.94) 100%);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(196, 181, 253, 0.12);
 }
 
 /* ------------------------------------------------------------------
@@ -823,17 +815,17 @@
   line-height: 1.65;
 }
 
-/* --- Sorotan teks penting ala ChatGPT modern: bersih, terang, mudah dibaca --- */
-@keyframes softLavenderEmphasis {
+/* --- Sorotan & garis bawah untuk teks penting (dipulihkan dengan animasi sapuan halus) --- */
+@keyframes highlightSweep {
   from {
-    opacity: 0.82;
+    background-size: 0% 100%;
   }
   to {
-    opacity: 1;
+    background-size: 100% 100%;
   }
 }
 
-/* Saat streaming, teks tebal bersih & jelas */
+/* Saat streaming, teks tebal tetap bersih */
 .streaming-mode strong,
 .streaming-mode mark,
 .streaming-mode .important-highlight {
@@ -846,33 +838,46 @@
   font-weight: 700;
 }
 
-/* Setelah jawaban selesai: huruf tebal putih cerah tajam dengan aksen bawah ungu super tipis */
+/* Setelah jawaban selesai: teks penting ditandai stabilo garis bawah terang yang jelas & terbaca */
 .finished-mode strong,
 .finished-mode mark,
 .finished-mode .important-highlight,
 mark.important-highlight {
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(180deg, transparent 62%, rgba(139, 92, 246, 0.22) 62%, rgba(167, 139, 250, 0.18) 100%);
-  border-radius: 0.18rem;
-  padding: 0 0.08rem;
+  background-image: linear-gradient(
+    to top,
+    rgba(243, 232, 255, 0.92) 0,
+    rgba(196, 181, 253, 0.9) 2px,
+    rgba(167, 139, 250, 0.24) 2px,
+    rgba(139, 92, 246, 0.16) 44%,
+    transparent 44%
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 100%;
+  border-radius: 0.15rem;
+  padding: 0 0.12rem 0.08rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  animation: softLavenderEmphasis 0.35s ease-out both;
+  animation: highlightSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .finished-static strong,
 .finished-static mark,
 .finished-static .important-highlight {
   animation: none;
+  background-size: 100% 100%;
 }
 
 .finished-mode h1 strong,
 .finished-mode h2 strong,
 .finished-mode h3 strong {
   background: none;
+  background-image: none;
   padding: 0;
   color: #ffffff;
+  animation: none;
 }
 
 .finished-mode strong code,

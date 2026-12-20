@@ -1192,7 +1192,7 @@ export default function App() {
         data-busy={isLoading}
       >
         {/* Bilah atas */}
-        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-violet-300/[0.08] px-3 sm:px-4 md:px-6 pointer-events-auto">
+        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-3 sm:px-4 md:px-6 pointer-events-auto">
           <div className="flex min-w-0 items-center gap-3">
             {/* Tombol menu SVG animasi khusus tanpa background/bingkai */}
             <button

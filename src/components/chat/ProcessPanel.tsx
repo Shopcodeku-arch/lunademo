@@ -261,7 +261,7 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
   if (!list.length && !hasThinking) return null;
 
   const activePhase = live && !answering;
-  const expanded = activePhase || open;
+  const expanded = open;
   const thinkStep = list.find((s) => s.id === 'think');
   const thinkingNow = activePhase && hasThinking && (!thinkStep || thinkStep.status === 'active' || thinkStep.status === 'done');
   const doneCount = list.filter((s) => s.status === 'done').length;
@@ -302,28 +302,24 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
   }
 
   return (
-    <div className="mb-2.5 max-w-full" data-testid="process-panel">
-      {activePhase ? (
-        <div className="flex items-center gap-2 py-0.5 text-xs">{headerContent}</div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={expanded}
-          className="group -ml-1 flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/[0.04]"
-          title={expanded ? 'Tutup arsip berpikir' : 'Buka arsip berpikir'}
-        >
-          {headerContent}
-          <ChevronDown
-            className={`h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-neutral-300 ${
-              expanded ? 'rotate-180' : ''
-            }`}
-            aria-hidden="true"
-          />
-        </button>
-      )}
+    <div className="mb-2 max-w-full" data-testid="process-panel">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={expanded}
+        className="group -ml-1.5 flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/[0.04]"
+        title={expanded ? 'Tutup arsip proses' : 'Lihat arsip proses'}
+      >
+        {headerContent}
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-neutral-300 ${
+            expanded ? 'rotate-180' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
 
-      {/* Accordion halus untuk isi proses & arsip berpikir */}
+      {/* Accordion halus untuk isi proses & arsip berpikir (tertutup rapi secara default) */}
       <div className="luna-collapse" data-open={expanded ? 'true' : 'false'}>
         <div>
           <div className="mt-1.5 border-l border-violet-400/20 pl-3 pb-0.5">

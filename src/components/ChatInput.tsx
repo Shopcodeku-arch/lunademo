@@ -507,14 +507,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative flex flex-col rounded-[26px] border bg-gradient-to-b from-[#151023]/95 to-[#0f0b1a]/95 backdrop-blur-md transition-all duration-200 ${
+        className={`relative flex flex-col rounded-[24px] border bg-[#120e1b]/92 transition-colors duration-200 ${
           isDragging
-            ? 'border-violet-400/70 shadow-[0_0_0_3px_rgba(139,92,246,0.2),0_18px_40px_-16px_rgba(124,58,237,0.5)]'
-            : 'border-violet-300/[0.11] shadow-[0_14px_38px_-16px_rgba(0,0,0,0.8)] focus-within:border-violet-400/45 focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.12),0_18px_44px_-16px_rgba(109,40,217,0.35)]'
+            ? 'border-violet-400/50 bg-[#171224]/95'
+            : 'border-white/[0.09] focus-within:border-white/[0.18]'
         }`}
       >
         {isDragging && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[26px] bg-[#140e24]/92 text-sm font-medium text-violet-100">
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[24px] bg-[#140f21]/92 text-sm font-medium text-neutral-100">
             Lepaskan untuk melampirkan
           </div>
         )}
@@ -623,7 +623,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={onStopGeneration}
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white text-[#120c21] shadow-[0_0_20px_-4px_rgba(255,255,255,0.45)] hover:bg-violet-100 active:scale-90 transition-all"
+              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-neutral-200 text-[#120c21] hover:bg-white active:scale-90 transition-all"
               title="Hentikan jawaban"
               aria-label="Hentikan jawaban"
             >
@@ -634,15 +634,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               type="button"
               onClick={handleSend}
               disabled={!canSubmit}
-              className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-200 ${
+              className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-150 ${
                 canSubmit
-                  ? 'bg-gradient-to-tr from-violet-600 via-purple-500 to-fuchsia-400 text-white shadow-[0_8px_22px_-6px_rgba(139,92,246,0.75)] hover:brightness-110 active:scale-90'
+                  ? 'bg-[#6f52c2] text-white hover:bg-[#7d60d1] active:scale-90'
                   : 'bg-white/[0.06] text-neutral-500 cursor-not-allowed'
               }`}
               title={fileReading || imageBusy ? 'Menyiapkan lampiran...' : 'Kirim pesan'}
               aria-label="Kirim pesan"
             >
-              <ArrowUp className="h-[18px] w-[18px] stroke-[2.5]" />
+              <ArrowUp className="h-[18px] w-[18px] stroke-[2.25]" />
             </button>
           )}
         </div>

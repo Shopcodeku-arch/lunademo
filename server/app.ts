@@ -122,7 +122,7 @@ app.post(['/api/ai/chat', '/ai/chat'], async (req, res) => {
     if (!upstream.ok && upstream.status === 400 && aiOptions.maxTokens === undefined) {
       const peek = await upstream.clone().text().catch(() => '');
       if (/max[_ ]?tokens/i.test(peek)) {
-        aiOptions.maxTokens = 16_000;
+        aiOptions.maxTokens = 32_000;
         upstream = await requestOverchat(sent, controller.signal, aiOptions);
       }
     }

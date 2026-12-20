@@ -11,15 +11,14 @@ import { detectFileKind, fileExtension, type FileKind } from './fileType';
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 /**
- * Batas teks per berkas yang diteruskan ke AI (±80 ribu token). Dokumen yang lebih panjang tetap dibaca sampai batas ini
- * dan ditandai "dipotong" dengan jujur; jendela konteks model memang terbatas, tetapi obrolannya sendiri tidak.
+ * Batas teks per berkas yang diteruskan ke AI (diselaraskan dengan batas penyimpanan dokumen 400K karakter).
  */
-export const MAX_DOC_CHARS = 240_000;
+export const MAX_DOC_CHARS = 400_000;
 
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024; // batas isi satu entri ZIP setelah dibuka (anti "zip bomb")
 const MAX_ZIP_ENTRIES = 5000;
 const MAX_PDF_PAGES = 500;
-const TEXT_READ_BYTES = 1024 * 1024;
+const TEXT_READ_BYTES = 2 * 1024 * 1024;
 
 export interface FileReadResult {
   kind: FileKind;
@@ -385,10 +384,10 @@ async function readXlsx(blob: Blob): Promise<FileReadResult> {
   const parts: string[] = [];
   let used = 0;
   let truncated = false;
-  for (const sheet of sheets.slice(0, 20)) {
+  for (const sheet of sheets.slice(0, 50)) {
     const xml = await readEntryText(blob, entries, sheet.path);
     if (xml === null) continue;
-    const rows = extractSheetRows(xml, ctx, 2000, 80);
+    const rows = extractSheetRows(xml, ctx, 5000, 120);
     const block = `## Lembar: ${sheet.name} (${rows.length} baris terbaca)\n${rows.join('\n')}`;
     parts.push(block);
     used += block.length;
@@ -397,7 +396,7 @@ async function readXlsx(blob: Blob): Promise<FileReadResult> {
       break;
     }
   }
-  if (sheets.length > 20) truncated = true;
+  if (sheets.length > 50) truncated = true;
   const capped = capText(parts.join('\n\n'));
   return { kind: 'excel', ...capped, truncated: capped.truncated || truncated, pages: sheets.length };
 }
@@ -686,16 +685,16 @@ async function readZipArchive(blob: Blob): Promise<FileReadResult> {
   const entries = (await readZipDirectory(blob)).filter((e) => !e.name.endsWith('/'));
   const visible = entries.filter((e) => !SKIP_IN_ZIP.test(e.name) && !/(^|\/)\.DS_Store$/.test(e.name));
 
-  const lines = visible.slice(0, 300).map((e) => `- ${e.name} (${e.size} B)`);
+  const lines = visible.slice(0, 1000).map((e) => `- ${e.name} (${e.size} B)`);
   let text = `Isi arsip (${visible.length} berkas${entries.length > visible.length ? `, ${entries.length - visible.length} berkas bawaan seperti node_modules/.git disembunyikan` : ''}):\n${lines.join('\n')}`;
-  if (visible.length > 300) text += `\n... dan ${visible.length - 300} berkas lainnya`;
+  if (visible.length > 1000) text += `\n... dan ${visible.length - 1000} berkas lainnya`;
 
   const priority = (name: string) =>
     /(^|\/)(readme|package\.json|pyproject\.toml|requirements\.txt|tsconfig\.json)/i.test(name) ? 0 : 1;
   const readable = visible
     .filter((e) => {
       const kind = detectFileKind(e.name);
-      return (kind === 'text' || kind === 'code' || kind === 'data' || kind === 'csv') && e.size <= 200 * 1024;
+      return (kind === 'text' || kind === 'code' || kind === 'data' || kind === 'csv') && e.size <= 512 * 1024;
     })
     .sort((a, b) => priority(a.name) - priority(b.name) || naturalCompare(a.name, b.name));
 
@@ -706,7 +705,7 @@ async function readZipArchive(blob: Blob): Promise<FileReadResult> {
       break;
     }
     try {
-      const body = new TextDecoder('utf-8').decode(await readZipEntry(blob, e, 200 * 1024));
+      const body = new TextDecoder('utf-8').decode(await readZipEntry(blob, e, 512 * 1024));
       if (body.includes('\u0000')) continue;
       text += `\n\n--- ${e.name} ---\n${body}`;
     } catch {

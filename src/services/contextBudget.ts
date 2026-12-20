@@ -9,8 +9,8 @@
  */
 import type { AiMessage, ContentPart } from './aiTypes';
 
-/** Perkiraan token yang dipakai (karakter / 3 untuk teks Indonesia + kode; sengaja konservatif). */
-export const CONTEXT_BUDGET_TOKENS = 90_000;
+/** Perkiraan token yang dipakai (karakter / 3 untuk teks Indonesia + kode). Bila server menolak terlalu besar, anggaran diturunkan otomatis. */
+export const CONTEXT_BUDGET_TOKENS = 160_000;
 const IMAGE_TOKENS = 1_500;
 const MESSAGE_OVERHEAD = 6;
 const REPLY_RESERVE = 2_000;

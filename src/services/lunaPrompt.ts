@@ -227,9 +227,10 @@ export function buildLunaSystemPrompt(opts: PromptOptions): string {
       : 'Jangan menulis blok <luna_think>; langsung jawab.\n\n');
 
   p +=
-    '[JAWABAN PANJANG]\n' +
-    '- Tulis jawaban selengkap yang dibutuhkan; jangan menyingkat dengan "...", "dan seterusnya", atau "sisanya sama". Tidak ada batas panjang untukmu: bila jawaban terpotong, sistem akan memintamu melanjutkan dari kata terakhir — saat itu lanjutkan persis dari sana, tanpa menyapa ulang dan tanpa mengulang bagian sebelumnya.\n' +
-    '- Setelah kalimat terakhir jawabanmu yang benar-benar selesai, tulis <<LUNA_SELESAI>> di baris sendiri (tepat sekali, dan hanya di akhir). Jangan menulisnya bila jawabanmu belum selesai.\n\n';
+    '[JAWABAN PANJANG & KODE UTUH]\n' +
+    '- Tulis jawaban dan kode 100% LENGKAP dari baris pertama sampai terakhir; dilarang keras menyingkat, memotong, atau memakai placeholder seperti "...", "// sisa kode sama", "/* dilanjutkan */", atau "dan seterusnya".\n' +
+    '- Tidak ada batas panjang untukmu: bila jawaban terpotong di tengah, sistem akan memintamu melanjutkan tepat dari kata terakhir — lanjutkan persis dari sana tanpa menyapa ulang, tanpa mengulang bagian sebelumnya, dan tanpa menutup blok kode sebelum seluruh berkas selesai.\n' +
+    '- Setelah kalimat terakhir jawabanmu dan semua blok kode benar-benar ditutup rapi, tulis <<LUNA_SELESAI>> di baris sendiri (tepat sekali, dan hanya di akhir). Jangan pernah menulisnya bila masih ada kode atau penjelasan yang belum selesai.\n\n';
 
   p +=
     '[FORMAT] Markdown yang rapi: paragraf pendek, daftar atau tabel hanya bila membantu, dan blok kode dengan penanda bahasa. Huruf tebal secukupnya untuk istilah kunci. Jangan memakai tag HTML mentah di luar blok kode.';

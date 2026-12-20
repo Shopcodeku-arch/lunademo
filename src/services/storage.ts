@@ -22,7 +22,7 @@ import { deleteAllSharesForOwner, deleteSharesForChat } from './shareChat';
  * -------------------------------------------------------------------------- */
 
 const CACHE_PREFIX = 'luna_chats_';
-const LOCAL_TEXT_CAP = 20_000;
+const LOCAL_TEXT_CAP = 150_000;
 const LOCAL_DATA_URL_CAP = 100_000;
 
 function cacheKey(user: UserProfile): string {

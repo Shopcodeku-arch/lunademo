@@ -34,10 +34,10 @@ export { buildLunaSystemPrompt } from './lunaPrompt';
 
 const AI_ENDPOINT = '/api/ai/chat';
 
-/** Batas pengaman untuk satu jawaban yang disambung: ±24 bagian. Jauh di atas kebutuhan jawaban terpanjang. */
-const MAX_PASSES = 24;
-/** Bagian awal jawaban yang tidak lagi dikirim ulang sebagai konteks saat menyambung (akhirnya selalu utuh). */
-const PARTIAL_CONTEXT_CHARS = 60_000;
+/** Batas pengaman untuk satu jawaban yang disambung: ±40 bagian agar proyek/kode sangat panjang tidak terpotong. */
+const MAX_PASSES = 40;
+/** Bagian akhir jawaban yang dikirim ulang sebagai konteks saat menyambung (dipertahankan sangat besar agar kode utuh). */
+const PARTIAL_CONTEXT_CHARS = 120_000;
 /** Jumlah gambar riwayat yang dikirim ulang; server membatasi 3 gambar per permintaan dan hosting membatasi ukuran body. */
 const MAX_HISTORY_IMAGES = 2;
 const MAX_REQUEST_IMAGE_CHARS = 3_000_000;
@@ -498,6 +498,7 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
 
   while (true) {
     const isFirst = passNo === 1;
+    doneMarker = false;
     const startLen = existing.length;
     const fenceBefore = isFirst ? null : getOpenFence(existing);
     let pending = '';
@@ -616,20 +617,22 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
     const progress = existing.length - startLen;
     stalled = !isFirst && progress < 4 ? stalled + 1 : 0;
 
-    // Perlukah menyambung?
+    // Perlukah menyambung? Jangan pernah berhenti saat blok kode masih terbuka.
     const reason = sse.finishReason;
+    const openCode = endsInsideCodeBlock(existing);
     let wantMore: boolean;
-    if (doneMarker) wantMore = false;
+    if (reason === 'content_filter') wantMore = false;
+    else if (openCode) wantMore = true;
+    else if (doneMarker) wantMore = false;
     else if (reason === 'length') wantMore = true;
-    else if (reason === 'content_filter') wantMore = false;
-    else if (reason === 'stop') wantMore = passNo <= 2 && endsInsideCodeBlock(existing);
-    else wantMore = cut || !sse.sawDone || endsInsideCodeBlock(existing);
+    else if (reason === 'stop') wantMore = false;
+    else wantMore = cut || !sse.sawDone;
 
     if (!wantMore) {
       finishedCleanly = !cut && reason !== 'content_filter';
       break;
     }
-    if (stalled >= 2 || passNo >= MAX_PASSES) {
+    if (stalled >= 3 || passNo >= MAX_PASSES) {
       interrupted = true;
       break;
     }
@@ -643,9 +646,9 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
 
     let next: Response | null = null;
     let contBudget = budget;
-    for (let attempt = 0; attempt < 3 && !next; attempt++) {
+    for (let attempt = 0; attempt < 4 && !next; attempt++) {
       const extra = estimateTokens(partial) + estimateTokens(cont.userPrompt) + 400;
-      const rebuilt = buildAiMessages({ ...baseInput, think: false, budget: Math.max(6_000, contBudget - extra) });
+      const rebuilt = buildAiMessages({ ...baseInput, think: false, budget: Math.max(8_000, contBudget - extra) });
       const messages = rebuilt.messages.slice();
       if (partial.trim()) messages.push({ id: generateUUID(), role: 'assistant', content: partial });
       messages.push({ id: generateUUID(), role: 'user', content: cont.userPrompt });
@@ -656,13 +659,24 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
         } else {
           const failure = await readFailure(r);
           if (isContextLengthError(failure.status, failure.detail)) {
-            contBudget = Math.floor(contBudget * 0.6);
+            contBudget = Math.floor(contBudget * 0.65);
+            continue;
+          }
+          if ([429, 500, 502, 503, 504].includes(failure.status) && attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, 900 * (attempt + 1)));
             continue;
           }
           break;
         }
       } catch (err: any) {
-        if (signal?.aborted || err?.name === 'AbortError') aborted = true;
+        if (signal?.aborted || err?.name === 'AbortError') {
+          aborted = true;
+          break;
+        }
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, 900 * (attempt + 1)));
+          continue;
+        }
         break;
       }
     }

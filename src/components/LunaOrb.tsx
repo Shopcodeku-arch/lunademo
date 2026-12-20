@@ -22,12 +22,17 @@ export const LunaOrb: React.FC<LunaOrbProps> = ({ size = 0.32, className = '', a
   return (
     <span
       aria-hidden="true"
-      className={`lw ${animated ? 'lw-animated' : ''} ${className}`}
-      style={{ fontSize: dim, width: '1em', height: '1em' }}
+      className={`lw-wrap ${animated ? 'lw-wrap-active' : ''} ${className}`}
+      style={{ width: dim + 6, height: dim + 6 }}
     >
-      {Array.from({ length: BAR_COUNT }, (_, i) => (
-        <span key={i} className="lw-bar" />
-      ))}
+      <span
+        className={`lw ${animated ? 'lw-animated' : ''}`}
+        style={{ fontSize: dim * 0.78, width: '1em', height: '1em' }}
+      >
+        {Array.from({ length: BAR_COUNT }, (_, i) => (
+          <span key={i} className="lw-bar" />
+        ))}
+      </span>
     </span>
   );
 };

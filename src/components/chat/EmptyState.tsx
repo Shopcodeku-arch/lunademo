@@ -74,22 +74,25 @@ const Greeting: React.FC<{ text: string }> = ({ text }) => {
       <h1
         aria-label={text}
         data-testid="greeting"
-        className={`relative w-full font-semibold tracking-tight text-neutral-50 [overflow-wrap:anywhere] ${greetingSize(text.length)}`}
+        className={`relative w-full font-bold tracking-tight [overflow-wrap:anywhere] ${greetingSize(text.length)}`}
       >
         <span aria-hidden="true" className="invisible block">
           {text}
         </span>
-        <span aria-hidden="true" className="absolute inset-x-0 top-0">
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 bg-gradient-to-r from-white via-violet-100 to-purple-300 bg-clip-text text-transparent"
+        >
           {typed}
           {!done && (
-            <span className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-pulse rounded-full bg-violet-400" />
+            <span className="ml-1.5 inline-block h-[0.78em] w-[3px] translate-y-[0.06em] animate-pulse rounded-full bg-gradient-to-b from-fuchsia-300 to-violet-500" />
           )}
         </span>
       </h1>
       <div className="min-h-[34px] sm:min-h-[50px]">
         {done && (
-          <h2 className="msg-in text-xl font-medium leading-snug tracking-tight text-neutral-400 sm:text-3xl">
-            Bagaimana Luna dapat membantu Anda hari ini?
+          <h2 className="msg-in text-xl font-medium leading-snug tracking-tight text-neutral-400/90 sm:text-[28px]">
+            Apa yang ingin kita kerjakan hari ini?
           </h2>
         )}
       </div>
@@ -115,8 +118,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
         <Greeting text={`${timeGreeting()}, ${name}`} />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
-        <span className={`rounded-full border px-2.5 py-1 font-semibold ${MODEL_CHIP[model.id]}`}>{model.name}</span>
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span className={`font-semibold ${MODEL_CHIP[model.id].split(' ').find((c) => c.startsWith('text-')) ?? 'text-violet-300'}`}>
+          {model.name}
+        </span>
+        <span className="text-neutral-700" aria-hidden="true">·</span>
         <span className="text-neutral-400">{model.description}</span>
       </div>
 
@@ -127,23 +133,25 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
             <motion.button
               key={`${model.id}-${idx}`}
               type="button"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: 0.15 + idx * 0.06 }}
+              transition={{ duration: 0.28, delay: 0.12 + idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.985 }}
               onClick={() => void onSendPrompt(item.prompt)}
-              className="group flex flex-col justify-between rounded-2xl border border-neutral-800/80 bg-[#16151d]/90 p-3.5 text-left shadow-sm transition-colors duration-200 hover:border-neutral-700 hover:bg-[#211f2b] sm:p-4"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-violet-300/[0.08] bg-gradient-to-br from-[#171126]/85 via-[#110c1c]/80 to-[#0d0916]/90 p-3.5 text-left shadow-[0_10px_28px_-16px_rgba(0,0,0,0.75)] transition-all duration-200 hover:border-violet-400/30 hover:from-[#1f1635]/90 hover:to-[#130d22]/95 sm:p-4"
             >
               <div className="flex w-full items-start justify-between">
-                <span className="rounded-xl bg-neutral-900/80 p-2 sm:p-2.5">
+                <span className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-2 transition-transform duration-200 group-hover:scale-105 sm:p-2.5">
                   <Icon className={`h-5 w-5 ${tint}`} />
                 </span>
-                <ArrowRight className="h-4 w-4 text-neutral-400 opacity-0 transition-all group-hover:translate-x-1 group-hover:text-violet-400 group-hover:opacity-100" />
+                <ArrowRight className="h-4 w-4 text-violet-300/70 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
               </div>
-              <div className="mt-2.5 sm:mt-3">
-                <div className="break-words text-[13px] font-semibold text-neutral-100 group-hover:text-white sm:text-sm">{item.title}</div>
-                <div className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-neutral-400 sm:mt-1">{item.subtitle}</div>
+              <div className="mt-3">
+                <div className="break-words text-[13.5px] font-semibold text-neutral-100 group-hover:text-white sm:text-sm">
+                  {item.title}
+                </div>
+                <div className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">{item.subtitle}</div>
               </div>
             </motion.button>
           );
@@ -151,8 +159,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
       </div>
 
       <p className="mt-4 flex items-center gap-1.5 text-xs text-neutral-500">
-        <Paperclip className="h-3.5 w-3.5 shrink-0" />
-        Bisa juga lampirkan gambar, PDF, Word, Excel, atau PowerPoint — Luna akan membacanya.
+        <Paperclip className="h-3.5 w-3.5 shrink-0 text-violet-400/70" />
+        Lampirkan gambar, PDF, Word, Excel, atau PowerPoint untuk dianalisis langsung oleh Luna.
       </p>
     </div>
   );

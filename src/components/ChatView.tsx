@@ -339,7 +339,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-[#1a1922]/95 text-neutral-200 shadow-lg shadow-black/40 backdrop-blur transition-colors hover:bg-[#25232f] hover:text-white active:scale-90"
+              className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-violet-300/20 bg-[#150f24]/95 text-violet-100 shadow-[0_10px_28px_-8px_rgba(124,58,237,0.55)] backdrop-blur-md transition-all hover:border-violet-400/45 hover:bg-[#1f1636] hover:text-white active:scale-90"
               aria-label="Gulir ke pesan terbaru"
               title="Ke pesan terbaru"
             >

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, Bookmark, Loader2, RefreshCw, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, Bookmark, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { Link, navigate } from '../utils/router';
 import { setPageMeta } from '../utils/pageMeta';
 import {
@@ -14,6 +14,7 @@ import {
   dropBadChapters,
   isBad,
   komikApi,
+  komikProxyUrl,
 } from './komikApi';
 import { libraryStore, useLibraryState } from './libraryStorage';
 
@@ -32,34 +33,35 @@ const parseLang = (search: string): KomikLang => (new URLSearchParams(search).ge
 /* ------------------------------ Bagian kecil ------------------------------ */
 
 const Cover: React.FC<{ src?: string; alt: string; className?: string }> = ({ src, alt, className = '' }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (!src || failed) {
+  const [mode, setMode] = useState<'direct' | 'proxy' | 'failed'>('direct');
+  useEffect(() => setMode('direct'), [src]);
+  if (!src || mode === 'failed') {
     return (
-      <div className={`grid place-items-center bg-[#1a1922] text-neutral-500 ${className}`}>
-        <BookOpen className="h-8 w-8" />
+      <div className={`grid place-items-center bg-gradient-to-br from-[#1b162a] to-[#110e19] text-neutral-500 ${className}`}>
+        <BookOpen className="h-8 w-8 text-violet-400/50" />
       </div>
     );
   }
+  const resolved = mode === 'proxy' ? komikProxyUrl(src) : src;
   return (
     <img
-      src={src}
+      src={resolved}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`bg-[#1a1922] object-cover ${className}`}
+      onError={() => setMode((m) => (m === 'direct' ? 'proxy' : 'failed'))}
+      className={`bg-[#14111d] object-cover ${className}`}
     />
   );
 };
 
 const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
-  <div role="alert" className="mx-auto mt-10 max-w-md rounded-2xl border border-rose-800/60 bg-rose-950/40 p-5 text-center">
+  <div role="alert" className="mx-auto mt-10 max-w-md rounded-2xl border border-rose-500/25 bg-gradient-to-b from-rose-950/45 to-[#120e19] p-5 text-center">
     <p className="text-sm leading-relaxed text-rose-100">{message}</p>
     {onRetry && (
       <button
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-rose-900/80 px-4 py-2 text-xs font-medium text-white hover:bg-rose-800"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-rose-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-500 active:scale-95"
       >
         <RefreshCw className="h-3.5 w-3.5" /> Coba lagi
       </button>
@@ -67,17 +69,18 @@ const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ message
   </div>
 );
 
-const Credit: React.FC = () => <p className="mt-12 border-t border-white/5 pt-5 text-center text-[11px] leading-relaxed text-neutral-500">{CREDIT}</p>;
+const Credit: React.FC = () => <p className="mt-12 border-t border-white/[0.06] pt-5 text-center text-[11px] leading-relaxed text-neutral-500">{CREDIT}</p>;
 
 const KomikCard: React.FC<{ item: KomikItem; lang: KomikLang }> = ({ item, lang }) => (
   <Link
     to={`/perpustakaan/komik/${item.id}${langQuery(lang)}`}
     className="group block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
   >
-    <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 bg-[#16151d] shadow-lg shadow-black/30 transition-transform duration-300 group-hover:-translate-y-1 group-active:scale-[0.98]">
-      <Cover src={item.cover} alt={`Sampul ${item.title}`} className="h-full w-full" />
+    <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#14111d] shadow-lg shadow-black/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:border-violet-400/35 group-hover:shadow-violet-950/40 group-active:scale-[0.98]">
+      <Cover src={item.cover} alt={`Sampul ${item.title}`} className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
     </div>
-    <h3 className="mt-2.5 break-words text-[14px] font-semibold leading-snug text-neutral-100 group-hover:text-white">{item.title}</h3>
+    <h3 className="mt-2.5 break-words text-[14px] font-semibold leading-snug text-neutral-100 transition-colors group-hover:text-violet-100">{item.title}</h3>
     {item.tags.length > 0 && <p className="mt-0.5 break-words text-[11px] leading-snug text-neutral-400">{item.tags.slice(0, 3).join(' · ')}</p>}
   </Link>
 );
@@ -264,8 +267,18 @@ export const KomikCatalog: React.FC = () => {
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder="Cari judul komik..."
                 aria-label="Cari judul komik"
-                className="h-10 w-full rounded-full border border-neutral-800 bg-[#16151d] pl-10 pr-4 text-base text-neutral-200 outline-none placeholder:text-neutral-500 focus:border-violet-500/70 sm:text-sm"
+                className="h-10 w-full rounded-full border border-white/[0.08] bg-[#13101b] pl-10 pr-9 text-base text-neutral-200 outline-none placeholder:text-neutral-500 focus:border-violet-500/60 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
+              {qInput && (
+                <button
+                  type="button"
+                  onClick={() => setQInput('')}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {SORTS.map((s) => (
@@ -407,11 +420,9 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
             {[manga.author, manga.year, manga.status].filter(Boolean).join(' · ')}
           </p>
           {manga.tags.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {manga.tags.map((t) => (
-                <span key={t} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-neutral-300">{t}</span>
-              ))}
-            </div>
+            <p className="mt-2.5 text-xs leading-relaxed text-violet-200/75">
+              {manga.tags.join(' · ')}
+            </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             {readLink && (
@@ -456,11 +467,24 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
           )}
         </div>
         {chapters.length === 0 ? (
-          <p className="mt-6 text-sm leading-relaxed text-neutral-400">
-            {data.chapters.length > 0
-              ? 'Semua bab komik ini gagal dimuat gambarnya, jadi disembunyikan. Silakan pilih komik lain.'
-              : `Belum ada bab yang bisa dibaca di sini untuk bahasa ini.${lang === 'id' ? ' Coba pilih English di halaman katalog.' : ''}`}
-          </p>
+          <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#13101b] p-5 text-sm leading-relaxed text-neutral-300">
+            <p>
+              {data.chapters.length > 0
+                ? 'Semua bab komik ini gagal dimuat gambarnya, jadi disembunyikan. Silakan pilih komik lain.'
+                : data.fallbackLang
+                  ? `Belum ada bab dalam ${lang === 'id' ? 'Bahasa Indonesia' : 'Bahasa Inggris'}, tetapi tersedia dalam ${data.fallbackLang === 'en' ? 'English' : 'Bahasa Indonesia'}.`
+                  : `Belum ada bab yang bisa dibaca di sini untuk bahasa ini.${lang === 'id' ? ' Coba pilih English di halaman katalog.' : ''}`}
+            </p>
+            {data.fallbackLang && (
+              <Link
+                to={`/perpustakaan/komik/${manga.id}${langQuery(data.fallbackLang)}`}
+                className="mt-3.5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95"
+              >
+                Buka versi {data.fallbackLang === 'en' ? 'English' : 'Bahasa Indonesia'}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
         ) : (
           <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#16151d]">
             {shown.map((c) => (
@@ -603,10 +627,24 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   const [altIdx, setAltIdx] = useState(0); // 0 = versi utama, 1.. = versi lain dari grup berbeda
   const hq = lib.komikHq; // pilihan kualitas diingat antar bab
   const setHq = (on: boolean) => libraryStore.setKomikHq(on);
+  const [progressPct, setProgressPct] = useState(0);
   const autoRefreshes = useRef(0);
   const handledGen = useRef(-1); // putaran muat-ulang terakhir yang sudah diproses
   const reloadRef = useRef(0);
   reloadRef.current = reload;
+
+  // Indikator progres baca di bagian atas layar
+  useEffect(() => {
+    const scroller = document.querySelector('main');
+    if (!scroller) return;
+    const onScroll = () => {
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      setProgressPct(max > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)) : 0);
+    };
+    onScroll();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [pages, chapterId]);
 
   // Berpindah bab: reset cadangan
   useEffect(() => {
@@ -725,11 +763,32 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
     });
   }, [pages, id, chapterId, detail, current, label, lang]);
 
-  const go = (c: KomikChapter | null) => c && navigate(`/perpustakaan/komik/${id}/${c.id}${langQuery(lang)}`);
+  const go = useCallback(
+    (c: KomikChapter | null) => c && navigate(`/perpustakaan/komik/${id}/${c.id}${langQuery(lang)}`),
+    [id, lang]
+  );
   const selected = visibleChapters.find((c) => current && sameChapter(c, current));
+
+  // Navigasi bab dengan tombol panah kiri/kanan di keyboard
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft' && prev) go(prev);
+      else if (e.key === 'ArrowRight' && next) go(next);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [prev, next, go]);
 
   return (
     <div className="-mx-4 sm:-mx-6">
+      <div className="pointer-events-none fixed inset-x-0 top-16 z-40 h-[2px] bg-white/[0.04]" aria-hidden="true">
+        <div
+          className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-purple-300 transition-[width] duration-150 ease-out"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
       <div className="mx-auto max-w-3xl px-4 pb-3 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <Link to={`/perpustakaan/komik/${id}${langQuery(lang)}`} className="inline-flex min-w-0 items-start gap-1.5 text-xs text-neutral-400 hover:text-white">
@@ -773,7 +832,10 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
         <div className="mx-auto max-w-3xl bg-black/30">
           {(hq ? pages.pagesHQ : pages.pages).map((src, i) => {
             const other = (hq ? pages.pages : pages.pagesHQ)[i];
-            const sources = other && other !== src ? [src, other] : [src];
+            const sources = [src];
+            if (other && other !== src) sources.push(other);
+            sources.push(komikProxyUrl(src));
+            if (other && other !== src) sources.push(komikProxyUrl(other));
             return <PageImage key={`${effectiveId}-${reload}-${hq}-${i}`} sources={sources} index={i} gen={reload} onAllFailed={requestRefresh} onRetry={forceRefresh} />;
           })}
         </div>

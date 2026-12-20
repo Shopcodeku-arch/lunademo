@@ -12,7 +12,7 @@ import {
 } from './overchat.js';
 import { resolveTikTok, parseSafeMediaUrl, safeFileName } from './tiktok.js';
 import { buildRealtimeContext } from './realtime.js';
-import { KomikError, listKomik, getKomik, getChapterPages } from './komik.js';
+import { KomikError, listKomik, getKomik, getChapterPages, parseSafeKomikImageUrl } from './komik.js';
 import { COVER_SOURCES, resolveCover } from './covers.js';
 import { resolveGeo } from './geo.js';
 import { checkSafety, typedTextOf } from '../src/shared/safety.js';
@@ -469,6 +469,44 @@ const komikHandler =
       res.status(status).json({ error: err?.message || 'Gagal memuat data komik', broken: err instanceof KomikError ? err.broken : false });
     }
   };
+
+app.get(['/api/library/komik/img', '/library/komik/img'], async (req, res) => {
+  const target = parseSafeKomikImageUrl(String(req.query.url || '').trim());
+  if (!target) return res.status(400).send('URL gambar tidak valid');
+
+  const controller = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
+
+  try {
+    const upstream = await fetch(target, {
+      headers: {
+        'User-Agent': 'LunaAI-Library/1.0 (+https://luna.gimoystudio.my.id)',
+        Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    });
+    if (!upstream.ok) return res.status(upstream.status === 404 ? 404 : 502).send('Gagal mengambil gambar');
+    const type = upstream.headers.get('content-type') || 'image/jpeg';
+    if (!/^image\//i.test(type)) return res.status(415).send('Respons bukan gambar');
+
+    res.status(200);
+    res.setHeader('Content-Type', type);
+    const len = upstream.headers.get('content-length');
+    if (len) res.setHeader('Content-Length', len);
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    if (!upstream.body) return res.end();
+    const stream = Readable.fromWeb(upstream.body as any);
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
+  } catch {
+    if (controller.signal.aborted) return;
+    if (!res.headersSent) res.status(502).send('Gagal memuat gambar komik');
+    else res.destroy();
+  }
+});
 
 app.get(
   ['/api/library/komik/chapter/:chapterId', '/library/komik/chapter/:chapterId'],

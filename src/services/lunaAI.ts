@@ -520,18 +520,20 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
       append(add);
     };
 
+    const emitThinking = (chunk: string) => {
+      if (!isFirst || !chunk) return;
+      if (!thinkStarted) {
+        chunk = chunk.replace(/^\s+/, '');
+        if (!chunk) return;
+        thinkStarted = true;
+        step('think', 'start');
+      }
+      thinking += chunk;
+      options.onThinking?.(chunk);
+    };
+
     const parser = new LunaStreamParser({
-      onThinking: (chunk) => {
-        if (!isFirst) return;
-        if (!thinkStarted) {
-          chunk = chunk.replace(/^\s+/, ''); // buang baris kosong setelah <luna_think>
-          if (!chunk) return;
-          thinkStarted = true;
-          step('think', 'start');
-        }
-        thinking += chunk;
-        options.onThinking?.(chunk);
-      },
+      onThinking: emitThinking,
       onAnswer: (chunk) => {
         if (isFirst) startWrite();
         if (merged) append(chunk);
@@ -548,7 +550,10 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
       },
     });
 
-    const sse = new SseReader({ onText: (token) => parser.push(token) });
+    const sse = new SseReader({
+      onText: (token) => parser.push(token),
+      onReasoning: emitThinking,
+    });
     let cut = false;
     let idleStalled = false;
     const reader = res!.body!.getReader();

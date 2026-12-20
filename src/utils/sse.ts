@@ -5,6 +5,7 @@
 
 export interface SseEvents {
   onText: (text: string) => void;
+  onReasoning?: (text: string) => void;
   onFinish?: (reason: string) => void;
   onDone?: () => void;
   onError?: (message: string) => void;
@@ -23,7 +24,7 @@ export class SseReader {
 
   push(chunk: string): void {
     this.buffer += chunk;
-    const lines = this.buffer.split('\n');
+    const lines = this.buffer.split(/\r?\n/);
     this.buffer = lines.pop() ?? '';
     for (const line of lines) this.line(line);
   }
@@ -35,33 +36,49 @@ export class SseReader {
   }
 
   private line(raw: string): void {
-    const line = raw.trim();
-    if (!line || line.startsWith(':') || !line.startsWith('data:')) return;
-    const json = line.slice(5).trim();
-    if (!json) return;
-    if (json === '[DONE]') {
-      this.sawDone = true;
-      this.handlers.onDone?.();
-      return;
-    }
-    let parsed: any;
-    try {
-      parsed = JSON.parse(json);
-    } catch {
-      return; // potongan JSON belum lengkap
-    }
-    this.events++;
-    const choice = parsed?.choices?.[0];
-    const token = choice?.delta?.content ?? choice?.text;
-    if (typeof token === 'string' && token) this.handlers.onText(token);
-    const reason = choice?.finish_reason;
-    if (typeof reason === 'string' && reason) {
-      this.finishReason = reason;
-      this.handlers.onFinish?.(reason);
-    }
-    if (parsed?.error) {
-      this.error = typeof parsed.error === 'string' ? parsed.error : parsed.error?.message || 'Galat dari server AI';
-      this.handlers.onError?.(this.error);
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith(':') || !trimmed.startsWith('data:')) return;
+    // Sebagian server (termasuk Overchat) kadang menggabungkan beberapa "data: {...}" dalam satu baris tanpa newline
+    const frames = trimmed.split(/(?<=}|\])\s*data:/).map((part, idx) => (idx === 0 ? part.slice(5) : part).trim());
+    for (const json of frames) {
+      if (!json) continue;
+      if (json === '[DONE]') {
+        this.sawDone = true;
+        this.handlers.onDone?.();
+        continue;
+      }
+      let parsed: any;
+      try {
+        parsed = JSON.parse(json);
+      } catch {
+        // potongan JSON belum lengkap — abaikan
+        continue;
+      }
+      this.events++;
+
+      // Native Overchat reasoning stream: { event: "response.reasoning_summary.delta", data: { delta: "..." } }
+      if (parsed?.event === 'response.reasoning_summary.delta') {
+        const r = parsed?.data?.delta ?? parsed?.data?.text;
+        if (typeof r === 'string' && r) this.handlers.onReasoning?.(r);
+        continue;
+      }
+
+      const choice = parsed?.choices?.[0];
+      // Standar reasoning_content / reasoning (DeepSeek / OpenAI-compatible)
+      const reasoning = choice?.delta?.reasoning_content ?? choice?.delta?.reasoning;
+      if (typeof reasoning === 'string' && reasoning) this.handlers.onReasoning?.(reasoning);
+
+      const token = choice?.delta?.content ?? choice?.text;
+      if (typeof token === 'string' && token) this.handlers.onText(token);
+      const reason = choice?.finish_reason;
+      if (typeof reason === 'string' && reason) {
+        this.finishReason = reason;
+        this.handlers.onFinish?.(reason);
+      }
+      if (parsed?.error) {
+        this.error = typeof parsed.error === 'string' ? parsed.error : parsed.error?.message || 'Galat dari server AI';
+        this.handlers.onError?.(this.error);
+      }
     }
   }
 }

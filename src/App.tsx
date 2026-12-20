@@ -1165,7 +1165,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-[100dvh] max-h-[100dvh] w-full fixed inset-0 overflow-hidden bg-[#0d0c12] text-[#e9e7f0] font-sans overscroll-none">
+    <div className="flex h-[100dvh] max-h-[100dvh] w-full fixed inset-0 overflow-hidden bg-[#07050b] text-[#eeeaf7] font-sans overscroll-none">
       {/* Bilah sisi: riwayat obrolan dan info pengguna */}
       <Sidebar
         isOpen={isSidebarOpen}
@@ -1192,39 +1192,92 @@ export default function App() {
         data-busy={isLoading}
       >
         {/* Bilah atas */}
-        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-3 sm:px-4 md:px-6 pointer-events-auto">
+        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-violet-300/[0.08] px-3 sm:px-4 md:px-6 pointer-events-auto">
           <div className="flex min-w-0 items-center gap-3">
-            {/* Tombol menu: tiga garis berubah jadi X */}
+            {/* Tombol menu SVG animasi khusus: garis asimetris berubah halus jadi X bercahaya ungu */}
             <button
+              type="button"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-neutral-300 transition-all duration-300 hover:bg-white/[0.07] hover:text-white active:scale-90 cursor-pointer"
+              className={`group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-92 cursor-pointer ${
+                isSidebarOpen
+                  ? 'border-violet-400/35 bg-gradient-to-br from-violet-600/20 to-purple-900/25 shadow-[0_0_20px_-6px_rgba(139,92,246,0.6)]'
+                  : 'border-white/[0.09] bg-gradient-to-br from-white/[0.05] to-violet-500/[0.03] hover:border-violet-400/30 hover:from-violet-500/15 hover:to-purple-700/10'
+              }`}
               title={isSidebarOpen ? 'Tutup Bilah Sisi' : 'Buka Bilah Sisi'}
               aria-label="Toggle Menu"
               aria-expanded={isSidebarOpen}
             >
-              <div className="relative w-4 h-3.5 flex flex-col justify-between items-center pointer-events-none">
-                <span
-                  className={`h-[2px] w-4 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-center ${
-                    isSidebarOpen ? 'rotate-45 translate-y-[5px] bg-violet-400' : 'bg-current'
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-[20px] w-[20px] overflow-visible"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="lunaMenuGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#e9d5ff" />
+                    <stop offset="55%" stopColor="#a78bfa" />
+                    <stop offset="100%" stopColor="#7c3aed" />
+                  </linearGradient>
+                </defs>
+                {/* Bingkai sudut tipis saat hover */}
+                <path
+                  d="M4 9V6.5C4 5.12 5.12 4 6.5 4H9M20 15V17.5C20 18.88 18.88 20 17.5 20H15"
+                  stroke="url(#lunaMenuGrad)"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                  className={`transition-all duration-300 ${
+                    isSidebarOpen ? 'opacity-65 scale-95' : 'opacity-0 group-hover:opacity-45'
+                  }`}
+                  style={{ transformOrigin: '12px 12px' }}
+                />
+                {/* Garis atas */}
+                <path
+                  d={isSidebarOpen ? 'M6.5 6.5L17.5 17.5' : 'M4.5 7.25H19.5'}
+                  stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
+                  strokeWidth={isSidebarOpen ? '2' : '1.9'}
+                  strokeLinecap="round"
+                  className="text-neutral-200 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white"
+                />
+                {/* Garis tengah asimetris dengan aksen titik bintang ungu */}
+                <path
+                  d="M4.5 12H14.5"
+                  stroke="url(#lunaMenuGrad)"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isSidebarOpen
+                      ? 'opacity-0 -translate-x-2'
+                      : 'opacity-100 group-hover:translate-x-[1.5px]'
                   }`}
                 />
-                <span
-                  className={`h-[2px] w-4 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isSidebarOpen ? 'opacity-0 scale-x-0' : 'bg-current opacity-100'
+                <circle
+                  cx="18.25"
+                  cy="12"
+                  r="1.35"
+                  fill="#c4b5fd"
+                  className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isSidebarOpen ? 'opacity-0 scale-0' : 'opacity-90 group-hover:opacity-100 group-hover:scale-125'
                   }`}
+                  style={{ transformOrigin: '18.25px 12px' }}
                 />
-                <span
-                  className={`h-[2px] w-4 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-center ${
-                    isSidebarOpen ? '-rotate-45 -translate-y-[5px] bg-violet-400' : 'bg-current'
-                  }`}
+                {/* Garis bawah */}
+                <path
+                  d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4.5 16.75H16.5'}
+                  stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
+                  strokeWidth={isSidebarOpen ? '2' : '1.9'}
+                  strokeLinecap="round"
+                  className="text-neutral-300 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-violet-100"
                 />
-              </div>
+              </svg>
             </button>
 
             {/* Nama merek */}
-            <div className="flex min-w-0 items-baseline gap-2 select-none">
-              <span className="text-[22px] font-semibold tracking-tight leading-none text-neutral-50">Luna</span>
-              <span className="hidden min-[420px]:inline text-[11px] sm:text-xs text-violet-300/70 font-medium">
+            <div className="flex min-w-0 items-center gap-2.5 select-none">
+              <span className="bg-gradient-to-r from-white via-violet-100 to-purple-300 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
+                Luna
+              </span>
+              <span className="hidden min-[440px]:inline text-[11px] sm:text-xs text-violet-300/65 font-medium whitespace-nowrap">
                 oleh Gimoy Studio
               </span>
             </div>
@@ -1234,10 +1287,10 @@ export default function App() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={startNewChat}
-              className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.07] hover:border-white/20 cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 rounded-full border border-violet-300/15 bg-gradient-to-r from-violet-600/15 to-purple-500/10 px-3.5 py-1.5 text-xs font-medium text-neutral-100 transition-all duration-200 hover:border-violet-400/35 hover:from-violet-600/25 hover:to-purple-500/20 active:scale-95 cursor-pointer whitespace-nowrap"
               title="Buat Obrolan Baru"
             >
-              <Plus className="h-3.5 w-3.5 text-violet-400" />
+              <Plus className="h-3.5 w-3.5 text-violet-300" />
               <span>Obrolan Baru</span>
             </button>
 
@@ -1245,7 +1298,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={copyChatAddress}
-                className="hidden sm:grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-300 transition-all hover:bg-white/[0.08] hover:text-violet-300 active:scale-90 cursor-pointer"
+                className="hidden sm:grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
                 title={addressCopied ? 'Alamat chat tersalin' : 'Salin alamat chat'}
                 aria-label="Salin alamat chat"
                 data-testid="copy-chat-address"
@@ -1258,7 +1311,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openShare(viewChat.id)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-300 transition-all hover:bg-white/[0.08] hover:text-violet-300 active:scale-90 cursor-pointer"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
                 title="Bagikan obrolan ini"
                 aria-label="Bagikan obrolan ini"
               >
@@ -1270,11 +1323,11 @@ export default function App() {
               <div className="flex items-center gap-1.5">
                 {/* Profil: hanya tampilan, tidak bisa diklik */}
                 <div
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1 sm:pr-3 select-none cursor-default"
+                  className="flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] p-1 sm:pr-3 select-none cursor-default"
                   title={`${currentUser.displayName} (${currentUser.email || currentUser.username})`}
                 >
-                  <UserAvatar user={currentUser} className="h-7 w-7" ringClassName="ring-1 ring-violet-400/40" />
-                  <span className="hidden md:inline max-w-[8rem] break-words text-xs font-semibold text-neutral-200">
+                  <UserAvatar user={currentUser} className="h-7 w-7" ringClassName="ring-1 ring-violet-400/45" />
+                  <span className="hidden md:inline max-w-[8rem] truncate text-xs font-semibold text-neutral-200">
                     {currentUser.displayName.split(' ')[0]}
                   </span>
                 </div>
@@ -1283,7 +1336,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsSettingsModalOpen(true)}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-300 transition-all hover:bg-white/[0.08] hover:text-violet-300 active:scale-90 cursor-pointer"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
                   title="Edit profil & pengaturan"
                   aria-label="Edit profil dan pengaturan"
                 >

@@ -37,6 +37,12 @@ export interface KomikDetail {
   manga: KomikItem;
   chapters: KomikChapter[];
   lang: KomikLang;
+  fallbackLang?: KomikLang;
+}
+
+/** Alamat proxy gambar komik untuk cadangan jika CDN MangaDex diblokir jaringan pengguna. */
+export function komikProxyUrl(url: string): string {
+  return `/api/library/komik/img?url=${encodeURIComponent(url)}`;
 }
 
 export interface KomikPages {

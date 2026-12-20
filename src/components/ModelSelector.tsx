@@ -26,7 +26,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({ selectedModel, onS
       role="radiogroup"
       aria-label="Pilih model Luna"
       aria-disabled={disabled || undefined}
-      className={`flex max-w-full items-center gap-0.5 rounded-2xl border border-neutral-800 bg-[#17161e] p-1 shadow-sm transition-opacity ${
+      className={`flex max-w-full items-center gap-0.5 rounded-2xl border border-violet-300/[0.08] bg-[#100c1a]/90 p-1 shadow-sm backdrop-blur-sm transition-opacity ${
         disabled ? 'opacity-60' : ''
       } ${className}`}
     >
@@ -42,8 +42,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({ selectedModel, onS
             disabled={disabled}
             onClick={() => onSelectModel(model.id)}
             title={disabled ? 'Tunggu Luna selesai menjawab untuk berganti model' : `${model.name} — ${model.description}`}
-            className={`relative flex min-w-0 select-none items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs transition-colors active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 sm:px-3 ${
-              selected ? 'font-semibold text-white' : 'text-neutral-400 hover:bg-[#1f1d28] hover:text-neutral-200'
+            className={`relative flex min-w-0 select-none items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 sm:px-3 ${
+              selected ? 'font-semibold text-white' : 'text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200'
             }`}
           >
             {selected && (
@@ -59,11 +59,6 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({ selectedModel, onS
               <span className="sm:hidden">{model.short}</span>
               <span className="hidden sm:inline">{model.name}</span>
             </span>
-            {selected && (
-              <span className="relative hidden rounded-md bg-black/25 px-1.5 py-0.5 text-[10px] font-medium text-neutral-300 md:inline-block">
-                {model.badge}
-              </span>
-            )}
           </button>
         );
       })}

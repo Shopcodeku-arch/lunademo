@@ -101,6 +101,7 @@ export interface KomikItem {
   year?: number | null;
   tags: string[];
   author?: string;
+  hasChapters?: boolean;
 }
 
 export interface KomikChapter {
@@ -159,6 +160,82 @@ function pick(obj: Record<string, string> | undefined, prefs: string[]): string 
   return Object.values(obj)[0] || '';
 }
 
+/** Bersihkan tautan markdown mentah, blok trailer, dan garis pemisah agar sinopsis enak dibaca. */
+function cleanDescription(raw: string): string {
+  if (!raw) return '';
+  let text = raw.replace(/\r\n/g, '\n');
+  // Potong bagian tautan trailer/eksternal setelah garis "---"
+  const ruleIdx = text.search(/\n\s*---+\s*\n/);
+  if (ruleIdx > 60) text = text.slice(0, ruleIdx);
+  text = text
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return text.slice(0, 1200);
+}
+
+/** Validasi URL gambar MangaDex untuk proxy aman (mencegah SSRF). */
+export function parseSafeKomikImageUrl(raw: string): URL | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase();
+  if (host === 'uploads.mangadex.org' || host.endsWith('.mangadex.network')) return u;
+  return null;
+}
+
+const AVAIL_TTL = 30 * 60_000;
+const availCache = new Map<string, { ok: boolean; at: number }>();
+
+async function hasReadableChapter(id: string, lang: KomikLang): Promise<boolean | null> {
+  const key = `${id}|${lang}`;
+  const hit = availCache.get(key);
+  if (hit && Date.now() - hit.at < AVAIL_TTL) return hit.ok;
+  try {
+    const url = new URL(`${API}/manga/${id}/feed`);
+    url.searchParams.append('translatedLanguage[]', lang);
+    url.searchParams.append('contentRating[]', 'safe');
+    url.searchParams.append('includeExternalUrl', '0');
+    url.searchParams.append('limit', '1');
+    const res = await fetch(url, {
+      headers: { 'User-Agent': UA, Accept: 'application/json' },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (res.status === 429 || !res.ok) return null;
+    const j = await res.json();
+    const ok = (j?.total ?? 0) > 0 && Array.isArray(j?.data) && j.data.length > 0;
+    availCache.set(key, { ok, at: Date.now() });
+    if (!ok) availCache.set(`${id}|${lang}:empty`, { ok: false, at: Date.now() });
+    return ok;
+  } catch {
+    return null;
+  }
+}
+
+async function filterAvailableManga(items: any[], lang: KomikLang): Promise<any[]> {
+  if (!VERIFY || items.length === 0) return items;
+  const out: Array<{ m: any; keep: boolean }> = new Array(items.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(5, items.length) }, async () => {
+    while (cursor < items.length) {
+      const i = cursor++;
+      const m = items[i];
+      const ok = await hasReadableChapter(m.id, lang);
+      // Hanya sembunyikan bila API memastikan total = 0; bila timeout/429 tetap tampilkan agar katalog tidak kosong
+      out[i] = { m, keep: ok !== false };
+    }
+  });
+  await Promise.all(workers);
+  return out.filter((x) => x?.keep).map((x) => x.m);
+}
+
 export function normalizeManga(m: any, lang: KomikLang, coverSize: 256 | 512 = 256): KomikItem {
   const a = m?.attributes || {};
   const prefs = [lang, 'id', 'en'];
@@ -177,7 +254,7 @@ export function normalizeManga(m: any, lang: KomikLang, coverSize: 256 | 512 = 2
   return {
     id: m.id,
     title,
-    description: pick(a.description, prefs).slice(0, 1200),
+    description: cleanDescription(pick(a.description, prefs)),
     cover: coverFile ? `https://uploads.mangadex.org/covers/${m.id}/${coverFile}.${coverSize}.jpg` : undefined,
     status: a.status,
     year: a.year ?? null,
@@ -256,8 +333,12 @@ export async function listKomik(opts: {
   }
 
   const json = await md('/manga', params);
+  const candidates = (json.data || []).filter((m: any) => !isBadManga(m.id));
+  const healthy = q ? candidates : await filterAvailableManga(candidates, lang);
+  // Bila semua judul di batch ini ternyata kosong (DMCA/takedown), tetap kembalikan kandidat asli agar tidak layar kosong
+  const finalRaw = healthy.length > 0 ? healthy : candidates;
   return {
-    items: (json.data || []).filter((m: any) => !isBadManga(m.id)).map((m: any) => normalizeManga(m, lang)),
+    items: finalRaw.map((m: any) => normalizeManga(m, lang)),
     total: json.total ?? 0,
     offset,
     limit,
@@ -299,9 +380,15 @@ export async function getKomik(id: string, langInput?: string) {
   }
   const all = normalizeChapters(feed);
   const chapters = dropBrokenChapters(all);
-  // Tidak ada satu pun bab yang bisa dibaca (semua eksternal / rusak): sembunyikan dari katalog
-  if (chapters.length === 0) markBadManga(id);
-  return { manga: normalizeManga(m, lang, 512), chapters, lang };
+  let fallbackLang: KomikLang | undefined;
+  // Bila bahasa yang dipilih tidak punya bab yang bisa dibaca, cek bahasa lain agar pembaca dapat tombol pindah cepat
+  if (chapters.length === 0) {
+    const other: KomikLang = lang === 'id' ? 'en' : 'id';
+    const otherOk = await hasReadableChapter(id, other);
+    if (otherOk) fallbackLang = other;
+    else markBadManga(id);
+  }
+  return { manga: normalizeManga(m, lang, 512), chapters, lang, fallbackLang };
 }
 
 export async function getChapterPages(chapterId: string) {

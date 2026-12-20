@@ -386,19 +386,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside inert={!isOpen} data-open={isOpen} aria-label="Riwayat percakapan" className="luna-sidebar">
         <div className="luna-sidebar-inner">
-          <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-4 border-b border-neutral-800/60 pt-[env(safe-area-inset-top)] box-content">
+          <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-violet-300/[0.07] pt-[env(safe-area-inset-top)] box-content">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center select-none">
-                <LunaOrb size={0.34} />
+                <LunaOrb size={0.3} />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold tracking-tight text-white leading-tight">Luna AI</span>
-                <span className="text-[10px] text-violet-400/90 font-medium break-words">Dibuat oleh Gimoy Studio</span>
+                <span className="bg-gradient-to-r from-white to-violet-200 bg-clip-text text-sm font-bold tracking-tight text-transparent leading-tight">
+                  Luna AI
+                </span>
+                <span className="text-[10.5px] text-violet-300/75 font-medium truncate">Gimoy Studio</span>
               </div>
             </div>
             <button
               onClick={onToggle}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-800 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-violet-500/10 hover:text-white"
               title="Tutup menu"
               aria-label="Tutup menu"
             >
@@ -409,22 +411,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-2 p-3 pb-2">
             <button
               onClick={onNewChat}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1a1922] px-4 text-sm font-medium text-white border border-neutral-700/60 hover:bg-[#282633] hover:border-neutral-600 transition-all active:scale-[0.98]"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600/25 via-purple-600/20 to-fuchsia-600/15 px-4 text-[13px] font-semibold text-white border border-violet-400/25 hover:border-violet-400/45 hover:from-violet-600/35 hover:to-fuchsia-600/25 transition-all active:scale-[0.98]"
             >
-              <Plus className="h-4 w-4 text-violet-400" />
+              <Plus className="h-4 w-4 text-violet-200" />
               <span>Obrolan baru</span>
             </button>
             <Link
               to="/perpustakaan"
               onNavigate={onOpenLibrary}
               aria-current={isLibraryActive ? 'page' : undefined}
-              className={`flex h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium text-white transition-all active:scale-[0.98] ${
+              className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-medium transition-all active:scale-[0.98] ${
                 isLibraryActive
-                  ? 'border-violet-400/60 bg-violet-500/15'
-                  : 'border-neutral-700/60 bg-[#1a1922] hover:bg-[#282633] hover:border-neutral-600'
+                  ? 'border-violet-400/45 bg-violet-500/15 text-white'
+                  : 'border-white/[0.08] bg-white/[0.03] text-neutral-200 hover:border-violet-400/25 hover:bg-violet-500/[0.08] hover:text-white'
               }`}
             >
-              <BookOpen className="h-4 w-4 text-violet-400" />
+              <BookOpen className="h-4 w-4 text-violet-300" />
               <span>Perpustakaan</span>
             </Link>
           </div>
@@ -438,7 +440,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 aria-label="Cari percakapan"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-10 w-full rounded-full bg-[#16151d] pl-10 pr-9 text-base sm:text-xs text-neutral-200 placeholder-neutral-500 outline-none border border-neutral-800 focus:border-violet-500/70 transition-colors [&::-webkit-search-cancel-button]:hidden"
+                className="h-9 w-full rounded-xl bg-white/[0.03] pl-10 pr-9 text-base sm:text-xs text-neutral-200 placeholder-neutral-500 outline-none border border-white/[0.08] focus:border-violet-400/50 focus:bg-violet-500/[0.04] transition-colors [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
@@ -469,7 +471,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </nav>
 
-          <div className="shrink-0 border-t border-[#252330] bg-[#0f0e14] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-violet-300/[0.07] bg-[#07050c]/85 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {currentUser.uid ? (
               <div className="flex items-center justify-between gap-1">
                 <button

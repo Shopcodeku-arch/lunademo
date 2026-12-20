@@ -33,7 +33,7 @@ interface AssistantMessageProps {
 const timeFormat = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 const actionBtn =
-  'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-400 transition-colors hover:bg-[#221f2d] hover:text-white';
+  'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium text-neutral-400 transition-all duration-150 hover:bg-violet-500/10 hover:text-violet-100 active:scale-95';
 
 /** Jawaban Luna: avatar gelombang, nama model, isi Markdown, kartu alat, dan tombol aksi. */
 export const AssistantMessage = React.memo(function AssistantMessage({
@@ -58,20 +58,18 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   let status: React.ReactNode;
   if (msg.isProcessingTool) {
     status = (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-violet-400">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" />
-        sedang memproses…
+      <span className="luna-shimmer-text text-[11px] font-medium">
+        memproses alat…
       </span>
     );
   } else if (msg.isStreaming) {
     status = (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-violet-400">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" />
-        {msg.content ? 'sedang menulis…' : 'sedang berpikir…'}
+      <span className="luna-shimmer-text text-[11px] font-medium">
+        {msg.content ? 'menulis…' : 'berpikir…'}
       </span>
     );
   } else {
-    status = <span className="font-mono text-[11px] text-neutral-500">{timeFormat.format(new Date(msg.createdAt))}</span>;
+    status = <span className="text-[11px] tabular-nums text-neutral-500">{timeFormat.format(new Date(msg.createdAt))}</span>;
   }
 
   let body: React.ReactNode;
@@ -80,11 +78,10 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   } else if (msg.isProcessingTool) {
     body = <ToolProgress type={msg.processingToolType} />;
   } else if (msg.isStreaming && !msg.content) {
-    // Selama belum ada teks, panel langkah-lah yang menunjukkan Luna bekerja; pemuat lama hanya cadangan.
     body = hasProcess ? null : <DexterLoader />;
   } else {
     body = (
-      <div className="max-w-full text-neutral-200">
+      <div className="max-w-full text-[15px] leading-[1.7] text-[#ece8f7]">
         <MarkdownRenderer content={msg.content} isStreaming={msg.isStreaming} userQuestion={userQuestion} />
         {msg.tiktokData && <TikTokCard data={msg.tiktokData} />}
         {msg.imageUrl && <ImageResultCard url={msg.imageUrl} name={msg.imageName} onPreview={onPreviewImage} />}
@@ -94,14 +91,15 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   }
 
   return (
-    <div className="flex w-full max-w-full items-start gap-3 sm:gap-3.5">
-      <div className="flex h-9 w-9 shrink-0 select-none items-center justify-center">
-        <LunaOrb size={0.3} animated={working} />
+    <div className="group/msg flex w-full max-w-full items-start gap-3 sm:gap-3.5">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 select-none items-center justify-center">
+        <LunaOrb size={0.28} animated={working} />
       </div>
 
       <div className="min-w-0 max-w-full flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-neutral-200">{getModelLabel(msg.model)}</span>
+          <span className="text-[13px] font-semibold tracking-[-0.01em] text-neutral-100">{getModelLabel(msg.model)}</span>
+          <span className="text-neutral-700" aria-hidden="true">·</span>
           {status}
         </div>
 
@@ -118,15 +116,15 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         {body}
 
         {showSuggest && suggested && (
-          <div className="fade-in mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-violet-400/20 bg-violet-500/[0.06] px-3 py-2.5">
+          <div className="fade-in mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-violet-400/20 bg-gradient-to-r from-violet-500/[0.09] to-fuchsia-500/[0.04] px-3.5 py-2.5">
             <ArrowLeftRight className="h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
-            <p className="min-w-0 flex-1 basis-48 text-xs leading-snug text-neutral-300">
-              Pertanyaan ini lebih cocok untuk <span className="font-semibold text-white">{suggested.name}</span> ({suggested.domain}).
+            <p className="min-w-0 flex-1 basis-48 text-xs leading-snug text-neutral-200">
+              Pertanyaan ini lebih cocok untuk <span className="font-semibold text-white">{suggested.name}</span> · {suggested.domain}
             </p>
             <button
               type="button"
               onClick={() => onSwitchModel?.(suggested.id)}
-              className="shrink-0 rounded-full bg-violet-500 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-violet-400 active:scale-95"
+              className="shrink-0 rounded-full bg-gradient-to-r from-violet-600 to-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_6px_18px_-6px_rgba(139,92,246,0.65)] transition-all hover:brightness-110 active:scale-95"
             >
               Pindah ke {suggested.name}
             </button>
@@ -134,7 +132,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         )}
 
         {showActions && (
-          <div className="fade-in -ml-2.5 mt-2.5 flex flex-wrap items-center gap-0.5">
+          <div className="fade-in -ml-2 mt-2.5 flex flex-wrap items-center gap-0.5 opacity-85 transition-opacity duration-200 sm:opacity-65 sm:group-hover/msg:opacity-100">
             <button type="button" onClick={() => onCopy(msg.id, msg.content)} className={actionBtn} title="Salin jawaban">
               {copied ? (
                 <>
@@ -153,7 +151,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
               <button
                 type="button"
                 onClick={() => onSpeak(msg.id, msg.content)}
-                className={`${actionBtn} ${speaking ? 'bg-violet-950/40 !text-violet-300' : ''}`}
+                className={`${actionBtn} ${speaking ? 'bg-violet-500/15 !text-violet-200' : ''}`}
                 title={speaking ? 'Hentikan suara' : 'Bacakan dengan suara'}
               >
                 {speaking ? (

@@ -3,20 +3,19 @@
 /* Skala abu-abu dibuat condong ke tinta keunguan (bukan abu netral murni)
    supaya seluruh UI terasa satu "malam" yang sama tanpa ubah satu per satu. */
 @theme {
-  --color-neutral-50: #f6f5fa;
-  --color-neutral-100: #ecebf2;
-  --color-neutral-200: #dbd9e4;
-  --color-neutral-300: #bfbccd;
-  --color-neutral-400: #9692a8;
-  --color-neutral-500: #7a768d;
-  --color-neutral-600: #55526a;
-  --color-neutral-700: #3a3849;
-  --color-neutral-800: #272533;
-  --color-neutral-900: #17161e;
-  --color-neutral-950: #0d0c12;
+  --color-neutral-50: #f7f5fc;
+  --color-neutral-100: #ece8f7;
+  --color-neutral-200: #d8d2ea;
+  --color-neutral-300: #b8afcf;
+  --color-neutral-400: #9186ad;
+  --color-neutral-500: #73688f;
+  --color-neutral-600: #514769;
+  --color-neutral-700: #372f4a;
+  --color-neutral-800: #231d32;
+  --color-neutral-900: #130f1e;
+  --color-neutral-950: #07050b;
 
-  /* Font yang benar-benar dimuat di index.html, supaya kelas font-sans / font-mono memakainya
-     (sebelumnya font-mono jatuh ke font bawaan sistem walaupun JetBrains Mono dimuat). */
+  /* Font yang benar-benar dimuat di index.html, supaya kelas font-sans / font-mono memakainya */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
@@ -29,8 +28,8 @@
     margin: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    background-color: #0d0c12;
-    color: #e9e7f0;
+    background-color: #07050b;
+    color: #eeeaf7;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -49,7 +48,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #8b5cf6;
+    outline: 2px solid #a78bfa;
     outline-offset: 2px;
   }
   textarea:focus-visible,
@@ -60,9 +59,14 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  ::selection {
+    background: rgba(139, 92, 246, 0.35);
+    color: #faf8ff;
+  }
 }
 
-/* Animasi masuk sederhana (pengganti kelas animate-in yang butuh plugin) */
+/* Animasi masuk halus */
 @keyframes lunaFadeIn {
   from {
     opacity: 0;
@@ -74,7 +78,7 @@
 @keyframes lunaRise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -93,25 +97,25 @@
   animation: lunaShimmer 1.8s infinite linear;
 }
 .checkerboard-pattern {
-  background-color: #121118;
-  background-image: linear-gradient(45deg, #1f1d28 25%, transparent 25%),
-    linear-gradient(-45deg, #1f1d28 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #1f1d28 75%),
-    linear-gradient(-45deg, transparent 75%, #1f1d28 75%);
+  background-color: #0e0a17;
+  background-image: linear-gradient(45deg, #1b1529 25%, transparent 25%),
+    linear-gradient(-45deg, #1b1529 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1b1529 75%),
+    linear-gradient(-45deg, transparent 75%, #1b1529 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
 }
 .fade-in {
-  animation: lunaFadeIn 0.2s ease-out both;
+  animation: lunaFadeIn 0.22s ease-out both;
 }
 .msg-in {
-  animation: lunaRise 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lunaRise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 /* Kotak dialog: muncul sambil sedikit membesar */
 @keyframes lunaPop {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.96) translateY(8px);
   }
   to {
     opacity: 1;
@@ -119,14 +123,34 @@
   }
 }
 .pop-in {
-  animation: lunaPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lunaPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Accordion grid halus untuk panel Pemikiran mendalam */
+.luna-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease;
+}
+.luna-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.luna-collapse > div {
+  overflow: hidden;
 }
 
 /* Tabel markdown: teks dalam sel turun ke bawah (tidak melebar); geser hanya sebagai cadangan */
 .md-table-wrap {
   max-width: 100%;
   overflow-x: auto;
-  margin: 0.75rem 0;
+  margin: 0.9rem 0;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 11, 24, 0.65);
   -webkit-overflow-scrolling: touch;
 }
 .md-table-wrap table {
@@ -141,14 +165,7 @@
   word-break: break-word;
 }
 
-/* ------------------------------------------------------------------
-   Preferensi "kurangi gerakan"
-   Dulu SEMUA animasi dimatikan lewat aturan global (durasi 0,01 ms). Akibatnya di HP yang menyalakan opsi itu
-   (sangat umum: mode hemat baterai / "Hapus animasi" di Android) huruf pemuat dan penanda proses ikut hilang,
-   sehingga Luna tampak tidak bergerak. Sekarang hanya gerakan BESAR yang dikurangi (geser, zoom, latar yang melayang);
-   umpan balik kecil seperti pemuat, gelombang Luna, kursor mengetik, dan pudar tetap hidup. Pengguna bisa memilih
-   "Animasi penuh" di Pengaturan (atribut data-motion="full" pada <html>) untuk mengembalikan semuanya.
-   ------------------------------------------------------------------ */
+/* Preferensi "kurangi gerakan" */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion='full']) {
     scroll-behavior: auto;
@@ -171,54 +188,56 @@
   html:not([data-motion='full']) .lib-intro-glow {
     display: none;
   }
+  html:not([data-motion='full']) .luna-collapse {
+    transition-duration: 0.01s;
+  }
 }
 
-/* Scrollbar tipis (Firefox memakai properti standar, Chrome/Safari memakai ::-webkit-scrollbar) */
+/* Scrollbar tipis keunguan */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #2c2a38 transparent;
+  scrollbar-color: rgba(139, 92, 246, 0.24) transparent;
 }
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #2c2a38;
+  background: rgba(139, 92, 246, 0.22);
   border-radius: 9999px;
 }
-
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #3d3a4d;
+  background: rgba(167, 139, 250, 0.42);
 }
 
 /* ------------------------------------------------------------------
-   Panggung (latar belakang area chat)
-   Cahaya samar yang bergeser pelan + butiran grain tipis.
+   Panggung (latar belakang obsidian ungu-hitam)
+   Gradasi radial dalam hitam-ungu yang bernapas pelan + grain halus.
    ------------------------------------------------------------------ */
 .luna-stage {
   position: relative;
   isolation: isolate;
-  background-color: #0d0c12;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 108%, rgba(76, 29, 149, 0.22), transparent 65%),
+    linear-gradient(180deg, #07050b 0%, #0a0712 45%, #07050b 100%);
 }
 .luna-stage::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -25% -10% auto -10%;
-  height: 75%;
+  inset: -28% -12% auto -12%;
+  height: 82%;
   pointer-events: none;
   background:
-    radial-gradient(42% 55% at 26% 18%, rgba(124, 92, 255, 0.17), transparent 70%),
-    radial-gradient(34% 46% at 80% 6%, rgba(56, 130, 246, 0.10), transparent 70%);
-  animation: lunaDrift 28s ease-in-out infinite alternate;
-  will-change: transform;
+    radial-gradient(46% 58% at 22% 16%, rgba(139, 92, 246, 0.24), transparent 68%),
+    radial-gradient(38% 50% at 78% 8%, rgba(109, 40, 217, 0.2), transparent 68%),
+    radial-gradient(30% 42% at 52% 28%, rgba(192, 132, 252, 0.1), transparent 72%);
+  animation: lunaDrift 24s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
-/* Saat Luna menulis jawaban (halaman sibuk) cahaya latar dijeda: tugas gambar GPU dipakai untuk teks yang mengalir */
 .luna-stage[data-busy='true']::before {
   animation-play-state: paused;
 }
@@ -228,29 +247,38 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  opacity: 0.06;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
 }
 @keyframes lunaDrift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
+  0% {
+    transform: translate3d(-1%, 0, 0) scale(1);
+    opacity: 0.92;
   }
-  to {
+  50% {
+    transform: translate3d(2%, 4%, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
     transform: translate3d(4%, 7%, 0) scale(1.1);
+    opacity: 0.9;
   }
 }
 
-/* Garis tipis pada tepi atas elemen kaca (header, input) */
+/* Bilah atas kaca obsidian ungu */
 .luna-glass {
-  background: rgba(13, 12, 18, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  background: linear-gradient(180deg, rgba(11, 8, 19, 0.84) 0%, rgba(8, 6, 14, 0.72) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 rgba(196, 181, 253, 0.08),
+    inset 0 -1px 0 rgba(167, 139, 250, 0.1),
+    0 8px 32px -12px rgba(0, 0, 0, 0.65);
 }
 @media (max-width: 767px) {
   .luna-glass {
-    background: rgba(13, 12, 18, 0.94);
+    background: linear-gradient(180deg, rgba(11, 8, 19, 0.96) 0%, rgba(7, 5, 11, 0.94) 100%);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -295,8 +323,10 @@
   z-index: 50;
   width: min(19rem, 86vw);
   overflow: hidden;
-  border-right: 1px solid #252330;
-  background: #121118;
+  border-right: 1px solid rgba(167, 139, 250, 0.1);
+  background:
+    radial-gradient(ellipse 100% 35% at 0% 0%, rgba(124, 58, 237, 0.14), transparent 70%),
+    linear-gradient(180deg, #0b0814 0%, #090610 55%, #07050c 100%);
   transform: translate3d(-100%, 0, 0);
   visibility: hidden;
   transition:
@@ -374,44 +404,58 @@
     opacity: 1;
   }
 }
-/* Teks abu-abu dengan kilau yang lewat pelan, seperti "sedang berpikir" */
+/* Teks dengan kilau ungu-perak yang lewat pelan, seperti "sedang berpikir" */
 .luna-shimmer-text {
-  background-image: linear-gradient(100deg, #6b6880 20%, #d7d3ea 45%, #6b6880 70%);
-  background-size: 220% 100%;
+  background-image: linear-gradient(100deg, #7c6f9c 15%, #f3e8ff 46%, #c4b5fd 54%, #7c6f9c 85%);
+  background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: lunaShimmerText 2.2s linear infinite;
+  animation: lunaShimmerText 2s linear infinite;
 }
 @keyframes lunaShimmerText {
   from {
-    background-position: 100% 0;
+    background-position: 110% 0;
   }
   to {
-    background-position: -100% 0;
+    background-position: -110% 0;
   }
 }
 
 /* ------------------------------------------------------------------
-   Avatar Luna: diagram gelombang suara.
-   Bergerak saat Luna merespons (.lw-animated), diam saat selesai.
+   Avatar Luna: wadah obsidian-ungu + diagram gelombang suara.
    ------------------------------------------------------------------ */
+.lw-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 30% 25%, rgba(167, 139, 250, 0.2), rgba(34, 21, 61, 0.72));
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.2);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.lw-wrap-active {
+  box-shadow:
+    inset 0 0 0 1px rgba(216, 180, 254, 0.45),
+    0 0 18px -2px rgba(139, 92, 246, 0.55);
+}
 .lw {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.055em;
+  gap: 0.06em;
   flex-shrink: 0;
   vertical-align: middle;
   line-height: 0;
 }
 .lw-bar {
   display: block;
-  width: 0.09em;
-  height: 0.9em;
-  border-radius: 0.1em;
-  background: linear-gradient(180deg, #d9ceff 0%, #8b6cff 100%);
+  width: 0.095em;
+  height: 0.92em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f5d0fe 0%, #c4b5fd 42%, #7c3aed 100%);
   transform: scaleY(var(--h, 0.4));
   transform-origin: center;
 }
@@ -587,29 +631,29 @@
   max-width: 100%;
 }
 
-/* Smooth typing cursor indicator */
+/* Kursor mengetik bulat bercahaya ala ChatGPT */
 @keyframes typingCursorGlow {
   0%, 100% {
     opacity: 1;
-    transform: scaleY(1);
-    box-shadow: 0 0 10px rgba(139, 92, 246, 0.85);
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.9), 0 0 4px rgba(245, 208, 254, 0.7);
   }
   50% {
-    opacity: 0.25;
-    transform: scaleY(0.85);
-    box-shadow: 0 0 2px rgba(139, 92, 246, 0.2);
+    opacity: 0.5;
+    transform: scale(0.76);
+    box-shadow: 0 0 4px rgba(139, 92, 246, 0.35);
   }
 }
 
 .typing-cursor {
   display: inline-block;
-  width: 6px;
-  height: 15px;
-  margin-left: 3px;
-  vertical-align: -1px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
-  animation: typingCursorGlow 0.85s ease-in-out infinite;
+  width: 9px;
+  height: 9px;
+  margin-left: 5px;
+  vertical-align: 0.05em;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #f5d0fe 0%, #a78bfa 55%, #7c3aed 100%);
+  animation: typingCursorGlow 0.9s ease-in-out infinite;
 }
 
 /* Markdown prose styling */
@@ -792,29 +836,22 @@
   line-height: 1.65;
 }
 
-/* --- Soft White Expanding Highlighter for Important Points (Appears AFTER stream finishes) --- */
-@keyframes softWhiteHighlightExpand {
-  0% {
-    background-size: 0% 100%;
-    color: #e4e4e7;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+/* --- Sorotan teks penting ala ChatGPT modern: bersih, terang, mudah dibaca --- */
+@keyframes softLavenderEmphasis {
+  from {
+    opacity: 0.82;
   }
-  20% {
-    color: #27272a;
-  }
-  100% {
-    background-size: 100% 100%;
-    color: #18181b;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 8px rgba(255, 255, 255, 0.18);
+  to {
+    opacity: 1;
   }
 }
 
-/* While streaming, bold text stays normal without white background */
+/* Saat streaming, teks tebal bersih & jelas */
 .streaming-mode strong,
 .streaming-mode mark,
 .streaming-mode .important-highlight {
   background: transparent !important;
-  color: #f3f4f6 !important;
+  color: #faf8ff !important;
   box-shadow: none !important;
   animation: none !important;
   padding: 0 !important;
@@ -822,33 +859,21 @@
   font-weight: 700;
 }
 
-/* Once streaming finishes (answer complete), the soft white background smoothly extends */
+/* Setelah jawaban selesai: huruf tebal putih cerah tajam dengan aksen bawah ungu super tipis */
 .finished-mode strong,
 .finished-mode mark,
 .finished-mode .important-highlight,
 mark.important-highlight {
-  display: inline;
-  padding: 0.12rem 0.42rem;
-  margin: 0 0.12rem;
   font-weight: 700;
-  border-radius: 0.35rem;
-  color: #18181b !important;
-  background-image: linear-gradient(
-    90deg,
-    rgba(238, 240, 244, 0.88) 0%,
-    rgba(224, 227, 233, 0.82) 100%
-  );
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 100% 100%;
-  animation: softWhiteHighlightExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  color: #ffffff;
+  background: linear-gradient(180deg, transparent 62%, rgba(139, 92, 246, 0.22) 62%, rgba(167, 139, 250, 0.18) 100%);
+  border-radius: 0.18rem;
+  padding: 0 0.08rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 8px rgba(255, 255, 255, 0.18);
-  letter-spacing: -0.01em;
+  animation: softLavenderEmphasis 0.35s ease-out both;
 }
 
-/* Pesan yang dibuka dari riwayat (tidak sedang/baru selesai streaming): sorotan langsung tampil tanpa animasi */
 .finished-static strong,
 .finished-static mark,
 .finished-static .important-highlight {
@@ -858,19 +883,20 @@ mark.important-highlight {
 .finished-mode h1 strong,
 .finished-mode h2 strong,
 .finished-mode h3 strong {
-  color: #18181b !important;
+  background: none;
+  padding: 0;
+  color: #ffffff;
 }
 
-/* Kode / tautan di dalam teks tebal: latar sorotan terang, jadi warnanya harus gelap */
 .finished-mode strong code,
 .finished-mode mark code {
-  border-color: rgba(24, 24, 27, 0.18);
-  background: rgba(24, 24, 27, 0.08);
-  color: inherit;
+  border-color: rgba(167, 139, 250, 0.3);
+  background: rgba(139, 92, 246, 0.16);
+  color: #f3e8ff;
 }
 .finished-mode strong a,
 .finished-mode mark a {
-  color: #4c1d95;
+  color: #c4b5fd;
 }
 
 /* --- From Uiverse.io by dexter-st: Loading Animation --- */

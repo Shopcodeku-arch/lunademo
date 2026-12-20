@@ -14,7 +14,7 @@ export interface SmoothStream {
   flushNow(): void;
 }
 
-const MIN_EMIT_INTERVAL_MS = 32;
+const MIN_EMIT_INTERVAL_MS = 18;
 const MAX_WAIT_MS = 6000;
 
 export function createSmoothStream(onUpdate: (shown: string) => void): SmoothStream {
@@ -55,14 +55,21 @@ export function createSmoothStream(onUpdate: (shown: string) => void): SmoothStr
   function tick(now: number) {
     raf = null;
     if (stopped) return;
-    const dt = lastTick ? Math.min(now - lastTick, 100) : 16;
+    const dt = lastTick ? Math.min(now - lastTick, 80) : 16;
     lastTick = now;
 
     const backlog = target.length - shownLength;
     if (backlog > 0) {
-      const charsPerSecond = Math.min(6000, Math.max(90, backlog * 6));
-      const step = Math.max(1, Math.round((charsPerSecond * dt) / 1000));
-      shownLength = Math.min(target.length, shownLength + step);
+      // Laju adaptif bergaya ChatGPT: mengalir alami saat teks sedikit, cepat mengejar saat blok besar tiba
+      const charsPerSecond =
+        backlog > 180 ? Math.min(7200, backlog * 8.5) : backlog > 40 ? backlog * 5.8 : Math.max(75, backlog * 4.5);
+      let next = Math.min(target.length, shownLength + Math.max(1, Math.round((charsPerSecond * dt) / 1000)));
+      // Saat ritme pelan, usahakan berhenti di spasi/tanda baca agar kata muncul utuh lebih nyaman dibaca
+      if (backlog <= 48 && next < target.length) {
+        const ws = target.slice(shownLength, Math.min(target.length, next + 6)).search(/[\s.,;:!?\n]/);
+        if (ws >= 0 && shownLength + ws + 1 <= target.length) next = shownLength + ws + 1;
+      }
+      shownLength = next;
       if (now - lastEmit >= MIN_EMIT_INTERVAL_MS || shownLength === target.length) emit();
     }
 

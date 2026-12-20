@@ -8,6 +8,23 @@ import { KomikCatalog, KomikDetailView, KomikReader } from './KomikView';
 import { StoryCover } from './StoryCover';
 import { LibraryIntro, shouldShowLibraryIntro } from './LibraryIntro';
 import { useLibraryState } from './libraryStorage';
+import { komikProxyUrl } from './komikApi';
+
+const HubCover: React.FC<{ src?: string }> = ({ src }) => {
+  const [mode, setMode] = useState<'direct' | 'proxy' | 'failed'>('direct');
+  useEffect(() => setMode('direct'), [src]);
+  if (!src || mode === 'failed') return <BookOpen className="h-4 w-4" />;
+  return (
+    <img
+      src={mode === 'proxy' ? komikProxyUrl(src) : src}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setMode((m) => (m === 'direct' ? 'proxy' : 'failed'))}
+      className="h-full w-full object-cover"
+    />
+  );
+};
 
 /** Ilustrasi garis editorial halaman komik minimalis. */
 export const ComicArt: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -83,16 +100,7 @@ const Hub: React.FC = () => {
                 className="group flex items-center gap-4 py-4 transition-colors sm:pr-6"
               >
                 <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-md bg-white/[0.04] text-neutral-400">
-                  {lastKomik[1].cover ? (
-                    <img
-                      src={lastKomik[1].cover}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <BookOpen className="h-4 w-4" />
-                  )}
+                  <HubCover src={lastKomik[1].cover} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-neutral-100 group-hover:text-white">

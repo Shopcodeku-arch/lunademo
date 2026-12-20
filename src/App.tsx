@@ -1165,7 +1165,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-[100dvh] max-h-[100dvh] w-full fixed inset-0 overflow-hidden bg-[#07050b] text-[#eeeaf7] font-sans overscroll-none">
+    <div className="flex h-[var(--app-h,100dvh)] max-h-[var(--app-h,100dvh)] w-full fixed inset-0 overflow-hidden bg-[#07050b] text-[#eeeaf7] font-sans overscroll-none">
       {/* Bilah sisi: riwayat obrolan dan info pengguna */}
       <Sidebar
         isOpen={isSidebarOpen}
@@ -1194,15 +1194,11 @@ export default function App() {
         {/* Bilah atas */}
         <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-violet-300/[0.08] px-3 sm:px-4 md:px-6 pointer-events-auto">
           <div className="flex min-w-0 items-center gap-3">
-            {/* Tombol menu SVG animasi khusus: garis asimetris berubah halus jadi X bercahaya ungu */}
+            {/* Tombol menu SVG animasi khusus tanpa background/bingkai */}
             <button
               type="button"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className={`group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-92 cursor-pointer ${
-                isSidebarOpen
-                  ? 'border-violet-400/35 bg-gradient-to-br from-violet-600/20 to-purple-900/25 shadow-[0_0_20px_-6px_rgba(139,92,246,0.6)]'
-                  : 'border-white/[0.09] bg-gradient-to-br from-white/[0.05] to-violet-500/[0.03] hover:border-violet-400/30 hover:from-violet-500/15 hover:to-purple-700/10'
-              }`}
+              className="group relative flex h-10 w-10 shrink-0 items-center justify-center bg-transparent border-0 shadow-none text-neutral-200 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-white active:scale-[0.92] focus-visible:rounded-lg cursor-pointer"
               title={isSidebarOpen ? 'Tutup Bilah Sisi' : 'Buka Bilah Sisi'}
               aria-label="Toggle Menu"
               aria-expanded={isSidebarOpen}
@@ -1210,30 +1206,19 @@ export default function App() {
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-[20px] w-[20px] overflow-visible"
+                className="h-[22px] w-[22px] overflow-visible"
                 aria-hidden="true"
               >
                 <defs>
                   <linearGradient id="lunaMenuGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#e9d5ff" />
-                    <stop offset="55%" stopColor="#a78bfa" />
-                    <stop offset="100%" stopColor="#7c3aed" />
+                    <stop offset="0%" stopColor="#f3e8ff" />
+                    <stop offset="55%" stopColor="#c4b5fd" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
                   </linearGradient>
                 </defs>
-                {/* Bingkai sudut tipis saat hover */}
-                <path
-                  d="M4 9V6.5C4 5.12 5.12 4 6.5 4H9M20 15V17.5C20 18.88 18.88 20 17.5 20H15"
-                  stroke="url(#lunaMenuGrad)"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  className={`transition-all duration-300 ${
-                    isSidebarOpen ? 'opacity-65 scale-95' : 'opacity-0 group-hover:opacity-45'
-                  }`}
-                  style={{ transformOrigin: '12px 12px' }}
-                />
                 {/* Garis atas */}
                 <path
-                  d={isSidebarOpen ? 'M6.5 6.5L17.5 17.5' : 'M4.5 7.25H19.5'}
+                  d={isSidebarOpen ? 'M6.5 6.5L17.5 17.5' : 'M4 7H20'}
                   stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
                   strokeWidth={isSidebarOpen ? '2' : '1.9'}
                   strokeLinecap="round"
@@ -1241,7 +1226,7 @@ export default function App() {
                 />
                 {/* Garis tengah asimetris */}
                 <path
-                  d="M4.5 12H16.5"
+                  d="M4 12H16.5"
                   stroke="url(#lunaMenuGrad)"
                   strokeWidth="1.9"
                   strokeLinecap="round"
@@ -1253,7 +1238,7 @@ export default function App() {
                 />
                 {/* Garis bawah */}
                 <path
-                  d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4.5 16.75H13.5'}
+                  d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4 17H13.5'}
                   stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
                   strokeWidth={isSidebarOpen ? '2' : '1.9'}
                   strokeLinecap="round"

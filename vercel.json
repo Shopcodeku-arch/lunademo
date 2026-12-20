@@ -19,7 +19,7 @@
       "destination": "/api/index?route=:path*"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ],

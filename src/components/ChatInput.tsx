@@ -115,6 +115,17 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showToolsMenu]);
 
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop?.();
+      } catch {
+        // abaikan
+      }
+      recognitionRef.current = null;
+    };
+  }, []);
+
   // Perangkat sentuh: Enter = baris baru. Desktop: Enter = kirim, Shift+Enter = baris baru.
   const isTouch = useMemo(
     () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,

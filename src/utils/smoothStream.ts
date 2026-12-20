@@ -26,6 +26,13 @@ export function createSmoothStream(onUpdate: (shown: string) => void): SmoothStr
   let done = false;
   let stopped = false;
   let waiters: Array<() => void> = [];
+  let waitTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const onVisibility = () => {
+    if (done && !stopped && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      flushNow();
+    }
+  };
 
   const emit = () => {
     lastEmit = performance.now();
@@ -36,6 +43,11 @@ export function createSmoothStream(onUpdate: (shown: string) => void): SmoothStr
     stopped = true;
     if (raf !== null) cancelAnimationFrame(raf);
     raf = null;
+    if (waitTimer !== null) {
+      clearTimeout(waitTimer);
+      waitTimer = null;
+    }
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
     const pending = waiters;
     waiters = [];
     pending.forEach((resolve) => resolve());
@@ -106,9 +118,10 @@ export function createSmoothStream(onUpdate: (shown: string) => void): SmoothStr
       }
       return new Promise<void>((resolve) => {
         waiters.push(resolve);
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
         schedule();
         // Pengaman: jangan menunggu lebih dari beberapa detik
-        setTimeout(flushNow, MAX_WAIT_MS);
+        if (waitTimer === null) waitTimer = setTimeout(flushNow, MAX_WAIT_MS);
       });
     },
     flushNow,

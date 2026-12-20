@@ -8,15 +8,15 @@ const __dirname = path.dirname(__filename);
 const PORT = parseInt(process.env.PORT || '3000', 10);
 
 async function startServer() {
-  // Bila file ini dijalankan dari hasil build (dist/server.js), index.html berada di folder yang sama.
+  // Hanya anggap sebagai hasil build jika dijalankan dari folder dist (bukan source server.ts di root).
   const builtIndex = path.join(__dirname, 'index.html');
-  const isBuilt = fs.existsSync(builtIndex);
+  const isBuilt = path.basename(__dirname) === 'dist' && fs.existsSync(builtIndex);
   const isProd = process.env.NODE_ENV === 'production' || isBuilt;
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, allowedHosts: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -24,7 +24,7 @@ async function startServer() {
     const distPath = isBuilt ? __dirname : path.resolve(__dirname, 'dist');
     const express = (await import('express')).default;
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
+    app.get(/^(?!\/api\/).*/, (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

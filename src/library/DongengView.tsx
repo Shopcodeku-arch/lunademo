@@ -4,9 +4,7 @@ import {
   ArrowRight,
   Bookmark,
   Check,
-  Clock,
   Headphones,
-  MapPin,
   MessageCircle,
   Minus,
   Pause,
@@ -15,6 +13,7 @@ import {
   Search,
   Share2,
   Square,
+  X,
 } from 'lucide-react';
 import { Link } from '../utils/router';
 import { setPageMeta } from '../utils/pageMeta';
@@ -29,24 +28,16 @@ import { useCover } from './coverStore';
 export const StoryCard: React.FC<{ story: Dongeng; className?: string }> = ({ story, className = '' }) => (
   <Link
     to={`/perpustakaan/dongengid/${story.slug}`}
-    className={`group block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${className}`}
+    className={`group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${className}`}
   >
-    <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#16151d] shadow-lg shadow-black/30 transition-transform duration-300 group-hover:-translate-y-1 group-active:scale-[0.98]">
+    <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white/[0.08] bg-[#120e1b] transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:border-violet-400/35">
       <StoryCover slug={story.slug} scene={story.scene} hue={story.hue} className="absolute inset-0 h-full w-full" />
-      <span className="absolute left-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white/90 backdrop-blur">
-        {story.category}
-      </span>
     </div>
-    <h3 className="mt-2.5 break-words text-[15px] font-semibold leading-snug text-neutral-100 group-hover:text-white">
+    <h3 className="mt-2.5 line-clamp-2 text-[14px] font-medium leading-snug text-neutral-100 transition-colors group-hover:text-white">
       {story.title}
     </h3>
-    <p className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-0.5 text-xs leading-snug text-neutral-400">
-      <span className="inline-flex items-start gap-1">
-        <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
-        <span className="break-words">{story.origin}</span>
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>{readMinutes(story)} mnt</span>
+    <p className="mt-1 text-xs leading-snug text-neutral-500">
+      {story.origin} · {readMinutes(story)} mnt
     </p>
   </Link>
 );
@@ -86,63 +77,80 @@ export const DongengList: React.FC = () => {
 
   return (
     <div>
-      <nav aria-label="Navigasi" className="mb-4 text-xs text-neutral-400">
-        <Link to="/perpustakaan" className="hover:text-white">Perpustakaan</Link>
+      <nav aria-label="Navigasi" className="mb-4 text-xs text-neutral-500">
+        <Link to="/perpustakaan" className="transition-colors hover:text-neutral-200">Perpustakaan</Link>
         <span className="mx-1.5" aria-hidden="true">/</span>
-        <span className="text-neutral-200">Dongeng Indonesia</span>
+        <span className="text-neutral-300">Dongeng Indonesia</span>
       </nav>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-neutral-50 sm:text-4xl">Dongeng Indonesia</h1>
-      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-neutral-400">
-        Kumpulan cerita rakyat dari berbagai daerah, dari kecerdikan Si Kancil sampai legenda gunung dan danau. Bisa dibaca
-        sendiri atau didengarkan.
-      </p>
+      <header className="max-w-xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-neutral-50 sm:text-4xl">Dongeng Indonesia</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-neutral-400">
+          Kumpulan cerita rakyat, legenda, dan fabel dari berbagai daerah di Nusantara. Bisa dibaca langsung atau didengarkan.
+        </p>
+      </header>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Kategori dongeng">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={filter === f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                filter === f
-                  ? 'border-violet-400/60 bg-violet-500/20 text-violet-100'
-                  : 'border-white/10 bg-white/[0.03] text-neutral-300 hover:bg-white/[0.07]'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
+      {/* Bar filter underline editorial + pencarian bersih */}
+      <div className="mt-8 flex flex-col gap-4 border-b border-white/[0.08] pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2" role="tablist" aria-label="Kategori dongeng">
+          {FILTERS.map((f) => {
+            const active = filter === f;
+            return (
+              <button
+                key={f}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(f)}
+                className={`relative -mb-[13px] border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'border-violet-400 text-neutral-50'
+                    : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                }`}
+              >
+                {f}
+                {f === 'Favorit' && lib.favDongeng.length > 0 ? ` (${lib.favDongeng.length})` : ''}
+              </button>
+            );
+          })}
         </div>
+
         <div className="relative sm:w-64">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari dongeng..."
+            placeholder="Cari judul atau daerah…"
             aria-label="Cari dongeng"
-            className="h-10 w-full rounded-full border border-neutral-800 bg-[#16151d] pl-10 pr-4 text-base text-neutral-200 outline-none placeholder:text-neutral-500 focus:border-violet-500/70 sm:text-sm"
+            className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#100c19] pl-9 pr-8 text-sm text-neutral-200 outline-none placeholder:text-neutral-500 transition-colors focus:border-violet-400/50 [&::-webkit-search-cancel-button]:hidden"
           />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-neutral-400 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
       {list.length === 0 ? (
         <p className="mt-16 text-center text-sm text-neutral-400">
-          {filter === 'Favorit' ? 'Belum ada dongeng favorit. Ketuk ikon penanda di halaman cerita.' : 'Tidak ada dongeng yang cocok.'}
+          {filter === 'Favorit' ? 'Belum ada dongeng favorit. Ketuk Simpan di halaman cerita.' : 'Tidak ada dongeng yang cocok.'}
         </p>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((d) => (
             <StoryCard key={d.slug} story={d} />
           ))}
         </div>
       )}
 
-      <p className="mt-12 border-t border-white/5 pt-5 text-center text-[11px] leading-relaxed text-neutral-500">
-        Sampul berupa ilustrasi tokoh buatan Luna. Untuk cerita tentang tempat nyata, foto aslinya (Wikimedia Commons, lisensi terbuka) tampil di halaman cerita.
+      <p className="mt-14 border-t border-white/[0.07] pt-5 text-xs leading-relaxed text-neutral-500">
+        Sampul berupa ilustrasi buatan Luna. Untuk cerita tentang lokasi nyata, foto asli (Wikimedia Commons, lisensi terbuka) tampil di halaman cerita.
       </p>
     </div>
   );
@@ -172,7 +180,7 @@ function useSpeech(texts: string[]) {
   const [index, setIndex] = useState(-1);
   const idxRef = useRef(0);
   const tokenRef = useRef(0);
-  const keepRef = useRef<SpeechSynthesisUtterance | null>(null); // cegah objek dibuang GC sebelum selesai
+  const keepRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const cancel = () => {
     tokenRef.current++;
@@ -224,7 +232,7 @@ function useSpeech(texts: string[]) {
     next(start);
   };
 
-  useEffect(() => cancel, []); // berhenti saat meninggalkan halaman
+  useEffect(() => cancel, []);
 
   return {
     supported,
@@ -275,7 +283,6 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
     libraryStore.markDongengRead(story.slug);
   }, [story, slug]);
 
-  // Progres membaca
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -288,7 +295,6 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
     return () => el.removeEventListener('scroll', onScroll);
   }, [scrollRef, slug]);
 
-  // Gulir ke paragraf yang sedang dibacakan
   useEffect(() => {
     if (speech.index >= 0) {
       paraRefs.current[speech.index]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -300,7 +306,10 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
       <div className="py-20 text-center">
         <h1 className="text-2xl font-semibold text-neutral-100">Dongeng tidak ditemukan</h1>
         <p className="mt-2 text-sm text-neutral-400">Cerita yang kamu cari tidak ada atau tautannya salah.</p>
-        <Link to="/perpustakaan/dongengid" className="mt-6 inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-400">
+        <Link
+          to="/perpustakaan/dongengid"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-violet-500"
+        >
           <ArrowLeft className="h-4 w-4" /> Lihat semua dongeng
         </Link>
       </div>
@@ -321,7 +330,7 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
         return;
       }
     } catch {
-      return; // pengguna membatalkan
+      return;
     }
     if (await copyText(url)) {
       setCopied(true);
@@ -329,91 +338,95 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
     }
   };
 
-  const btn =
-    'inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.09] active:scale-95';
+  const toolBtn =
+    'inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 text-xs font-medium text-neutral-300 transition-colors hover:border-white/20 hover:text-white active:scale-95';
 
   return (
-    <article>
-      {/* Bilah progres membaca */}
-      <div className="pointer-events-none sticky top-0 z-10 -mx-4 h-[3px] bg-transparent sm:-mx-6" aria-hidden="true">
+    <article className="mx-auto max-w-3xl">
+      {/* Progres membaca tipis di bawah header */}
+      <div className="pointer-events-none fixed inset-x-0 top-16 z-40 h-[2px] bg-white/[0.04]" aria-hidden="true">
         <div className="h-full bg-violet-400 transition-[width] duration-150" style={{ width: `${progress}%` }} />
       </div>
 
-      <nav aria-label="Navigasi" className="mb-4 mt-3 text-xs text-neutral-400">
-        <Link to="/perpustakaan" className="hover:text-white">Perpustakaan</Link>
+      <nav aria-label="Navigasi" className="mb-6 text-xs text-neutral-500">
+        <Link to="/perpustakaan" className="transition-colors hover:text-neutral-200">Perpustakaan</Link>
         <span className="mx-1.5" aria-hidden="true">/</span>
-        <Link to="/perpustakaan/dongengid" className="hover:text-white">Dongeng Indonesia</Link>
+        <Link to="/perpustakaan/dongengid" className="transition-colors hover:text-neutral-200">Dongeng Indonesia</Link>
       </nav>
 
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-end">
-        <div className="w-36 shrink-0 sm:w-44">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 shadow-xl shadow-black/40">
+      <header className="flex flex-col gap-6 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-end">
+        <div className="w-32 shrink-0 sm:w-40">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white/[0.1]">
             <StoryCover slug={story.slug} scene={story.scene} hue={story.hue} label={`Sampul ${story.title}`} className="absolute inset-0 h-full w-full" />
           </div>
         </div>
-        <div className="min-w-0">
-          <span className="inline-block rounded-full border border-violet-400/40 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200">
-            {story.category}
-          </span>
-          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-4xl">{story.title}</h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-400">
-            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {story.origin}</span>
-            <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {readMinutes(story)} menit baca</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-violet-300/85">
+            {story.category} · {story.origin} · {readMinutes(story)} menit baca
           </p>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-300">{story.summary}</p>
+          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-4xl">{story.title}</h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-400">{story.summary}</p>
         </div>
       </header>
 
-      {/* Alat baca */}
-      <div className="sticky top-1 z-10 mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#121118]/90 p-2 backdrop-blur">
+      {/* Bar alat baca tenang */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] py-3">
         {speech.supported && (
           <>
             {speech.state === 'playing' ? (
-              <button onClick={speech.pause} className={`${btn} border-violet-400/50 bg-violet-500/20 text-violet-100`}>
+              <button onClick={speech.pause} className={`${toolBtn} border-violet-400/40 bg-violet-500/15 text-violet-100`}>
                 <Pause className="h-3.5 w-3.5" /> Jeda
               </button>
             ) : (
-              <button onClick={speech.play} className={`${btn} border-violet-400/50 bg-violet-500/20 text-violet-100`}>
+              <button onClick={speech.play} className={`${toolBtn} border-violet-400/40 bg-violet-500/15 text-violet-100`}>
                 {speech.state === 'paused' ? <Play className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
                 {speech.state === 'paused' ? 'Lanjutkan' : 'Dengarkan'}
               </button>
             )}
             {speech.state !== 'idle' && (
-              <button onClick={speech.stop} className={btn} aria-label="Berhenti">
-                <Square className="h-3.5 w-3.5" />
+              <button onClick={speech.stop} className={toolBtn} aria-label="Berhenti">
+                <Square className="h-3 w-3" />
               </button>
             )}
           </>
         )}
-        <div className="flex items-center rounded-full border border-white/10 bg-white/[0.04]">
-          <button onClick={() => libraryStore.setFontSize(fontSize - 1)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" aria-label="Perkecil huruf">
+        <div className="flex h-8 items-center rounded-lg border border-white/[0.09]">
+          <button
+            onClick={() => libraryStore.setFontSize(fontSize - 1)}
+            className="grid h-8 w-8 place-items-center text-neutral-300 transition-colors hover:text-white"
+            aria-label="Perkecil huruf"
+          >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-8 text-center text-xs tabular-nums text-neutral-300" aria-live="polite">{fontSize}</span>
-          <button onClick={() => libraryStore.setFontSize(fontSize + 1)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" aria-label="Perbesar huruf">
+          <span className="w-7 text-center text-xs tabular-nums text-neutral-400" aria-live="polite">{fontSize}</span>
+          <button
+            onClick={() => libraryStore.setFontSize(fontSize + 1)}
+            className="grid h-8 w-8 place-items-center text-neutral-300 transition-colors hover:text-white"
+            aria-label="Perbesar huruf"
+          >
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
-        <button onClick={() => libraryStore.toggleFavDongeng(story.slug)} className={btn} aria-pressed={isFav}>
+        <button onClick={() => libraryStore.toggleFavDongeng(story.slug)} className={toolBtn} aria-pressed={isFav}>
           <Bookmark className={`h-3.5 w-3.5 ${isFav ? 'fill-violet-400 text-violet-400' : ''}`} />
           {isFav ? 'Tersimpan' : 'Simpan'}
         </button>
-        <button onClick={share} className={btn}>
+        <button onClick={share} className={toolBtn}>
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Share2 className="h-3.5 w-3.5" />}
-          {copied ? 'Tautan disalin' : 'Bagikan'}
+          {copied ? 'Disalin' : 'Bagikan'}
         </button>
       </div>
 
-      {/* Isi cerita */}
-      <div className="mx-auto mt-8 max-w-2xl" style={{ fontSize }}>
+      {/* Isi cerita fokus membaca */}
+      <div className="mx-auto mt-9 max-w-[65ch]" style={{ fontSize }}>
         {story.paragraphs.map((p, i) => (
           <p
             key={i}
             ref={(el) => {
               paraRefs.current[i] = el;
             }}
-            className={`mb-5 rounded-lg px-2 py-1 leading-[1.85] text-neutral-200 transition-colors duration-300 ${
-              speech.index === i ? 'bg-violet-500/15 text-white' : ''
+            className={`mb-6 rounded-md leading-[1.9] text-[#e8e3f2] transition-colors duration-300 ${
+              speech.index === i ? 'bg-violet-500/12 px-2.5 py-1 -mx-2.5 text-white' : ''
             }`}
           >
             {p}
@@ -421,7 +434,7 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
         ))}
 
         {cover && !photoFailed && (
-          <figure className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#16151d]" style={{ fontSize: 12 }}>
+          <figure className="mt-10 overflow-hidden rounded-xl border border-white/[0.08] bg-[#100c19]" style={{ fontSize: 12 }}>
             <img
               src={cover.url}
               alt={`Foto ${cover.credit.article}`}
@@ -431,8 +444,8 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
               onError={() => setPhotoFailed(true)}
               className="max-h-72 w-full object-cover"
             />
-            <figcaption className="px-4 py-2.5 leading-snug text-neutral-400">
-              <span className="font-medium text-neutral-300">Tempat aslinya: {cover.credit.article}.</span> Foto: {cover.credit.author} · {cover.credit.license} ·{' '}
+            <figcaption className="px-4 py-3 leading-snug text-neutral-400">
+              <span className="font-medium text-neutral-200">{cover.credit.article}.</span> Foto: {cover.credit.author} · {cover.credit.license} ·{' '}
               <a href={cover.credit.fileUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-neutral-200">
                 Wikimedia Commons
               </a>
@@ -440,37 +453,45 @@ export const StoryReader: React.FC<StoryReaderProps> = ({ slug, scrollRef, onAsk
           </figure>
         )}
 
-        <aside className="mt-8 rounded-2xl border border-violet-400/25 bg-violet-500/[0.08] p-5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-violet-300">Pesan moral</h2>
-          <p className="mt-2 text-[0.95em] leading-relaxed text-neutral-100">{story.moral}</p>
+        <aside className="mt-10 border-y border-white/[0.09] py-6">
+          <h2 className="text-xs font-medium tracking-[0.12em] text-violet-300/90 uppercase">Pesan moral</h2>
+          <p className="mt-2.5 text-[0.98em] leading-relaxed text-neutral-100">{story.moral}</p>
         </aside>
 
-        <div className="mt-6 flex flex-wrap gap-2" style={{ fontSize: 14 }}>
+        <div className="mt-7" style={{ fontSize: 14 }}>
           <button
             onClick={() =>
               onAskLuna(
                 `Saya baru membaca dongeng "${story.title}" dari ${story.origin}. Tolong jelaskan pesan moralnya dengan bahasa yang mudah dipahami anak-anak, lalu berikan tiga pertanyaan diskusi untuk dibicarakan bersama orang tua.`
               )
             }
-            className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-400 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-lg border border-violet-400/35 bg-violet-500/15 px-4 py-2.5 text-sm font-medium text-violet-100 transition-colors hover:bg-violet-500/25 active:scale-95"
           >
-            <MessageCircle className="h-4 w-4" /> Tanya Luna tentang cerita ini
+            <MessageCircle className="h-4 w-4" /> Diskusikan cerita ini dengan Luna
           </button>
         </div>
       </div>
 
-      {/* Sebelum / sesudah */}
-      <nav aria-label="Cerita lainnya" className="mx-auto mt-12 grid max-w-2xl grid-cols-2 gap-3">
+      {/* Sebelum / berikutnya */}
+      <nav aria-label="Cerita lainnya" className="mt-14 grid grid-cols-2 gap-6 border-t border-white/[0.08] pt-6">
         {prev ? (
-          <Link to={`/perpustakaan/dongengid/${prev.slug}`} className="rounded-2xl border border-white/10 bg-[#16151d] p-4 transition-colors hover:bg-[#1c1b25]">
-            <span className="flex items-center gap-1 text-[11px] text-neutral-400"><ArrowLeft className="h-3 w-3" /> Sebelumnya</span>
-            <span className="mt-1 block break-words text-sm font-semibold text-neutral-100">{prev.title}</span>
+          <Link to={`/perpustakaan/dongengid/${prev.slug}`} className="group block">
+            <span className="flex items-center gap-1 text-xs text-neutral-500">
+              <ArrowLeft className="h-3.5 w-3.5" /> Sebelumnya
+            </span>
+            <span className="mt-1 block text-sm font-medium text-neutral-200 transition-colors group-hover:text-white">
+              {prev.title}
+            </span>
           </Link>
         ) : <span />}
         {next ? (
-          <Link to={`/perpustakaan/dongengid/${next.slug}`} className="rounded-2xl border border-white/10 bg-[#16151d] p-4 text-right transition-colors hover:bg-[#1c1b25]">
-            <span className="flex items-center justify-end gap-1 text-[11px] text-neutral-400">Berikutnya <ArrowRight className="h-3 w-3" /></span>
-            <span className="mt-1 block break-words text-sm font-semibold text-neutral-100">{next.title}</span>
+          <Link to={`/perpustakaan/dongengid/${next.slug}`} className="group block text-right">
+            <span className="flex items-center justify-end gap-1 text-xs text-neutral-500">
+              Berikutnya <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+            <span className="mt-1 block text-sm font-medium text-neutral-200 transition-colors group-hover:text-white">
+              {next.title}
+            </span>
           </Link>
         ) : <span />}
       </nav>

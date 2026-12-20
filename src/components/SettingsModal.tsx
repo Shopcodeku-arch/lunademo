@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Trash2, Download, Check, Save, Cpu, Database, Loader2, Sparkles } from 'lucide-react';
+import { X, Trash2, Download, Check, Save, Cpu, Database, Loader2, Layers } from 'lucide-react';
 import { UserProfile } from '../types';
 import { StorageService } from '../services/storage';
 import { cleanCustomPrompt } from '../utils/persona';
@@ -212,7 +212,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/80 p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-200">
-                  <Sparkles className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
+                  <Layers className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
                   Animasi penuh
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">

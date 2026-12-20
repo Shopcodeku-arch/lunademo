@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Code2, ArrowRight, X, Sparkles, Terminal } from 'lucide-react';
+import { Code2, ArrowRight, X, Cpu, Terminal } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface CodingSwitchModalProps {
@@ -100,7 +100,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5 pt-1 border-t border-neutral-800/60">
-                  <Sparkles className="h-4 w-4 text-teal-400 shrink-0 mt-0.5" />
+                  <Cpu className="h-4 w-4 text-teal-400 shrink-0 mt-0.5" />
                   <p className="text-neutral-400 text-[11px]">
                     <strong className="text-emerald-300 font-medium">Luna Coder</strong> menulis kode lengkap, menjelaskan akar bug, dan menyusun struktur program dengan suhu jawaban rendah agar hasilnya konsisten.
                   </p>

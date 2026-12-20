@@ -91,7 +91,7 @@ export const LibraryIntro: React.FC<Props> = ({ name, onDone }) => {
       role="status"
       aria-live="polite"
       onClick={() => setLeaving(true)}
-      className={`lib-intro fixed inset-0 z-[90] cursor-pointer overflow-hidden bg-[#0d0c12] transition-opacity duration-500 ease-out ${
+      className={`lib-intro fixed inset-0 z-[90] cursor-pointer overflow-hidden bg-[#07050b] transition-opacity duration-500 ease-out ${
         leaving ? 'opacity-0' : 'opacity-100'
       }`}
     >

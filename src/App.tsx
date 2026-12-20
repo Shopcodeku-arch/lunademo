@@ -1239,31 +1239,21 @@ export default function App() {
                   strokeLinecap="round"
                   className="text-neutral-200 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white"
                 />
-                {/* Garis tengah asimetris dengan aksen titik bintang ungu */}
+                {/* Garis tengah asimetris */}
                 <path
-                  d="M4.5 12H14.5"
+                  d="M4.5 12H16.5"
                   stroke="url(#lunaMenuGrad)"
                   strokeWidth="1.9"
                   strokeLinecap="round"
                   className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isSidebarOpen
                       ? 'opacity-0 -translate-x-2'
-                      : 'opacity-100 group-hover:translate-x-[1.5px]'
+                      : 'opacity-100 group-hover:translate-x-[2px]'
                   }`}
-                />
-                <circle
-                  cx="18.25"
-                  cy="12"
-                  r="1.35"
-                  fill="#c4b5fd"
-                  className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isSidebarOpen ? 'opacity-0 scale-0' : 'opacity-90 group-hover:opacity-100 group-hover:scale-125'
-                  }`}
-                  style={{ transformOrigin: '18.25px 12px' }}
                 />
                 {/* Garis bawah */}
                 <path
-                  d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4.5 16.75H16.5'}
+                  d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4.5 16.75H13.5'}
                   stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
                   strokeWidth={isSidebarOpen ? '2' : '1.9'}
                   strokeLinecap="round"

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Bug, Code2, FileText, Heart, Paperclip, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Bug, Code2, FileText, Heart, MessageSquare, Paperclip } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ModelVariant, UserProfile } from '../../types';
@@ -13,7 +13,7 @@ const SUGGESTION_STYLE: Record<ModelVariant, Array<{ Icon: LucideIcon; tint: str
   ],
   teman: [
     { Icon: Heart, tint: 'text-rose-300' },
-    { Icon: Sparkles, tint: 'text-amber-300' },
+    { Icon: MessageSquare, tint: 'text-amber-300' },
   ],
   coder: [
     { Icon: Code2, tint: 'text-emerald-300' },

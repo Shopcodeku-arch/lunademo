@@ -18,7 +18,6 @@ import {
 } from './komikApi';
 import { libraryStore, useLibraryState } from './libraryStorage';
 
-// Daftar katalog terakhir disimpan di memori: kembali dari halaman detail langsung menampilkan hasil yang sama tanpa memuat ulang.
 const CATALOG_TTL = 5 * 60_000;
 const catalogCache = new Map<string, { items: KomikItem[]; total: number; at: number }>();
 const catalogKey = (q: string, sort: KomikSort, lang: KomikLang) => `${q}|${sort}|${lang}`;
@@ -37,8 +36,8 @@ const Cover: React.FC<{ src?: string; alt: string; className?: string }> = ({ sr
   useEffect(() => setMode('direct'), [src]);
   if (!src || mode === 'failed') {
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-[#1b162a] to-[#110e19] text-neutral-500 ${className}`}>
-        <BookOpen className="h-8 w-8 text-violet-400/50" />
+      <div className={`grid place-items-center bg-[#120e1b] text-neutral-600 ${className}`}>
+        <BookOpen className="h-7 w-7" />
       </div>
     );
   }
@@ -50,18 +49,18 @@ const Cover: React.FC<{ src?: string; alt: string; className?: string }> = ({ sr
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setMode((m) => (m === 'direct' ? 'proxy' : 'failed'))}
-      className={`bg-[#14111d] object-cover ${className}`}
+      className={`bg-[#120e1b] object-cover ${className}`}
     />
   );
 };
 
 const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
-  <div role="alert" className="mx-auto mt-10 max-w-md rounded-2xl border border-rose-500/25 bg-gradient-to-b from-rose-950/45 to-[#120e19] p-5 text-center">
+  <div role="alert" className="mx-auto mt-10 max-w-md rounded-xl border border-rose-500/25 bg-rose-950/25 p-5 text-center">
     <p className="text-sm leading-relaxed text-rose-100">{message}</p>
     {onRetry && (
       <button
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-rose-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-500 active:scale-95"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-rose-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-500 active:scale-95"
       >
         <RefreshCw className="h-3.5 w-3.5" /> Coba lagi
       </button>
@@ -69,28 +68,34 @@ const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ message
   </div>
 );
 
-const Credit: React.FC = () => <p className="mt-12 border-t border-white/[0.06] pt-5 text-center text-[11px] leading-relaxed text-neutral-500">{CREDIT}</p>;
+const Credit: React.FC = () => (
+  <p className="mt-14 border-t border-white/[0.07] pt-5 text-xs leading-relaxed text-neutral-500">{CREDIT}</p>
+);
 
 const KomikCard: React.FC<{ item: KomikItem; lang: KomikLang }> = ({ item, lang }) => (
   <Link
     to={`/perpustakaan/komik/${item.id}${langQuery(lang)}`}
-    className="group block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+    className="group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
   >
-    <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#14111d] shadow-lg shadow-black/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:border-violet-400/35 group-hover:shadow-violet-950/40 group-active:scale-[0.98]">
-      <Cover src={item.cover} alt={`Sampul ${item.title}`} className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+    <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-white/[0.08] bg-[#120e1b] transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:border-violet-400/35">
+      <Cover src={item.cover} alt={`Sampul ${item.title}`} className="h-full w-full" />
     </div>
-    <h3 className="mt-2.5 break-words text-[14px] font-semibold leading-snug text-neutral-100 transition-colors group-hover:text-violet-100">{item.title}</h3>
-    {item.tags.length > 0 && <p className="mt-0.5 break-words text-[11px] leading-snug text-neutral-400">{item.tags.slice(0, 3).join(' · ')}</p>}
+    <h3 className="mt-2.5 line-clamp-2 text-[14px] font-medium leading-snug text-neutral-100 transition-colors group-hover:text-white">
+      {item.title}
+    </h3>
+    {item.tags.length > 0 && (
+      <p className="mt-1 truncate text-xs text-neutral-500">{item.tags.slice(0, 2).join(' · ')}</p>
+    )}
   </Link>
 );
 
 const SkeletonGrid: React.FC<{ n?: number }> = ({ n = 8 }) => (
-  <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+  <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
     {Array.from({ length: n }, (_, i) => (
       <div key={i}>
-        <div className="aspect-[2/3] animate-pulse rounded-2xl bg-white/[0.05]" />
+        <div className="aspect-[2/3] animate-pulse rounded-lg bg-white/[0.05]" />
         <div className="mt-3 h-3 w-4/5 animate-pulse rounded bg-white/[0.06]" />
+        <div className="mt-1.5 h-2.5 w-1/2 animate-pulse rounded bg-white/[0.04]" />
       </div>
     ))}
   </div>
@@ -100,8 +105,8 @@ const SkeletonGrid: React.FC<{ n?: number }> = ({ n = 8 }) => (
 
 const SORTS: Array<{ key: KomikSort; label: string }> = [
   { key: 'popular', label: 'Populer' },
-  { key: 'latest', label: 'Update terbaru' },
-  { key: 'new', label: 'Baru ditambahkan' },
+  { key: 'latest', label: 'Terbaru' },
+  { key: 'new', label: 'Baru' },
 ];
 
 export const KomikCatalog: React.FC = () => {
@@ -109,7 +114,6 @@ export const KomikCatalog: React.FC = () => {
   const [tab, setTab] = useState<'jelajah' | 'favorit'>('jelajah');
   const [qInput, setQInput] = useState(lastQuery);
   const [q, setQ] = useState(lastQuery);
-  // Bahasa & urutan terakhir diingat (tidak kembali ke bawaan setiap kali halaman dibuka)
   const sort = lib.komikSort;
   const lang = lib.komikLang;
   const setSort = (s: KomikSort) => libraryStore.setKomikPrefs({ sort: s });
@@ -120,7 +124,6 @@ export const KomikCatalog: React.FC = () => {
   const [loading, setLoading] = useState(() => !initial);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  /** Naik setiap kali pencarian / urutan / bahasa berubah: hasil permintaan lama (termasuk "muat lebih banyak") dibuang. */
   const genRef = useRef(0);
   const retryRef = useRef(0);
 
@@ -142,7 +145,6 @@ export const KomikCatalog: React.FC = () => {
     return () => clearTimeout(t);
   }, [qInput]);
 
-  // Muat ulang dari awal saat pencarian / urutan / bahasa berubah (atau tombol "Coba lagi" ditekan)
   useEffect(() => {
     if (tab !== 'jelajah') return;
     const gen = ++genRef.current;
@@ -185,10 +187,9 @@ export const KomikCatalog: React.FC = () => {
     setError(null);
     try {
       const r = await komikApi.list({ q, sort, lang, offset: items.length });
-      if (gen !== genRef.current) return; // pencarian berubah selagi memuat: hasil ini sudah tidak relevan
+      if (gen !== genRef.current) return;
       const seen = new Set(items.map((p) => p.id));
       const merged = [...items, ...r.items.filter((x) => !seen.has(x.id))];
-      // Tidak ada hasil baru: hentikan tombol "Muat lebih banyak" agar tidak mengulang permintaan yang sama
       const nextTotal = merged.length === items.length ? merged.length : r.total;
       setItems(merged);
       setTotal(nextTotal);
@@ -206,89 +207,128 @@ export const KomikCatalog: React.FC = () => {
     () =>
       Object.entries(lib.progressKomik)
         .sort((a, b) => b[1].at - a[1].at)
-        .slice(0, 6),
+        .slice(0, 4),
     [lib.progressKomik]
   );
 
-  const chip = (active: boolean) =>
-    `rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-      active ? 'border-violet-400/60 bg-violet-500/20 text-violet-100' : 'border-white/10 bg-white/[0.03] text-neutral-300 hover:bg-white/[0.07]'
-    }`;
-
   return (
     <div>
-      <nav aria-label="Navigasi" className="mb-4 text-xs text-neutral-400">
-        <Link to="/perpustakaan" className="hover:text-white">Perpustakaan</Link>
+      <nav aria-label="Navigasi" className="mb-4 text-xs text-neutral-500">
+        <Link to="/perpustakaan" className="transition-colors hover:text-neutral-200">Perpustakaan</Link>
         <span className="mx-1.5" aria-hidden="true">/</span>
-        <span className="text-neutral-200">Komik</span>
+        <span className="text-neutral-300">Komik</span>
       </nav>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-neutral-50 sm:text-4xl">Komik</h1>
-      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-neutral-400">
-        Jelajahi ribuan judul, simpan favorit, dan lanjutkan membaca dari bab terakhir. Hanya konten ramah keluarga yang ditampilkan.
-      </p>
+      <header className="max-w-xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-neutral-50 sm:text-4xl">Komik</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-neutral-400">
+          Katalog komik ramah keluarga. Cari judul, simpan favorit, dan lanjutkan membaca tepat dari bab terakhir.
+        </p>
+      </header>
 
       {continueList.length > 0 && (
-        <section className="mt-7" aria-label="Lanjutkan membaca">
-          <h2 className="text-sm font-semibold text-neutral-200">Lanjutkan membaca</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {continueList.map(([id, p]) => (
+        <section className="mt-8" aria-label="Lanjutkan membaca">
+          <h2 className="text-xs font-medium tracking-[0.1em] text-neutral-500 uppercase">Lanjutkan membaca</h2>
+          <div className="mt-3 grid gap-x-6 divide-y divide-white/[0.07] border-y border-white/[0.07] sm:grid-cols-2 sm:divide-y-0">
+            {continueList.map(([id, p], i) => (
               <Link
                 key={id}
                 to={`/perpustakaan/komik/${id}/${p.chapterId}${langQuery(p.lang || 'id')}`}
-                className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#16151d] p-2.5 transition-colors hover:bg-[#1c1b25]"
+                className={`group flex items-center gap-3.5 py-3.5 transition-colors ${i >= 2 ? 'sm:border-t sm:border-white/[0.07]' : ''}`}
               >
-                <Cover src={p.cover} alt="" className="h-16 w-11 shrink-0 rounded-lg" />
-                <span className="min-w-0">
-                  <span className="block break-words text-sm font-semibold text-neutral-100">{p.title || 'Komik'}</span>
-                  <span className="block break-words text-xs text-violet-300">{p.label}</span>
+                <Cover src={p.cover} alt="" className="h-14 w-10 shrink-0 rounded-md border border-white/[0.08]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-neutral-100 group-hover:text-white">{p.title || 'Komik'}</span>
+                  <span className="mt-0.5 block truncate text-xs text-neutral-400">{p.label}</span>
                 </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-neutral-600 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-violet-300" />
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      <div className="mt-7 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Tampilan komik">
-          <button role="tab" aria-selected={tab === 'jelajah'} onClick={() => setTab('jelajah')} className={chip(tab === 'jelajah')}>Jelajahi</button>
-          <button role="tab" aria-selected={tab === 'favorit'} onClick={() => setTab('favorit')} className={chip(tab === 'favorit')}>
+      {/* Bar tab underline editorial + filter rapi */}
+      <div className="mt-8 flex flex-col gap-4 border-b border-white/[0.08] pb-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex items-center gap-6" role="tablist" aria-label="Tampilan komik">
+          <button
+            role="tab"
+            aria-selected={tab === 'jelajah'}
+            onClick={() => setTab('jelajah')}
+            className={`relative -mb-[13px] border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              tab === 'jelajah' ? 'border-violet-400 text-neutral-50' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+            }`}
+          >
+            Jelajahi
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'favorit'}
+            onClick={() => setTab('favorit')}
+            className={`relative -mb-[13px] border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              tab === 'favorit' ? 'border-violet-400 text-neutral-50' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+            }`}
+          >
             Favorit{favs.length ? ` (${favs.length})` : ''}
           </button>
         </div>
 
         {tab === 'jelajah' && (
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative lg:w-80">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
               <input
                 type="search"
                 value={qInput}
                 onChange={(e) => setQInput(e.target.value)}
-                placeholder="Cari judul komik..."
+                placeholder="Cari judul komik…"
                 aria-label="Cari judul komik"
-                className="h-10 w-full rounded-full border border-white/[0.08] bg-[#13101b] pl-10 pr-9 text-base text-neutral-200 outline-none placeholder:text-neutral-500 focus:border-violet-500/60 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#100c19] pl-9 pr-8 text-sm text-neutral-200 outline-none placeholder:text-neutral-500 transition-colors focus:border-violet-400/50 [&::-webkit-search-cancel-button]:hidden"
               />
               {qInput && (
                 <button
                   type="button"
                   onClick={() => setQInput('')}
                   aria-label="Hapus pencarian"
-                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-white"
+                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-neutral-400 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+
+            <div className="flex items-center rounded-lg border border-white/[0.09] bg-[#100c19] p-0.5 text-xs">
               {SORTS.map((s) => (
-                <button key={s.key} onClick={() => setSort(s.key)} className={chip(sort === s.key && !q)} disabled={!!q} title={q ? 'Urutan mengikuti kecocokan saat mencari' : undefined}>
+                <button
+                  key={s.key}
+                  onClick={() => setSort(s.key)}
+                  disabled={!!q}
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors disabled:opacity-40 ${
+                    sort === s.key && !q ? 'bg-violet-500/20 text-violet-100' : 'text-neutral-400 hover:text-neutral-200'
+                  }`}
+                >
                   {s.label}
                 </button>
               ))}
-              <span className="mx-1 hidden w-px self-stretch bg-white/10 sm:block" aria-hidden="true" />
-              <button onClick={() => setLang('id')} className={chip(lang === 'id')}>Bahasa Indonesia</button>
-              <button onClick={() => setLang('en')} className={chip(lang === 'en')}>English</button>
+            </div>
+
+            <div className="flex items-center rounded-lg border border-white/[0.09] bg-[#100c19] p-0.5 text-xs" role="group" aria-label="Bahasa komik">
+              <button
+                onClick={() => setLang('id')}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  lang === 'id' ? 'bg-violet-500/20 text-violet-100' : 'text-neutral-400 hover:text-neutral-200'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  lang === 'en' ? 'bg-violet-500/20 text-violet-100' : 'text-neutral-400 hover:text-neutral-200'
+                }`}
+              >
+                EN
+              </button>
             </div>
           </div>
         )}
@@ -296,9 +336,9 @@ export const KomikCatalog: React.FC = () => {
 
       {tab === 'favorit' ? (
         favs.length === 0 ? (
-          <p className="mt-16 text-center text-sm text-neutral-400">Belum ada komik favorit. Ketuk tombol Simpan di halaman komik.</p>
+          <p className="mt-16 text-center text-sm text-neutral-400">Belum ada komik favorit. Ketuk Simpan di halaman komik.</p>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
             {favs.map((f) => (
               <KomikCard key={f.id} item={{ id: f.id, title: f.title, cover: f.cover, description: '', tags: [] }} lang={f.lang || 'id'} />
             ))}
@@ -312,18 +352,18 @@ export const KomikCatalog: React.FC = () => {
         <p className="mt-16 text-center text-sm text-neutral-400">Tidak ada komik yang cocok{q ? ` dengan “${q}”` : ''}.</p>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
             {visibleItems.map((it) => (
               <KomikCard key={it.id} item={it} lang={lang} />
             ))}
           </div>
           {error && <ErrorBox message={error} onRetry={loadMore} />}
           {items.length < total && !error && (
-            <div className="mt-8 flex justify-center">
+            <div className="mt-10 flex justify-center">
               <button
                 onClick={loadMore}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-6 py-2.5 text-sm font-medium text-neutral-100 transition-colors hover:bg-white/[0.1] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-[#100c19] px-5 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-violet-400/35 hover:text-white disabled:opacity-60"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />} Muat lebih banyak
               </button>
@@ -347,7 +387,6 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
   const [newestFirst, setNewestFirst] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  // Komik tanpa satu pun bab yang bisa dibaca disembunyikan dari katalog
   useEffect(() => {
     if (data && dropBadChapters(data.chapters, lib.badChapters).length === 0) libraryStore.markBadManga(id);
   }, [data, lib.badChapters, id]);
@@ -377,13 +416,12 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
   if (!data) {
     return (
       <div className="animate-pulse" aria-busy="true">
-        <div className="flex gap-5">
-          <div className="aspect-[2/3] w-36 shrink-0 rounded-2xl bg-white/[0.06] sm:w-48" />
+        <div className="flex gap-6">
+          <div className="aspect-[2/3] w-36 shrink-0 rounded-lg bg-white/[0.06] sm:w-44" />
           <div className="flex-1 space-y-3 pt-2">
             <div className="h-7 w-3/4 rounded bg-white/[0.06]" />
             <div className="h-3 w-1/3 rounded bg-white/[0.05]" />
             <div className="h-3 w-full rounded bg-white/[0.05]" />
-            <div className="h-3 w-5/6 rounded bg-white/[0.05]" />
           </div>
         </div>
       </div>
@@ -402,33 +440,31 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
 
   return (
     <div>
-      <nav aria-label="Navigasi" className="mb-4 text-xs text-neutral-400">
-        <Link to="/perpustakaan" className="hover:text-white">Perpustakaan</Link>
+      <nav aria-label="Navigasi" className="mb-6 text-xs text-neutral-500">
+        <Link to="/perpustakaan" className="transition-colors hover:text-neutral-200">Perpustakaan</Link>
         <span className="mx-1.5" aria-hidden="true">/</span>
-        <Link to="/perpustakaan/komik" className="hover:text-white">Komik</Link>
+        <Link to="/perpustakaan/komik" className="transition-colors hover:text-neutral-200">Komik</Link>
       </nav>
 
-      <div className="flex gap-5">
+      <div className="flex flex-col gap-6 border-b border-white/[0.08] pb-8 sm:flex-row">
         <Cover
           src={manga.cover}
           alt={`Sampul ${manga.title}`}
-          className="aspect-[2/3] w-36 shrink-0 rounded-2xl border border-white/10 shadow-xl shadow-black/40 sm:w-48"
+          className="aspect-[2/3] w-36 shrink-0 rounded-lg border border-white/[0.1] sm:w-44"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-4xl">{manga.title}</h1>
-          <p className="mt-1.5 text-sm text-neutral-400">
+          <p className="mt-2 text-sm text-neutral-400">
             {[manga.author, manga.year, manga.status].filter(Boolean).join(' · ')}
           </p>
           {manga.tags.length > 0 && (
-            <p className="mt-2.5 text-xs leading-relaxed text-violet-200/75">
-              {manga.tags.join(' · ')}
-            </p>
+            <p className="mt-2 text-xs leading-relaxed text-neutral-500">{manga.tags.join(' · ')}</p>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             {readLink && (
               <Link
                 to={readLink}
-                className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-400 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-violet-500 active:scale-95"
               >
                 <BookOpen className="h-4 w-4" />
                 {resume ? `Lanjutkan ${progress.label}` : 'Mulai membaca'}
@@ -437,48 +473,53 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
             <button
               onClick={() => libraryStore.toggleFavKomik({ id: manga.id, title: manga.title, cover: manga.cover, lang })}
               aria-pressed={isFav}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:bg-white/[0.09] active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] px-4 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-white/25 hover:text-white active:scale-95"
             >
               <Bookmark className={`h-4 w-4 ${isFav ? 'fill-violet-400 text-violet-400' : ''}`} />
               {isFav ? 'Tersimpan' : 'Simpan'}
             </button>
           </div>
+          {manga.description && (
+            <div className="mt-6 max-w-2xl">
+              <p className={`whitespace-pre-line text-sm leading-relaxed text-neutral-300 ${expanded ? '' : 'line-clamp-4'}`}>
+                {manga.description}
+              </p>
+              {manga.description.length > 260 && (
+                <button onClick={() => setExpanded(!expanded)} className="mt-1.5 text-xs font-medium text-violet-300 hover:text-violet-200">
+                  {expanded ? 'Ringkas' : 'Selengkapnya'}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      {manga.description && (
-        <div className="mt-6 max-w-2xl">
-          <p className={`whitespace-pre-line text-[15px] leading-relaxed text-neutral-300 ${expanded ? '' : 'line-clamp-4'}`}>{manga.description}</p>
-          {manga.description.length > 260 && (
-            <button onClick={() => setExpanded(!expanded)} className="mt-1 text-xs font-medium text-violet-300 hover:text-violet-200">
-              {expanded ? 'Ringkas' : 'Selengkapnya'}
-            </button>
-          )}
-        </div>
-      )}
-
       <section className="mt-8" aria-label="Daftar bab">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-neutral-100">{chapters.length} bab</h2>
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+          <h2 className="text-base font-semibold text-neutral-100">{chapters.length} bab</h2>
           {chapters.length > 1 && (
-            <button onClick={() => setNewestFirst(!newestFirst)} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-neutral-300 hover:bg-white/[0.09]">
+            <button
+              onClick={() => setNewestFirst(!newestFirst)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
+            >
               <ArrowUpDown className="h-3.5 w-3.5" /> {newestFirst ? 'Terbaru dulu' : 'Terlama dulu'}
             </button>
           )}
         </div>
+
         {chapters.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#13101b] p-5 text-sm leading-relaxed text-neutral-300">
+          <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#100c19] p-5 text-sm leading-relaxed text-neutral-300">
             <p>
               {data.chapters.length > 0
                 ? 'Semua bab komik ini gagal dimuat gambarnya, jadi disembunyikan. Silakan pilih komik lain.'
                 : data.fallbackLang
                   ? `Belum ada bab dalam ${lang === 'id' ? 'Bahasa Indonesia' : 'Bahasa Inggris'}, tetapi tersedia dalam ${data.fallbackLang === 'en' ? 'English' : 'Bahasa Indonesia'}.`
-                  : `Belum ada bab yang bisa dibaca di sini untuk bahasa ini.${lang === 'id' ? ' Coba pilih English di halaman katalog.' : ''}`}
+                  : `Belum ada bab yang bisa dibaca di sini untuk bahasa ini.${lang === 'id' ? ' Coba pilih EN di halaman katalog.' : ''}`}
             </p>
             {data.fallbackLang && (
               <Link
                 to={`/perpustakaan/komik/${manga.id}${langQuery(data.fallbackLang)}`}
-                className="mt-3.5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95"
+                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-violet-500 active:scale-95"
               >
                 Buka versi {data.fallbackLang === 'en' ? 'English' : 'Bahasa Indonesia'}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -486,23 +527,23 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
             )}
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#16151d]">
+          <ul className="divide-y divide-white/[0.06] border-b border-white/[0.06]">
             {shown.map((c) => (
               <li key={c.id}>
                 <Link
                   to={`/perpustakaan/komik/${manga.id}/${c.id}${langQuery(lang)}`}
-                  className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04] ${
-                    progress?.chapterId === c.id ? 'bg-violet-500/10' : ''
+                  className={`group flex items-center justify-between gap-4 py-3.5 px-2 -mx-2 rounded-md transition-colors hover:bg-white/[0.03] ${
+                    progress?.chapterId === c.id ? 'bg-violet-500/[0.08]' : ''
                   }`}
                 >
                   <span className="min-w-0">
-                    <span className="block break-words text-sm font-medium text-neutral-100">{chapterLabel(c)}</span>
-                    <span className="block break-words text-[11px] text-neutral-500">
+                    <span className="block break-words text-sm font-medium text-neutral-100 group-hover:text-white">{chapterLabel(c)}</span>
+                    <span className="mt-0.5 block text-xs text-neutral-500">
                       {c.pages} halaman{c.group ? ` · ${c.group}` : ''}
                       {c.publishAt ? ` · ${new Date(c.publishAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-neutral-500" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-neutral-600 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-violet-300" />
                 </Link>
               </li>
             ))}
@@ -518,8 +559,6 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
 
 const IMAGE_TIMEOUT_MS = 25000;
 
-/** Elemen induk yang menggulir (tempat halaman komik berada). IntersectionObserver harus memakainya sebagai "root",
- *  jika tidak jarak pramuat (rootMargin) tidak berlaku di dalam area gulir dan halaman baru dimuat setelah terlihat. */
 function scrollParent(el: HTMLElement | null): HTMLElement | null {
   for (let p = el?.parentElement ?? null; p; p = p.parentElement) {
     const oy = getComputedStyle(p).overflowY;
@@ -528,19 +567,19 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
-/**
- * Satu halaman komik. Gambar baru dimuat saat mendekati layar; tiap sumber punya batas waktu 25 detik
- * (tidak ada lagi "memuat terus"). Bila sumber gagal/timeout, coba sumber lain; bila semuanya gagal,
- * minta induk mencari node gambar baru, dan baru menampilkan tombol manual.
- */
-const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAllFailed: (gen: number) => void; onRetry: () => void }> = ({ sources, index, gen, onAllFailed, onRetry }) => {
+const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAllFailed: (gen: number) => void; onRetry: () => void }> = ({
+  sources,
+  index,
+  gen,
+  onAllFailed,
+  onRetry,
+}) => {
   const [srcIdx, setSrcIdx] = useState(0);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [visible, setVisible] = useState(index < 2);
   const box = useRef<HTMLDivElement>(null);
   const src = sources[srcIdx];
 
-  // Mulai memuat hanya saat halaman mendekati layar
   useEffect(() => {
     if (visible) return;
     const el = box.current;
@@ -562,15 +601,13 @@ const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAll
   }, [visible]);
 
   const failCurrent = useCallback(() => {
-    if (srcIdx < sources.length - 1) {
-      setSrcIdx((i) => i + 1); // coba kualitas lain
-    } else {
+    if (srcIdx < sources.length - 1) setSrcIdx((i) => i + 1);
+    else {
       setState('error');
       onAllFailed(gen);
     }
   }, [srcIdx, sources.length, onAllFailed, gen]);
 
-  // Batas waktu: gambar yang tidak kunjung selesai dianggap gagal
   useEffect(() => {
     if (!visible || state !== 'loading' || !src) return;
     const t = setTimeout(failCurrent, IMAGE_TIMEOUT_MS);
@@ -580,7 +617,7 @@ const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAll
   return (
     <div ref={box} className={`relative w-full ${state === 'ok' ? '' : 'min-h-[60vh]'}`}>
       {state !== 'ok' && (
-        <div className="absolute inset-0 grid place-items-center bg-white/[0.03] px-4 text-center text-xs text-neutral-500">
+        <div className="absolute inset-0 grid place-items-center bg-white/[0.02] px-4 text-center text-xs text-neutral-500">
           {state === 'error' ? (
             <button
               onClick={() => {
@@ -588,7 +625,7 @@ const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAll
                 setState('loading');
                 onRetry();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-neutral-200 hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#100c19] px-4 py-2 text-neutral-200 hover:bg-white/10"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Muat ulang halaman {index + 1}
             </button>
@@ -613,7 +650,8 @@ const PageImage: React.FC<{ sources: string[]; index: number; gen: number; onAll
   );
 };
 
-const sameChapter = (a: KomikChapter, b: KomikChapter) => (a.chapter != null ? a.chapter === b.chapter && a.volume === b.volume : a.id === b.id);
+const sameChapter = (a: KomikChapter, b: KomikChapter) =>
+  a.chapter != null ? a.chapter === b.chapter && a.volume === b.volume : a.id === b.id;
 
 export const KomikReader: React.FC<{ id: string; chapterId: string; search: string }> = ({ id, chapterId, search }) => {
   const lang = parseLang(search);
@@ -621,19 +659,18 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   const [pages, setPages] = useState<KomikPages | null>(null);
   const [detail, setDetail] = useState<KomikDetail | null>(() => komikApi.peekDetail(id, lang));
   const [error, setError] = useState<string | null>(null);
-  const [brokenErr, setBrokenErr] = useState(false); // server memastikan bab ini rusak
-  const [gaveUp, setGaveUp] = useState(false); // semua upaya memuat gambar gagal
-  const [reload, setReload] = useState(0); // naik = minta server gambar baru
-  const [altIdx, setAltIdx] = useState(0); // 0 = versi utama, 1.. = versi lain dari grup berbeda
-  const hq = lib.komikHq; // pilihan kualitas diingat antar bab
+  const [brokenErr, setBrokenErr] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [altIdx, setAltIdx] = useState(0);
+  const hq = lib.komikHq;
   const setHq = (on: boolean) => libraryStore.setKomikHq(on);
   const [progressPct, setProgressPct] = useState(0);
   const autoRefreshes = useRef(0);
-  const handledGen = useRef(-1); // putaran muat-ulang terakhir yang sudah diproses
+  const handledGen = useRef(-1);
   const reloadRef = useRef(0);
   reloadRef.current = reload;
 
-  // Indikator progres baca di bagian atas layar
   useEffect(() => {
     const scroller = document.querySelector('main');
     if (!scroller) return;
@@ -646,7 +683,6 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
     return () => scroller.removeEventListener('scroll', onScroll);
   }, [pages, chapterId]);
 
-  // Berpindah bab: reset cadangan
   useEffect(() => {
     setAltIdx(0);
     setGaveUp(false);
@@ -659,7 +695,6 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   const visibleChapters = useMemo(() => dropBadChapters(rawChapters, lib.badChapters), [rawChapters, lib.badChapters]);
   const idx = rawChapters.findIndex((c) => c.id === chapterId || c.alts?.some((a) => a.id === chapterId));
   const current = idx >= 0 ? rawChapters[idx] : null;
-  // Bab sebelum/sesudah yang masih bisa dibaca (melompati bab yang rusak)
   const neighbor = (dir: 1 | -1): KomikChapter | null => {
     if (idx < 0) return null;
     for (let i = idx + dir; i >= 0 && i < rawChapters.length; i += dir) {
@@ -681,12 +716,12 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
     setError(null);
     setBrokenErr(false);
     komikApi
-      .chapter(effectiveId, ctrl.signal, reload > 0) // reload > 0: gambar gagal, minta server gambar baru (lewati cache)
+      .chapter(effectiveId, ctrl.signal, reload > 0)
       .then((p) => !ctrl.signal.aborted && setPages(p))
       .catch((e) => {
         if (e?.name === 'AbortError' || ctrl.signal.aborted) return;
         if (e?.broken) {
-          libraryStore.markBadChapter(effectiveId); // sembunyikan dari daftar
+          libraryStore.markBadChapter(effectiveId);
           setBrokenErr(true);
         }
         setError(e.message);
@@ -703,15 +738,10 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
     return () => ctrl.abort();
   }, [id, lang]);
 
-  // Bab gagal dimuat: otomatis coba versi lain dari grup berbeda
   useEffect(() => {
-    if (error && altIdx < altChain.length) {
-      setAltIdx((n) => n + 1);
-    }
+    if (error && altIdx < altChain.length) setAltIdx((n) => n + 1);
   }, [error, altChain.length, altIdx]);
 
-  // Gambar gagal: minta daftar halaman baru (node gambar lain), paling banyak 2x otomatis; lalu menyerah
-  // Banyak gambar bisa gagal bersamaan dalam satu putaran (gen): cukup diproses sekali per putaran.
   const requestRefresh = useCallback((gen: number) => {
     if (handledGen.current >= gen) return;
     handledGen.current = gen;
@@ -719,16 +749,15 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
       autoRefreshes.current += 1;
       setReload((n) => n + 1);
     } else {
-      libraryStore.markBadChapter(effectiveRef.current, 20 * 60_000); // sembunyikan sementara (20 menit): bisa jadi hanya koneksi pengguna
+      libraryStore.markBadChapter(effectiveRef.current, 20 * 60_000);
       setGaveUp(true);
     }
   }, []);
 
-  // Tombol manual "Muat ulang": selalu meminta daftar halaman baru dan membatalkan penandaan rusak
   const forceRefresh = useCallback(() => {
     libraryStore.unmarkBadChapter(effectiveRef.current);
     autoRefreshes.current = 0;
-    handledGen.current = reloadRef.current; // kegagalan putaran lama diabaikan
+    handledGen.current = reloadRef.current;
     setGaveUp(false);
     setReload((n) => n + 1);
   }, []);
@@ -737,7 +766,6 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   const exhausted = (Boolean(error) && altIdx >= altChain.length) || gaveUp;
   const hidden = exhausted && (brokenErr || gaveUp);
 
-  // Tidak ada bab yang bisa dibaca lagi -> sembunyikan komik dari katalog
   useEffect(() => {
     if (detail && rawChapters.length > 0 && visibleChapters.length === 0) libraryStore.markBadManga(id);
   }, [detail, rawChapters.length, visibleChapters.length, id]);
@@ -750,7 +778,6 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
     });
   }, [detail, label, id, chapterId]);
 
-  // Simpan progres membaca
   useEffect(() => {
     if (!pages) return;
     libraryStore.saveKomikProgress(id, {
@@ -769,7 +796,6 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   );
   const selected = visibleChapters.find((c) => current && sameChapter(c, current));
 
-  // Navigasi bab dengan tombol panah kiri/kanan di keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -782,18 +808,18 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
   }, [prev, next, go]);
 
   return (
-    <div className="-mx-4 sm:-mx-6">
+    <div className="-mx-4 sm:-mx-8">
       <div className="pointer-events-none fixed inset-x-0 top-16 z-40 h-[2px] bg-white/[0.04]" aria-hidden="true">
         <div
-          className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-purple-300 transition-[width] duration-150 ease-out"
+          className="h-full bg-violet-400 transition-[width] duration-150 ease-out"
           style={{ width: `${progressPct}%` }}
         />
       </div>
-      <div className="mx-auto max-w-3xl px-4 pb-3 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
-          <Link to={`/perpustakaan/komik/${id}${langQuery(lang)}`} className="inline-flex min-w-0 items-start gap-1.5 text-xs text-neutral-400 hover:text-white">
-            <ArrowLeft className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className="break-words">{detail?.manga.title || 'Kembali'}</span>
+          <Link to={`/perpustakaan/komik/${id}${langQuery(lang)}`} className="inline-flex min-w-0 items-center gap-1.5 text-xs text-neutral-400 hover:text-white">
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{detail?.manga.title || 'Kembali'}</span>
           </Link>
           <label className="flex shrink-0 items-center gap-2 text-xs text-neutral-400">
             <input type="checkbox" checked={hq} onChange={(e) => setHq(e.target.checked)} className="accent-violet-500" />
@@ -802,34 +828,34 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
         </div>
         <h1 className="mt-2 break-words text-base font-semibold leading-snug text-neutral-100">{label}</h1>
         {altIdx > 0 && !exhausted && (
-          <p className="mt-1 text-[11px] text-neutral-500">Memakai versi lain{altChain[altIdx - 1]?.group ? ` (${altChain[altIdx - 1].group})` : ''} karena versi utama tidak dapat dimuat.</p>
+          <p className="mt-1 text-xs text-neutral-500">Memakai versi lain{altChain[altIdx - 1]?.group ? ` (${altChain[altIdx - 1].group})` : ''}.</p>
         )}
       </div>
 
       {exhausted ? (
         <div className="px-4">
           <ErrorBox
-            message={hidden ? 'Gambar bab ini tidak dapat dimuat, jadi disembunyikan dari daftar. Kamu bisa mencoba lagi atau lanjut ke bab berikutnya.' : error || 'Bab ini tidak dapat dimuat.'}
+            message={hidden ? 'Gambar bab ini tidak dapat dimuat. Silakan coba lagi atau lanjut ke bab berikutnya.' : error || 'Bab ini tidak dapat dimuat.'}
             onRetry={() => {
               setAltIdx(0);
               forceRefresh();
             }}
           />
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             {next && (
-              <button onClick={() => go(next)} className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-400 active:scale-95">
-                Lewati ke bab berikutnya <ArrowRight className="h-4 w-4" />
+              <button onClick={() => go(next)} className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-violet-500">
+                Bab berikutnya <ArrowRight className="h-4 w-4" />
               </button>
             )}
-            <Link to={visibleChapters.length ? `/perpustakaan/komik/${id}${langQuery(lang)}` : '/perpustakaan/komik'} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-neutral-100 hover:bg-white/10">
-              {visibleChapters.length ? 'Kembali ke daftar bab' : 'Pilih komik lain'}
+            <Link to={visibleChapters.length ? `/perpustakaan/komik/${id}${langQuery(lang)}` : '/perpustakaan/komik'} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-200 hover:bg-white/[0.06]">
+              {visibleChapters.length ? 'Daftar bab' : 'Pilih komik lain'}
             </Link>
           </div>
         </div>
       ) : !pages ? (
         <div className="grid min-h-[50vh] place-items-center text-neutral-500"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : (
-        <div className="mx-auto max-w-3xl bg-black/30">
+        <div className="mx-auto max-w-3xl bg-black/40">
           {(hq ? pages.pagesHQ : pages.pages).map((src, i) => {
             const other = (hq ? pages.pages : pages.pagesHQ)[i];
             const sources = [src];
@@ -842,40 +868,47 @@ export const KomikReader: React.FC<{ id: string; chapterId: string; search: stri
       )}
 
       {pages && !exhausted && (
-        <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-3 px-4 text-center">
-          <p className="break-words text-sm text-neutral-300">Selesai membaca {label}.</p>
-          <div className="flex gap-2">
-            {next ? (
-              <button onClick={() => go(next)} className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-400 active:scale-95">
-                Bab berikutnya <ArrowRight className="h-4 w-4" />
-              </button>
-            ) : (
-              <Link to={`/perpustakaan/komik/${id}${langQuery(lang)}`} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-neutral-100 hover:bg-white/10">
-                Kembali ke daftar bab
-              </Link>
-            )}
-          </div>
+        <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-3 px-4 text-center">
+          <p className="text-sm text-neutral-400">Selesai membaca {label}.</p>
+          {next ? (
+            <button onClick={() => go(next)} className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-violet-500 active:scale-95">
+              Bab berikutnya <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <Link to={`/perpustakaan/komik/${id}${langQuery(lang)}`} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-200 hover:bg-white/[0.06]">
+              Kembali ke daftar bab
+            </Link>
+          )}
         </div>
       )}
 
-      {/* Bilah navigasi bab */}
-      <div className="sticky bottom-0 z-10 mt-8 border-t border-white/10 bg-[#0d0c12]/92 px-3 py-2.5 backdrop-blur pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-10 mt-8 border-t border-white/[0.08] bg-[#07050b]/92 px-3 py-2.5 backdrop-blur pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-3xl items-center gap-2">
-          <button onClick={() => go(prev)} disabled={!prev} aria-label="Bab sebelumnya" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-neutral-100 transition-colors hover:bg-white/10 disabled:opacity-30">
+          <button
+            onClick={() => go(prev)}
+            disabled={!prev}
+            aria-label="Bab sebelumnya"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/[0.1] bg-[#100c19] text-neutral-200 transition-colors hover:border-white/25 hover:text-white disabled:opacity-30"
+          >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <select
             value={selected?.id || chapterId}
             onChange={(e) => go(visibleChapters.find((c) => c.id === e.target.value) || null)}
             aria-label="Pilih bab"
-            className="h-10 min-w-0 flex-1 rounded-full border border-white/10 bg-[#16151d] px-4 text-base text-neutral-100 outline-none focus:border-violet-500/70 sm:text-sm"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-white/[0.1] bg-[#100c19] px-3.5 text-sm text-neutral-100 outline-none focus:border-violet-400/60"
           >
             {!selected && <option value={chapterId}>{label}</option>}
             {visibleChapters.map((c) => (
               <option key={c.id} value={c.id}>{chapterShort(c)}</option>
             ))}
           </select>
-          <button onClick={() => go(next)} disabled={!next} aria-label="Bab berikutnya" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-neutral-100 transition-colors hover:bg-white/10 disabled:opacity-30">
+          <button
+            onClick={() => go(next)}
+            disabled={!next}
+            aria-label="Bab berikutnya"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/[0.1] bg-[#100c19] text-neutral-200 transition-colors hover:border-white/25 hover:text-white disabled:opacity-30"
+          >
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

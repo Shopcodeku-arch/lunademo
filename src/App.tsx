@@ -295,8 +295,11 @@ export default function App() {
           username: fbUser.email?.split('@')[0] || `user_${fbUser.uid.substring(0, 6)}`,
           displayName: fbUser.displayName || firestoreUser?.displayName || 'Pengguna Google',
           email: fbUser.email || undefined,
-          photoURL: fbUser.photoURL || firestoreUser?.photoURL || undefined,
-          avatarColor: firestoreUser?.avatarColor || '#8b5cf6',
+          photoURL:
+            firestoreUser && Object.prototype.hasOwnProperty.call(firestoreUser, 'photoURL')
+              ? firestoreUser.photoURL || undefined
+              : fbUser.photoURL || undefined,
+          avatarColor: firestoreUser?.avatarColor || '#1c202b',
           createdAt: firestoreUser?.createdAt || Date.now(),
           lastLoginAt: Date.now(),
           systemPrompt: cleanCustomPrompt(firestoreUser?.systemPrompt),
@@ -1551,24 +1554,28 @@ export default function App() {
       />
 
       {/* Dashboard Profil, Trafik & Pengaturan */}
-      {currentUser && (
-        <SettingsModal
-          isOpen={isSettingsModalOpen}
-          onClose={() => setIsSettingsModalOpen(false)}
-          currentUser={currentUser}
-          onUpdateUser={(updated) => setCurrentUser(updated)}
-          onClearHistory={handleClearHistory}
-          totalChats={chats.length}
-          chats={chats}
-          selectedModel={selectedModel}
-          activeChatMessageCount={viewChat?.messages?.length ?? 0}
-          onOpenChat={(chatId) => {
-            setIsSettingsModalOpen(false);
-            closeSidebarOnMobile();
-            navigate(chatPath(chatId));
-          }}
-        />
-      )}
+      <SettingsModal
+        isOpen={isSettingsModalOpen}
+        onClose={() => setIsSettingsModalOpen(false)}
+        currentUser={currentUser || createDefaultUser('pengguna', 'Pengguna Tamu')}
+        onUpdateUser={(updated) => {
+          if (updated.uid) setCurrentUser(updated);
+        }}
+        onRequireAuth={() => {
+          setIsSettingsModalOpen(false);
+          setIsAuthModalOpen(true);
+        }}
+        onClearHistory={handleClearHistory}
+        totalChats={chats.length}
+        chats={chats}
+        selectedModel={selectedModel}
+        activeChatMessageCount={viewChat?.messages?.length ?? 0}
+        onOpenChat={(chatId) => {
+          setIsSettingsModalOpen(false);
+          closeSidebarOnMobile();
+          navigate(chatPath(chatId));
+        }}
+      />
     </div>
   );
 }

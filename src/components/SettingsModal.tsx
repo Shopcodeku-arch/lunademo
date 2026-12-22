@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
+  Camera,
   Check,
   Database,
   Download,
@@ -13,6 +14,7 @@ import {
   Save,
   Settings2,
   Trash2,
+  Upload,
   User,
   X,
 } from 'lucide-react';
@@ -23,6 +25,13 @@ import { StorageService } from '../services/storage';
 import { cleanCustomPrompt } from '../utils/persona';
 import { downloadFromUrl } from '../utils/download';
 import { deviceReducesMotion, getMotionPref, setMotionPref } from '../utils/motion';
+import {
+  AVATAR_SWATCHES,
+  isCustomDataAvatar,
+  processAvatarFile,
+  safeAvatarColor,
+  safeAvatarPhotoURL,
+} from '../utils/avatar';
 import { ModelIcon } from './icons/LumiIcons';
 import { UserAvatar } from './UserAvatar';
 
@@ -44,6 +53,8 @@ interface SettingsModalProps {
   activeChatMessageCount?: number;
   /** Buka obrolan tertentu langsung dari daftar terbaru di dashboard. */
   onOpenChat?: (chatId: string) => void;
+  /** Buka jendela login Google bila pengguna masih dalam Mode Tamu. */
+  onRequireAuth?: () => void;
 }
 
 const errorMessage = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
@@ -75,9 +86,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   selectedModel = 'pengetahuan',
   activeChatMessageCount = 0,
   onOpenChat,
+  onRequireAuth,
 }) => {
   const [tab, setTab] = useState<TabId>('dashboard');
   const [displayName, setDisplayName] = useState(currentUser.displayName);
+  const [photoURL, setPhotoURL] = useState<string | undefined>(safeAvatarPhotoURL(currentUser.photoURL));
+  const [avatarColor, setAvatarColor] = useState<string>(safeAvatarColor(currentUser.avatarColor));
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [systemPrompt, setSystemPrompt] = useState(cleanCustomPrompt(currentUser.systemPrompt));
   const [saved, setSaved] = useState(false);
   const [fullMotion, setFullMotion] = useState(() => getMotionPref() === 'full');
@@ -93,6 +110,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!isOpen) return;
     setTab('dashboard');
     setDisplayName(currentUser.displayName);
+    setPhotoURL(safeAvatarPhotoURL(currentUser.photoURL));
+    setAvatarColor(safeAvatarColor(currentUser.avatarColor));
+    setPhotoBusy(false);
+    setPhotoError(null);
     setSystemPrompt(cleanCustomPrompt(currentUser.systemPrompt));
     setConfirmClear(false);
     setIsClearing(false);
@@ -183,13 +204,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   if (!isOpen) return null;
 
+  const handlePickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const dataUrl = await processAvatarFile(file);
+      setPhotoURL(dataUrl);
+    } catch (err) {
+      setPhotoError(errorMessage(err, 'Foto tidak dapat diproses. Coba gambar lain.'));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const isGuest = !currentUser.uid;
+
   const handleSave = async () => {
+    if (isGuest) {
+      onRequireAuth?.();
+      return;
+    }
     if (!displayName.trim()) return;
     setIsSaving(true);
     setError(null);
     try {
       const updated = await StorageService.updateProfile(currentUser, {
         displayName: displayName.trim(),
+        photoURL: photoURL || undefined,
+        avatarColor,
         systemPrompt: systemPrompt.trim(),
       });
       onUpdateUser(updated);
@@ -201,6 +246,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const previewUser = {
+    photoURL,
+    displayName: displayName.trim() || currentUser.displayName || currentUser.username,
+    avatarColor,
   };
 
   const handleExportAll = async () => {
@@ -261,15 +312,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="shrink-0 border-b border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-transparent px-5 sm:px-6 pt-5 pb-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="relative shrink-0">
-                <UserAvatar user={currentUser} className="h-12 w-12 text-base" ringClassName="ring-1 ring-white/25" />
+              <button
+                type="button"
+                onClick={() => setTab('profil')}
+                className="group relative shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 cursor-pointer"
+                title="Ubah foto profil"
+                aria-label="Ubah foto profil"
+              >
+                <UserAvatar
+                  user={previewUser}
+                  className="h-12 w-12"
+                  textClassName="text-base"
+                  ringClassName="ring-1 ring-white/30 group-hover:ring-white/60 transition-all"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <Camera className="h-4 w-4 text-white" />
+                </span>
                 <span
                   aria-hidden="true"
                   className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0a0b10] ${
                     serverOnline === false ? 'bg-rose-400' : 'bg-emerald-400'
                   }`}
                 />
-              </div>
+              </button>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 id="settings-title" className="truncate text-base sm:text-lg font-bold tracking-tight text-white">
@@ -543,8 +611,148 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {tab === 'profil' && (
             <>
-              <section className="space-y-3">
-                <h4 className="text-xs font-semibold text-neutral-400">Identitas Akun</h4>
+              {isGuest && (
+                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/[0.10] bg-white/[0.03] px-4 py-3 text-xs">
+                  <span className="text-neutral-300 leading-relaxed">
+                    Pratinjau Mode Tamu — masuk dengan Google untuk menyimpan foto &amp; nama ke akun.
+                  </span>
+                  {onRequireAuth && (
+                    <button
+                      type="button"
+                      onClick={onRequireAuth}
+                      className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-neutral-950 transition-colors hover:bg-neutral-200 active:scale-95 cursor-pointer"
+                    >
+                      Masuk
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <section className="space-y-4">
+                <h4 className="text-xs font-semibold text-neutral-400">Foto Profil</h4>
+
+                <div className="rounded-2xl border border-white/[0.10] bg-[#06070b]/95 p-4 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div className="relative self-center sm:self-auto shrink-0">
+                      <div className="rounded-full p-1 bg-gradient-to-tr from-white/15 via-white/30 to-white/10">
+                        <UserAvatar
+                          user={previewUser}
+                          className="h-20 w-20"
+                          textClassName="text-2xl"
+                          ringClassName="ring-2 ring-[#06070b]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => photoInputRef.current?.click()}
+                        disabled={photoBusy}
+                        className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#141720] text-white shadow-lg transition-all hover:bg-white hover:text-neutral-950 active:scale-95 disabled:opacity-60 cursor-pointer"
+                        aria-label="Unggah foto profil"
+                        title="Unggah foto profil"
+                      >
+                        {photoBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                      </button>
+                      <input
+                        ref={photoInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePickPhoto}
+                        className="hidden"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1 text-center sm:text-left space-y-2">
+                      <div>
+                        <div className="text-sm font-semibold text-white">
+                          {isCustomDataAvatar(photoURL)
+                            ? 'Foto Profil Kustom'
+                            : photoURL
+                              ? 'Foto Profil Akun'
+                              : 'Avatar Inisial'}
+                        </div>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-400">
+                          Unggah foto JPG, PNG, atau WebP — otomatis dipotong rapi menjadi lingkaran HD ringan.
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <button
+                          type="button"
+                          onClick={() => photoInputRef.current?.click()}
+                          disabled={photoBusy}
+                          className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11.5px] font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 active:scale-95 disabled:opacity-60 cursor-pointer"
+                        >
+                          {photoBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                          <span>{photoBusy ? 'Memproses...' : 'Unggah foto'}</span>
+                        </button>
+
+                        {photoURL && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPhotoURL(undefined);
+                              setPhotoError(null);
+                            }}
+                            disabled={photoBusy}
+                            className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3 text-[11.5px] font-medium text-neutral-300 transition-colors hover:border-white/25 hover:bg-white/[0.09] hover:text-white active:scale-95 disabled:opacity-60 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Pakai inisial</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {photoError && (
+                        <p role="alert" className="text-[11px] text-rose-300">
+                          {photoError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Pilihan warna tema avatar inisial */}
+                  <div className="border-t border-white/[0.07] pt-3.5">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className="text-[11px] font-medium text-neutral-400">
+                        Warna tema avatar inisial
+                      </span>
+                      <span className="text-[10.5px] text-neutral-500">
+                        {photoURL ? 'Aktif bila foto dihapus' : AVATAR_SWATCHES.find((s) => s.hex.toLowerCase() === avatarColor.toLowerCase())?.label || 'Kustom'}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {AVATAR_SWATCHES.map((swatch) => {
+                        const selected = avatarColor.toLowerCase() === swatch.hex.toLowerCase();
+                        return (
+                          <button
+                            key={swatch.id}
+                            type="button"
+                            onClick={() => {
+                              setAvatarColor(swatch.hex);
+                              if (photoURL) setPhotoURL(undefined);
+                            }}
+                            aria-label={`Pilih warna avatar ${swatch.label}`}
+                            aria-pressed={selected && !photoURL}
+                            title={swatch.label}
+                            className={`relative h-8 w-8 rounded-full transition-all active:scale-90 cursor-pointer ${
+                              selected && !photoURL
+                                ? 'ring-2 ring-white ring-offset-2 ring-offset-[#06070b]'
+                                : 'ring-1 ring-white/20 hover:ring-white/50'
+                            }`}
+                            style={{
+                              background: `radial-gradient(circle at 30% 24%, color-mix(in srgb, ${swatch.hex} 68%, #ffffff 32%) 0%, ${swatch.hex} 58%, #05060a 100%)`,
+                            }}
+                          >
+                            {selected && !photoURL && (
+                              <Check className="absolute inset-0 m-auto h-3.5 w-3.5 text-white drop-shadow" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <span className="block text-xs font-medium text-neutral-400 mb-1">Email Google / Akun</span>
                   <div className="text-xs font-mono text-neutral-200 bg-[#06070b] border border-white/[0.10] rounded-xl px-3.5 py-2.5 select-all">
@@ -564,17 +772,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className={field}
                   />
                 </div>
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#06070b] border border-white/[0.09]">
-                  <UserAvatar user={currentUser} className="h-10 w-10 text-sm" ringClassName="ring-1 ring-white/25" />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-semibold text-neutral-200">
-                      {currentUser.photoURL ? 'Foto Profil Google' : 'Avatar Inisial'}
-                    </span>
-                    <span className="text-[11px] text-neutral-400">
-                      Lumi mengenali nama Anda dan membaca {stats.total} ringkasan riwayat obrolan di akun ini.
-                    </span>
-                  </div>
-                </div>
+                <p className="text-[11px] text-neutral-500">
+                  Lumi mengenali nama Anda dan membaca {stats.total} ringkasan riwayat obrolan di akun ini.{' '}
+                  {isGuest ? (
+                    <>Masuk dengan Google untuk menyimpan perubahan.</>
+                  ) : (
+                    <>
+                      Klik <strong className="text-neutral-300">Simpan</strong> untuk menerapkan perubahan.
+                    </>
+                  )}
+                </p>
               </section>
 
               <section className="space-y-3 border-t border-white/[0.08] pt-5">
@@ -752,15 +959,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               Tutup
             </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving || !displayName.trim()}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-white hover:bg-neutral-200 px-5 text-xs font-bold text-neutral-950 shadow transition-colors disabled:opacity-50"
-            >
-              <Save className="h-3.5 w-3.5" />
-              <span>{isSaving ? 'Menyimpan...' : 'Simpan'}</span>
-            </button>
+            {isGuest && onRequireAuth ? (
+              <button
+                type="button"
+                onClick={onRequireAuth}
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-white hover:bg-neutral-200 px-5 text-xs font-bold text-neutral-950 shadow transition-colors cursor-pointer"
+              >
+                <span>Masuk untuk simpan</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving || !displayName.trim()}
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-white hover:bg-neutral-200 px-5 text-xs font-bold text-neutral-950 shadow transition-colors disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>{isSaving ? 'Menyimpan...' : 'Simpan'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

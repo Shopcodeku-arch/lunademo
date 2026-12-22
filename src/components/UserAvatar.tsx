@@ -1,54 +1,42 @@
 import React, { useEffect, useState } from 'react';
 import { UserProfile } from '../types';
+import { avatarGradientStyle, safeAvatarPhotoURL } from '../utils/avatar';
 
 interface UserAvatarProps {
   user: Pick<UserProfile, 'photoURL' | 'displayName' | 'avatarColor'>;
   /** Kelas ukuran, mis. "h-8 w-8". */
   className?: string;
   ringClassName?: string;
-}
-
-/** Warna avatar lama yang kuning/oranye diganti ungu (data lama di Firestore tidak diubah). */
-function safeAvatarColor(color?: string): string {
-  const fallback = '#6366f1';
-  if (!color) return fallback;
-  const m = color.match(/^#([0-9a-f]{6})$/i);
-  if (!m) return color;
-  const r = parseInt(m[1].slice(0, 2), 16) / 255;
-  const g = parseInt(m[1].slice(2, 4), 16) / 255;
-  const b = parseInt(m[1].slice(4, 6), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
-  if (d === 0) return color;
-  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = (h * 60 + 360) % 360;
-  const s = max === 0 ? 0 : d / max;
-  return s > 0.25 && h >= 20 && h <= 75 ? '#8b5cf6' : color;
+  /** Kelas ukuran huruf inisial (opsional, otomatis menyesuaikan untuk ukuran standar). */
+  textClassName?: string;
 }
 
 /**
- * Foto profil Google dengan cadangan huruf awal.
- * Foto Google kadang gagal dimuat (diblokir / kedaluwarsa); tanpa cadangan ini
- * yang tampil hanyalah ikon gambar rusak.
+ * Foto profil pengguna dengan estetika obsidian-perak Lumi AI.
+ * Mendukung foto Google, foto unggahan kustom (aman tervalidasi), serta avatar inisial berdimensi
+ * ketika foto belum ada atau gagal dimuat.
  */
 export const UserAvatar: React.FC<UserAvatarProps> = ({
   user,
   className = 'h-8 w-8',
-  ringClassName = 'ring-1 ring-white/15',
+  ringClassName = 'ring-1 ring-white/25',
+  textClassName = 'text-xs',
 }) => {
+  const safeSrc = safeAvatarPhotoURL(user.photoURL);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
-  }, [user.photoURL]);
+  }, [safeSrc]);
 
-  if (user.photoURL && !failed) {
+  const initial = ((user.displayName || '?').trim().charAt(0) || '?').toUpperCase();
+
+  if (safeSrc && !failed) {
     return (
       <img
-        src={user.photoURL}
-        alt={user.displayName}
-        className={`${className} ${ringClassName} shrink-0 rounded-full object-cover select-none`}
+        src={safeSrc}
+        alt={user.displayName || 'Foto profil'}
+        className={`${className} ${ringClassName} shrink-0 rounded-full bg-[#090b10] object-cover shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] select-none`}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
       />
@@ -57,11 +45,15 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
   return (
     <div
-      aria-label={user.displayName}
-      className={`${className} ${ringClassName} flex shrink-0 items-center justify-center rounded-full text-xs font-bold text-white select-none`}
-      style={{ backgroundColor: safeAvatarColor(user.avatarColor) }}
+      aria-label={user.displayName || 'Avatar pengguna'}
+      className={`${className} ${ringClassName} ${textClassName} relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold tracking-tight text-white shadow-[0_6px_18px_-6px_rgba(0,0,0,0.75)] select-none`}
+      style={avatarGradientStyle(user.avatarColor)}
     >
-      {(user.displayName || '?').charAt(0).toUpperCase()}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.22),transparent_58%)]"
+      />
+      <span className="relative drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">{initial}</span>
     </div>
   );
 };

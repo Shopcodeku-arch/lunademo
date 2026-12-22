@@ -131,8 +131,7 @@ async function serverDelete(url: string): Promise<void> {
 
 export function createDefaultUser(username: string, displayName?: string, email?: string): UserProfile {
   const clean = username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
-  const colors = ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6'];
-  const avatarColor = colors[Math.floor(Math.random() * colors.length)];
+  const avatarColor = '#1c202b';
   const namePart = displayName?.trim() || clean.split('@')[0] || clean;
   return {
     username: clean,
@@ -168,12 +167,15 @@ export const StorageService = {
     }
   },
 
-  /** Simpan perubahan profil (nama, warna avatar, instruksi Luna) ke Firestore agar tidak hilang saat dimuat ulang. */
+  /** Simpan perubahan profil (nama, foto profil, warna avatar, instruksi Lumi) ke Firestore agar tidak hilang saat dimuat ulang. */
   async updateProfile(user: UserProfile, updates: Partial<UserProfile>): Promise<UserProfile> {
     const updated: UserProfile = { ...user, ...updates, username: user.username, uid: user.uid };
     if (user.uid) {
       await updateFirebaseProfile(user.uid, {
         displayName: updated.displayName,
+        ...(Object.prototype.hasOwnProperty.call(updates, 'photoURL')
+          ? { photoURL: updated.photoURL || '' }
+          : {}),
         avatarColor: updated.avatarColor,
         systemPrompt: updated.systemPrompt ?? '',
       });

@@ -84,14 +84,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         }
       }}
     >
-      <div className="my-auto w-full max-w-sm sm:max-w-md overflow-hidden rounded-2xl sm:rounded-3xl border border-neutral-800 bg-[#16151d] shadow-2xl text-neutral-100 pop-in">
+      <div className="my-auto w-full max-w-sm sm:max-w-md overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.12] bg-[#0a0b10] shadow-[0_24px_80px_rgba(0,0,0,0.9)] text-[#f4f5f8] pop-in">
         {/* Header Modal */}
-        <div className="relative border-b border-neutral-800/80 px-6 pt-6 pb-5 text-center">
+        <div className="relative border-b border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-transparent px-6 pt-6 pb-5 text-center">
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-4 top-4 rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white transition-colors cursor-pointer"
+              className="absolute right-4 top-4 rounded-lg p-1.5 text-neutral-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
               title="Tutup"
               aria-label="Tutup modal login"
             >
@@ -174,13 +174,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
             </button>
 
-            <div className="rounded-xl bg-neutral-900/80 border border-neutral-800 p-3.5 text-xs text-neutral-400 space-y-1.5">
-              <div className="flex items-center gap-2 text-neutral-300 font-medium">
+            <div className="rounded-xl bg-[#06070b] border border-white/[0.09] p-3.5 text-xs text-neutral-400 space-y-1.5">
+              <div className="flex items-center gap-2 text-neutral-200 font-medium">
                 <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>Sinkronisasi Database Cloud</span>
               </div>
               <p className="text-[11px] leading-relaxed text-neutral-400 pl-6">
-                Riwayat obrolan Anda akan tersimpan otomatis di database cloud dan foto profil Google Anda akan langsung digunakan sebagai identitas percakapan.
+                Riwayat obrolan Anda tersimpan otomatis di cloud, dan foto profil Anda dapat disesuaikan kapan saja di menu Profil.
               </p>
             </div>
           </div>

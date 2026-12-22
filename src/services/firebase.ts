@@ -267,10 +267,10 @@ export async function getFirebaseUser(uid: string): Promise<UserProfile | null> 
   }
 }
 
-/** Simpan perubahan profil dari Pengaturan (nama, warna avatar, instruksi Luna). Dokumen dibuat bila belum ada. */
+/** Simpan perubahan profil dari Pengaturan (nama, foto profil, warna avatar, instruksi Lumi). Dokumen dibuat bila belum ada. */
 export async function updateFirebaseProfile(
   uid: string,
-  updates: { displayName?: string; avatarColor?: string; systemPrompt?: string }
+  updates: { displayName?: string; photoURL?: string; avatarColor?: string; systemPrompt?: string }
 ): Promise<void> {
   const path = `users/${uid}`;
   try {

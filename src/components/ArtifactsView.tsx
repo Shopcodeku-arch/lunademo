@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
-  Code2,
   Download,
   ExternalLink,
   Eye,
@@ -15,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { CoderIcon } from './icons/LumiIcons';
 import type { ChatMessage, ChatSummary, UserProfile } from '../types';
 import { StorageService } from '../services/storage';
 import { makeMessageDurable } from '../services/messageMedia';
@@ -534,7 +534,7 @@ export const ArtifactsView: React.FC<ArtifactsViewProps> = ({
                     item.kind === 'image'
                       ? ImageIcon
                       : item.kind === 'code'
-                        ? Code2
+                        ? CoderIcon
                         : item.kind === 'video'
                           ? Film
                           : FileText;

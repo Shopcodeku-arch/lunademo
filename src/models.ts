@@ -1,8 +1,11 @@
 import type { ModelVariant } from './types';
 
+/** Identitas model aktif Lumi yang dipakai di seluruh UI dan prompt sistem. */
+export const LUMI_MODEL_VERSION = 'lumi-soul 1.1';
+
 /**
- * Tiga model Luna. Satu-satunya tempat yang mendefinisikan nama, deskripsi, gaya, dan suhu (kreativitas) jawaban.
- * Prompt sistem tiap model disusun di src/services/lunaAI.ts.
+ * Tiga mode Lumi. Satu-satunya tempat yang mendefinisikan nama, deskripsi, gaya, dan suhu (kreativitas) jawaban.
+ * Prompt sistem tiap mode disusun di src/services/lunaPrompt.ts.
  */
 export interface ModelDef {
   id: ModelVariant;

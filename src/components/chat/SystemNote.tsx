@@ -1,8 +1,9 @@
 import React from 'react';
-import { ArrowLeftRight, Lock, Plus } from 'lucide-react';
+import { Lock, Plus } from 'lucide-react';
 import type { ChatMessage } from '../../types';
 import { getModelDef } from '../../models';
 import { SAFETY_REASON } from '../../shared/safety';
+import { ModelIcon } from '../icons/LumiIcons';
 
 interface SystemNoteProps {
   msg: ChatMessage;
@@ -31,7 +32,7 @@ export const SystemNote = React.memo(function SystemNote({ msg, onNewChat }: Sys
         <div className="flex items-center gap-3 text-[11px] font-medium text-[#8d909d]">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" aria-hidden="true" />
           <span className="inline-flex max-w-[80%] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
-            <ArrowLeftRight className="h-3 w-3 shrink-0 text-neutral-300" aria-hidden="true" />
+            <ModelIcon model={to.id} className="h-3.5 w-3.5 shrink-0 text-white" />
             <span className="truncate">
               Pindah ke <span className={TINT[to.id]}>{to.name}</span>
             </span>

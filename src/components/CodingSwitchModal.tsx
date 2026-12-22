@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { Code2, ArrowRight, X, Cpu, Terminal } from 'lucide-react';
+import { ArrowRight, X, Cpu, Terminal } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { CoderIcon } from './icons/LumiIcons';
 
 interface CodingSwitchModalProps {
   isOpen: boolean;
@@ -60,7 +61,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)]">
-                    <Code2 className="h-6 w-6" />
+                    <CoderIcon className="h-6 w-6" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -135,7 +136,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                   autoFocus
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 px-4 py-3 text-sm font-bold text-neutral-950 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all active:scale-[0.98]"
                 >
-                  <Code2 className="h-4 w-4 text-neutral-950" />
+                  <CoderIcon className="h-4 w-4 text-neutral-950" />
                   <span>Ya, pindah ke Lumi Coder</span>
                   <ArrowRight className="h-4 w-4 text-neutral-950" />
                 </button>

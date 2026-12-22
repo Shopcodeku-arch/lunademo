@@ -571,17 +571,26 @@ export default function App() {
       .finally(() => void fetchChats(user));
   };
 
-  /** Data akun yang boleh diketahui Luna (nama, tanggal bergabung, jumlah obrolan, dsb.). */
-  const promptUserFor = (user: UserProfile, chatId: string, history: ChatMessage[]): PromptUser => ({
-    name: user.displayName,
-    username: user.username,
-    email: user.email,
-    createdAt: user.createdAt,
-    lastLoginAt: user.lastLoginAt,
-    chatCount: chatsRef.current.length,
-    chatTitle: history.length > 0 && activeChatRef.current?.id === chatId ? activeChatRef.current.title : undefined,
-    messageCount: history.length,
-  });
+  /** Data akun yang boleh diketahui Lumi (nama, model, tanggal bergabung, dan seluruh riwayat obrolan). */
+  const promptUserFor = (user: UserProfile, chatId: string, history: ChatMessage[]): PromptUser => {
+    const sortedChats = [...chatsRef.current].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+    return {
+      name: user.displayName,
+      username: user.username,
+      email: user.email,
+      createdAt: user.createdAt,
+      lastLoginAt: user.lastLoginAt,
+      chatCount: sortedChats.length,
+      chatTitle: history.length > 0 && activeChatRef.current?.id === chatId ? activeChatRef.current.title : undefined,
+      messageCount: history.length,
+      chatHistory: sortedChats.map((c) => ({
+        title: c.title,
+        model: c.model,
+        updatedAt: c.updatedAt || c.createdAt,
+        pinned: c.pinned,
+      })),
+    };
+  };
 
   // --- Menyimpan pesan ---
   const persistMessage = async (chatId: string, user: UserProfile, msg: ChatMessage) => {
@@ -1518,7 +1527,7 @@ export default function App() {
         onLoginSuccess={handleLoginSuccess}
       />
 
-      {/* Pengaturan */}
+      {/* Dashboard Profil, Trafik & Pengaturan */}
       {currentUser && (
         <SettingsModal
           isOpen={isSettingsModalOpen}
@@ -1527,6 +1536,14 @@ export default function App() {
           onUpdateUser={(updated) => setCurrentUser(updated)}
           onClearHistory={handleClearHistory}
           totalChats={chats.length}
+          chats={chats}
+          selectedModel={selectedModel}
+          activeChatMessageCount={viewChat?.messages?.length ?? 0}
+          onOpenChat={(chatId) => {
+            setIsSettingsModalOpen(false);
+            closeSidebarOnMobile();
+            navigate(chatPath(chatId));
+          }}
         />
       )}
     </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { currentStep, type StepId, type StepItem } from '../../utils/processSteps';
+import { AnalyzeIcon, CoderIcon, DoneIcon, ThinkIcon, WriteIcon } from '../icons/LumiIcons';
 
 interface ProcessPanelProps {
   /** Langkah proses (hanya ada selama sesi berjalan; tidak disimpan ke database). */
@@ -40,18 +41,9 @@ function useElapsed(startedAt: number | undefined, running: boolean): number {
 }
 
 /**
- * Ikon SVG monoline khusus sesuai tahap proses Lumi (tanpa bintang/sparkle):
- * - analyze: buku/reader terbuka dengan garis pindai
- * - attachment: dokumen terlipat dengan baris teks
- * - realtime: bola dunia dengan busur meridian
- * - context: tumpukan lapisan memori
- * - think: gelombang konsentris penalaran
- * - write: mata pena minimalis
- * - files: lembar kode
- * - continue: panah sambungan melengkung
- * - finish: centang bersih dalam lingkaran
+ * Ikon SVG kustom sesuai tahap proses Lumi (berdasarkan aset ikon yang diunggah pengguna).
  */
-function StepGlyph({ id, className = 'h-3.5 w-3.5' }: { id: StepId; className?: string }) {
+function StepGlyph({ id, className = 'h-4 w-4' }: { id: StepId; className?: string }) {
   const common = {
     viewBox: '0 0 16 16',
     fill: 'none',
@@ -65,25 +57,9 @@ function StepGlyph({ id, className = 'h-3.5 w-3.5' }: { id: StepId; className?: 
 
   switch (id) {
     case 'analyze':
-      // Reader / buku terbuka
-      return (
-        <svg {...common}>
-          <path d="M2 3.5c2-.7 4-.7 6 .6 2-1.3 4-1.3 6-.6v8.8c-2-.7-4-.7-6 .6-2-1.3-4-1.3-6-.6V3.5Z" />
-          <path d="M8 4.1v8.8" />
-          <path d="M4.2 6.8h1.8M10 6.8h1.8" strokeWidth={1.2} />
-        </svg>
-      );
     case 'attachment':
-      // Dokumen terlipat
-      return (
-        <svg {...common}>
-          <path d="M4 2.2h5.2L12.5 5.5v8.3H4V2.2Z" />
-          <path d="M9.1 2.2v3.4h3.4" />
-          <path d="M6 8.3h4.5M6 10.8h3.2" strokeWidth={1.2} />
-        </svg>
-      );
+      return <AnalyzeIcon className={`${className} shrink-0`} />;
     case 'realtime':
-      // Globe meridian
       return (
         <svg {...common}>
           <circle cx="8" cy="8" r="5.6" />
@@ -92,41 +68,13 @@ function StepGlyph({ id, className = 'h-3.5 w-3.5' }: { id: StepId; className?: 
         </svg>
       );
     case 'context':
-      // Lapisan ingatan percakapan
-      return (
-        <svg {...common}>
-          <path d="M8 2.3 13.6 5.3 8 8.3 2.4 5.3 8 2.3Z" />
-          <path d="M2.4 8.2 8 11.2l5.6-3" />
-          <path d="M2.4 11 8 14l5.6-3" />
-        </svg>
-      );
     case 'think':
-      // Node & gelombang konsentris penalaran
-      return (
-        <svg {...common}>
-          <circle cx="8" cy="8" r="1.9" fill="currentColor" stroke="none" />
-          <circle cx="8" cy="8" r="4.3" strokeOpacity={0.75} />
-          <path d="M3.2 4.3a6.2 6.2 0 0 1 9.6 0M12.8 11.7a6.2 6.2 0 0 1-9.6 0" strokeOpacity={0.55} strokeWidth={1.2} />
-        </svg>
-      );
+      return <ThinkIcon className={`${className} shrink-0`} />;
     case 'write':
-      // Mata pena
-      return (
-        <svg {...common}>
-          <path d="M11.8 2.4 13.6 4.2 6.3 11.5l-3.4.9.9-3.4 8-6.6Z" />
-          <path d="M9.9 4.3 11.7 6.1" strokeWidth={1.2} />
-        </svg>
-      );
+      return <WriteIcon className={`${className} shrink-0`} />;
     case 'files':
-      // Lembar kode
-      return (
-        <svg {...common}>
-          <path d="M3.6 2.5h8.8v11H3.6v-11Z" />
-          <path d="M6.4 6.6 5.1 8l1.3 1.4M9.6 6.6 10.9 8 9.6 9.4" strokeWidth={1.25} />
-        </svg>
-      );
+      return <CoderIcon className={`${className} shrink-0`} />;
     case 'continue':
-      // Panah lanjut melengkung
       return (
         <svg {...common}>
           <path d="M12.6 8a4.6 4.6 0 1 1-1.35-3.25" />
@@ -134,33 +82,13 @@ function StepGlyph({ id, className = 'h-3.5 w-3.5' }: { id: StepId; className?: 
         </svg>
       );
     case 'finish':
-      // Centang dalam lingkaran
-      return (
-        <svg {...common}>
-          <circle cx="8" cy="8" r="5.5" strokeOpacity={0.7} />
-          <path d="m5.5 8.1 1.7 1.7 3.3-3.4" />
-        </svg>
-      );
+      return <DoneIcon className={`${className} shrink-0`} />;
   }
 }
 
-/** Ikon arsip kecil untuk baris header yang sudah terlipat. */
+/** Ikon arsip untuk baris header proses yang sudah terlipat. */
 function ArchiveReaderGlyph({ className = 'h-3.5 w-3.5' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`${className} shrink-0`}
-      aria-hidden="true"
-    >
-      <path d="M2 3.5c2-.7 4-.7 6 .6 2-1.3 4-1.3 6-.6v8.8c-2-.7-4-.7-6 .6-2-1.3-4-1.3-6-.6V3.5Z" />
-      <path d="M8 4.1v8.8" />
-    </svg>
-  );
+  return <ThinkIcon className={`${className} shrink-0`} />;
 }
 
 function StepIcon({ id, status }: { id: StepId; status: StepItem['status'] }) {

@@ -497,11 +497,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         </div>
       )}
 
-      {/* Pemilih model */}
-      <div className="flex items-center justify-between mb-2 px-0.5">
-        <ModelSelector selectedModel={selectedModel} onSelectModel={onSelectModel} disabled={isLoading} />
-      </div>
-
       {/* Kotak pesan (bisa menerima seret-lepas dan tempel berkas) */}
       <div
         onDragOver={handleDragOver}
@@ -543,8 +538,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-between px-2 sm:px-3 pb-2 pt-0.5">
-          <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex items-center justify-between gap-2 px-2 sm:px-3 pb-2 pt-0.5">
+          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
@@ -619,32 +614,41 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             </button>
           </div>
 
-          {isLoading ? (
-            <button
-              type="button"
-              onClick={onStopGeneration}
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white text-[#020204] hover:opacity-90 active:scale-90 transition-all"
-              title="Hentikan jawaban"
-              aria-label="Hentikan jawaban"
-            >
-              <Square className="h-3.5 w-3.5 fill-current" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSend}
-              disabled={!canSubmit}
-              className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-150 ${
-                canSubmit
-                  ? 'bg-white text-[#020204] hover:bg-neutral-200 active:scale-90'
-                  : 'bg-white/[0.08] text-neutral-500 cursor-not-allowed'
-              }`}
-              title={fileReading || imageBusy ? 'Menyiapkan lampiran...' : 'Kirim pesan'}
-              aria-label="Kirim pesan"
-            >
-              <ArrowUp className="h-[18px] w-[18px] stroke-[2.25]" />
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <ModelSelector
+              variant="compact"
+              selectedModel={selectedModel}
+              onSelectModel={onSelectModel}
+              disabled={isLoading}
+            />
+
+            {isLoading ? (
+              <button
+                type="button"
+                onClick={onStopGeneration}
+                className="flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#020204] hover:opacity-90 active:scale-90 transition-all"
+                title="Hentikan jawaban"
+                aria-label="Hentikan jawaban"
+              >
+                <Square className="h-3.5 w-3.5 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSend}
+                disabled={!canSubmit}
+                className={`flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ${
+                  canSubmit
+                    ? 'bg-white text-[#020204] hover:bg-neutral-200 active:scale-90'
+                    : 'bg-white/[0.08] text-neutral-500 cursor-not-allowed'
+                }`}
+                title={fileReading || imageBusy ? 'Menyiapkan lampiran...' : 'Kirim pesan'}
+                aria-label="Kirim pesan"
+              >
+                <ArrowUp className="h-[18px] w-[18px] stroke-[2.25]" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

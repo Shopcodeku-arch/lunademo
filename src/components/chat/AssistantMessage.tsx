@@ -1,11 +1,12 @@
 import React from 'react';
 import { ArrowLeftRight, Check, Copy, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import type { ChatMessage, ModelVariant } from '../../types';
-import { getModelDef } from '../../models';
+import { getModelDef, LUMI_MODEL_VERSION } from '../../models';
 import { getModelLabel } from '../../utils/modelLabel';
 import { MarkdownRenderer } from '../MarkdownRenderer';
 import { speechSupported } from '../../utils/speech';
 import { LunaOrb } from '../LunaOrb';
+import { ModelIcon } from '../icons/LumiIcons';
 import { DexterLoader } from '../DexterLoader';
 import { FileCard } from '../FileCard';
 import { ErrorNotice, ImageResultCard, TikTokCard, ToolProgress } from './ToolCards';
@@ -99,6 +100,9 @@ export const AssistantMessage = React.memo(function AssistantMessage({
       <div className="min-w-0 max-w-full flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold tracking-[-0.01em] text-white">{getModelLabel(msg.model)}</span>
+          <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-1.5 py-0 font-mono text-[9.5px] text-neutral-400">
+            {LUMI_MODEL_VERSION}
+          </span>
           <span className="text-white/25" aria-hidden="true">·</span>
           {status}
         </div>
@@ -117,7 +121,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
 
         {showSuggest && suggested && (
           <div className="fade-in mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/[0.14] bg-white/[0.04] px-3.5 py-2.5">
-            <ArrowLeftRight className="h-4 w-4 shrink-0 text-neutral-200" aria-hidden="true" />
+            <ModelIcon model={suggested.id} className="h-4 w-4 shrink-0 text-neutral-200" />
             <p className="min-w-0 flex-1 basis-48 text-xs leading-snug text-neutral-200">
               Pertanyaan ini lebih cocok untuk <span className="font-semibold text-white">{suggested.name}</span> · {suggested.domain}
             </p>

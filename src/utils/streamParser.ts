@@ -31,14 +31,14 @@ export interface ParserResult {
   unclosedThinking: boolean;
 }
 
-const OPEN_TAGS = ['<luna_think>', '<luna_berpikir>', '<thinking>', '<think>'];
-const CLOSE_TAGS = ['</luna_think>', '</luna_berpikir>', '</thinking>', '</think>'];
-const MARKER_START = '<<luna_';
+const OPEN_TAGS = ['<lumi_think>', '<lumi_berpikir>', '<luna_think>', '<luna_berpikir>', '<thinking>', '<think>'];
+const CLOSE_TAGS = ['</lumi_think>', '</lumi_berpikir>', '</luna_think>', '</luna_berpikir>', '</thinking>', '</think>'];
+const MARKER_STARTS = ['<<lumi_', '<<luna_'];
 const MAX_MARKER_LEN = 64;
 
-const TOKEN_RE = /<(?:luna_think|luna_berpikir|thinking|think)>|<\/(?:luna_think|luna_berpikir|thinking|think)>|<<LUNA_[A-Z_]+(?::[^>\n]{0,40})?>>/i;
-const OPEN_RE = /^<(?:luna_think|luna_berpikir|thinking|think)>/i;
-const CLOSE_RE = /^<\/(?:luna_think|luna_berpikir|thinking|think)>/i;
+const TOKEN_RE = /<(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>|<\/(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>|<<(?:LUMI|LUNA)_[A-Z_]+(?::[^>\n]{0,40})?>>/i;
+const OPEN_RE = /^<(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>/i;
+const CLOSE_RE = /^<\/(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>/i;
 
 const VARIANTS: ModelVariant[] = ['coder', 'pengetahuan', 'teman'];
 
@@ -46,8 +46,8 @@ const VARIANTS: ModelVariant[] = ['coder', 'pengetahuan', 'teman'];
 function couldBeTokenPrefix(suffix: string): boolean {
   const s = suffix.toLowerCase();
   if (!s.startsWith('<')) return false;
-  if (s.startsWith(MARKER_START)) return !s.includes('>>') && s.length <= MAX_MARKER_LEN;
-  if (MARKER_START.startsWith(s)) return true; // "<", "<<", "<<l", ...
+  if (MARKER_STARTS.some((ms) => s.startsWith(ms))) return !s.includes('>>') && s.length <= MAX_MARKER_LEN;
+  if (MARKER_STARTS.some((ms) => ms.startsWith(s))) return true; // "<", "<<", "<<l", ...
   return OPEN_TAGS.some((t) => t.startsWith(s)) || CLOSE_TAGS.some((t) => t.startsWith(s));
 }
 
@@ -66,7 +66,7 @@ function holdbackLength(buf: string): number {
 }
 
 function parseMarker(raw: string): ControlSignal | null {
-  const body = raw.slice(7, -2); // buang "<<LUNA_" dan ">>"
+  const body = raw.slice(7, -2); // buang "<<LUMI_" atau "<<LUNA_" dan ">>"
   const [name, arg = ''] = body.split(':');
   switch (name.toUpperCase()) {
     case 'BLOKIR':
@@ -161,7 +161,7 @@ export class LunaStreamParser {
           continue;
         }
         // Masih bisa menjadi tag pembuka yang belum lengkap? Tunggu data berikutnya.
-        if (!final && trimmed.length < 16 && couldBeTokenPrefix(trimmed) && !trimmed.toLowerCase().startsWith(MARKER_START)) return;
+        if (!final && trimmed.length < 16 && couldBeTokenPrefix(trimmed) && !MARKER_STARTS.some((ms) => trimmed.toLowerCase().startsWith(ms))) return;
         this.buf = trimmed;
         this.phase = 'answer';
         continue;
@@ -215,8 +215,14 @@ export class LunaStreamParser {
       let rest = this.buf.slice(this.buf.length - hold);
       if (final) {
         // penanda kontrol yang terpotong di ujung aliran: jangan tampilkan potongannya
-        const dangling = out.toLowerCase().lastIndexOf(MARKER_START);
-        if (dangling >= 0 && !out.slice(dangling).includes('>>')) out = out.slice(0, dangling);
+        const lower = out.toLowerCase();
+        for (const ms of MARKER_STARTS) {
+          const dangling = lower.lastIndexOf(ms);
+          if (dangling >= 0 && !out.slice(dangling).includes('>>')) {
+            out = out.slice(0, dangling);
+            break;
+          }
+        }
         rest = '';
       }
       this.emitAnswer(out);
@@ -229,7 +235,7 @@ export class LunaStreamParser {
 /** Buang semua penanda khusus dari teks yang sudah lengkap (mis. riwayat lama atau salinan untuk dokumen). */
 export function stripLunaMarkers(text: string): string {
   return text
-    .replace(/<<LUNA_[A-Z_]+(?::[^>\n]{0,40})?>>\s*/gi, '')
-    .replace(/<(?:luna_think|luna_berpikir|thinking|think)>[\s\S]*?<\/(?:luna_think|luna_berpikir|thinking|think)>\s*/gi, '')
-    .replace(/<\/?(?:luna_think|luna_berpikir)>/gi, '');
+    .replace(/<<(?:LUMI|LUNA)_[A-Z_]+(?::[^>\n]{0,40})?>>\s*/gi, '')
+    .replace(/<(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>[\s\S]*?<\/(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir|thinking|think)>\s*/gi, '')
+    .replace(/<\/?(?:lumi_think|lumi_berpikir|luna_think|luna_berpikir)>/gi, '');
 }

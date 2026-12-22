@@ -103,14 +103,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({ chatId, chatTitle, user,
 
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: share?.title || 'Percakapan Luna AI', text: 'Lihat percakapan ini di Luna AI', url });
+      await navigator.share({ title: share?.title || 'Percakapan Lumi AI', text: 'Lihat percakapan ini di Lumi AI', url });
     } catch {
       // dibatalkan pengguna
     }
   };
 
   const primary =
-    'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-violet-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-400 active:scale-95 disabled:opacity-60';
+    'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 active:scale-95 disabled:opacity-60';
   const secondary =
     'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 text-xs font-medium text-neutral-100 transition-colors hover:bg-white/10 active:scale-95 disabled:opacity-60';
 
@@ -140,7 +140,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ chatId, chatTitle, user,
               <X className="h-4 w-4" />
             </button>
 
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-500/15 text-violet-300">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-neutral-100">
               <Share2 className="h-5 w-5" />
             </div>
             <h2 id="share-title" className="mt-4 text-xl font-semibold tracking-tight text-neutral-50">Bagikan obrolan</h2>
@@ -172,7 +172,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ chatId, chatTitle, user,
                     value={url}
                     onFocus={(e) => e.currentTarget.select()}
                     aria-label="Tautan publik"
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-800 bg-[#0d0c12] px-3 text-base text-neutral-200 outline-none focus:border-violet-500/70 sm:text-xs"
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-white/[0.1] bg-[#0a0b10] px-3 text-base text-neutral-200 outline-none focus:border-white/35 sm:text-xs"
                   />
                   <button onClick={copy} className={`${secondary} !h-11 shrink-0`} aria-label="Salin tautan">
                     {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}

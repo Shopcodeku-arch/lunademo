@@ -68,7 +68,7 @@ function hasFiles(e: React.DragEvent): boolean {
 }
 
 const cardShell =
-  'relative flex w-full min-w-0 max-w-[20rem] items-center gap-3 rounded-2xl border border-neutral-700/70 bg-[#1b1a24] p-2.5 pr-9';
+  'relative flex w-full min-w-0 max-w-[20rem] items-center gap-3 rounded-2xl border border-white/[0.12] bg-[#0f1016] p-2.5 pr-9';
 
 export const ChatInput: React.FC<ChatInputProps> = ({
   onSendMessage,
@@ -383,12 +383,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   const iconBtn =
-    'flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-neutral-400 hover:text-violet-100 hover:bg-violet-500/10 active:scale-90 transition-all duration-150';
+    'flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/[0.08] active:scale-90 transition-all duration-150';
 
   const placeholder = disabled
     ? 'Membuka obrolan...'
     : isLoading
-    ? 'Luna sedang menjawab...'
+    ? 'Lumi sedang menjawab...'
     : fileAttachment
     ? 'Tanyakan sesuatu tentang dokumen ini, atau langsung kirim...'
     : imageAttachment
@@ -507,14 +507,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative flex flex-col rounded-[24px] border bg-[#120e1b]/92 transition-colors duration-200 ${
+        className={`relative flex flex-col rounded-[24px] border bg-[#0b0c12]/90 transition-colors duration-200 ${
           isDragging
-            ? 'border-violet-400/50 bg-[#171224]/95'
-            : 'border-white/[0.09] focus-within:border-white/[0.18]'
+            ? 'border-white/55 bg-[#12141c]/95'
+            : 'border-white/[0.12] focus-within:border-white/32'
         }`}
       >
         {isDragging && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[24px] bg-[#140f21]/92 text-sm font-medium text-neutral-100">
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[24px] bg-[#020204]/92 text-sm font-medium text-white">
             Lepaskan untuk melampirkan
           </div>
         )}
@@ -538,8 +538,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             placeholder={placeholder}
             rows={1}
             enterKeyHint={isTouch ? 'enter' : 'send'}
-            aria-label="Pesan untuk Luna"
-            className="block w-full resize-none bg-transparent text-base sm:text-[15px] text-neutral-100 placeholder-neutral-500 outline-none max-h-40 leading-relaxed"
+            aria-label="Pesan untuk Lumi"
+            className="block w-full resize-none bg-transparent text-base sm:text-[15px] text-[#f4f5f8] placeholder-[#7f8392] outline-none max-h-40 leading-relaxed"
           />
         </div>
 
@@ -548,9 +548,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className={`${iconBtn} ${imageAttachment ? '!text-neutral-100 !bg-neutral-800' : ''}`}
-              title="Kirim gambar ke Luna"
-              aria-label="Kirim gambar ke Luna"
+              className={`${iconBtn} ${imageAttachment ? '!text-white !bg-white/[0.14]' : ''}`}
+              title="Kirim gambar ke Lumi"
+              aria-label="Kirim gambar ke Lumi"
             >
               <ImageIcon className="h-[18px] w-[18px]" />
             </button>
@@ -558,7 +558,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`${iconBtn} ${fileAttachment ? '!text-neutral-100 !bg-neutral-800' : ''}`}
+              className={`${iconBtn} ${fileAttachment ? '!text-white !bg-white/[0.14]' : ''}`}
               title="Lampirkan dokumen (PDF, Word, Excel, PowerPoint, teks, kode, ZIP)"
               aria-label="Lampirkan dokumen"
             >
@@ -570,7 +570,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               <button
                 type="button"
                 onClick={() => setShowToolsMenu((prev) => !prev)}
-                className={`${iconBtn} ${showToolsMenu ? '!text-neutral-100 !bg-neutral-800' : ''}`}
+                className={`${iconBtn} ${showToolsMenu ? '!text-white !bg-white/[0.14]' : ''}`}
                 title="Mode Tools (/)"
                 aria-label="Mode Tools"
                 aria-expanded={showToolsMenu}
@@ -585,7 +585,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.16, ease: 'easeOut' }}
-                    className="absolute left-0 bottom-full mb-2 w-60 sm:w-64 rounded-xl bg-[#1c1a24] border border-neutral-700/60 p-1 shadow-xl z-50 overflow-hidden"
+                    className="absolute left-0 bottom-full mb-2 w-60 sm:w-64 rounded-xl bg-[#0e0f15] border border-white/[0.14] p-1 shadow-xl z-50 overflow-hidden"
                   >
                     <div className="flex flex-col">
                       {SLASH_TOOLS.map((tool) => (
@@ -593,10 +593,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                           key={tool.id}
                           type="button"
                           onClick={() => handleSelectTool(tool)}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 active:bg-neutral-700 transition cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition cursor-pointer"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-xs font-semibold text-neutral-200">{tool.command}</span>
+                            <span className="font-mono text-xs font-semibold text-white">{tool.command}</span>
                             <span className="text-[10px] text-emerald-400 font-medium">Aktif</span>
                           </div>
                           <div className="text-[11px] text-neutral-400 mt-0.5 leading-snug">{tool.desc}</div>
@@ -611,7 +611,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={toggleSpeechRecognition}
-              className={`${iconBtn} ${isListening ? '!bg-rose-500/20 !text-rose-400 animate-pulse' : ''}`}
+              className={`${iconBtn} ${isListening ? '!bg-rose-500/20 !text-rose-300 animate-pulse' : ''}`}
               title={isListening ? 'Hentikan perekaman' : 'Ketik dengan suara (Bahasa Indonesia)'}
               aria-label={isListening ? 'Hentikan perekaman' : 'Ketik dengan suara'}
             >
@@ -623,7 +623,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={onStopGeneration}
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-neutral-200 text-[#120c21] hover:bg-white active:scale-90 transition-all"
+              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white text-[#020204] hover:opacity-90 active:scale-90 transition-all"
               title="Hentikan jawaban"
               aria-label="Hentikan jawaban"
             >
@@ -636,8 +636,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               disabled={!canSubmit}
               className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-150 ${
                 canSubmit
-                  ? 'bg-[#6f52c2] text-white hover:bg-[#7d60d1] active:scale-90'
-                  : 'bg-white/[0.06] text-neutral-500 cursor-not-allowed'
+                  ? 'bg-white text-[#020204] hover:bg-neutral-200 active:scale-90'
+                  : 'bg-white/[0.08] text-neutral-500 cursor-not-allowed'
               }`}
               title={fileReading || imageBusy ? 'Menyiapkan lampiran...' : 'Kirim pesan'}
               aria-label="Kirim pesan"
@@ -648,8 +648,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         </div>
       </div>
 
-      <div className="mt-2 text-center text-[11px] leading-snug text-neutral-400">
-        Luna dapat membuat kekeliruan. Verifikasi informasi penting.
+      <div className="mt-2 text-center text-[11px] leading-snug text-neutral-500">
+        Lumi dapat membuat kekeliruan. Verifikasi informasi penting.
       </div>
     </div>
   );

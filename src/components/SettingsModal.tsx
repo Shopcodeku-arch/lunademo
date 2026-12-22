@@ -94,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         { type: 'application/json' }
       );
       const url = URL.createObjectURL(blob);
-      await downloadFromUrl(url, `backup_luna_${currentUser.username}_${Date.now()}.json`);
+      await downloadFromUrl(url, `backup_lumi_${currentUser.username}_${Date.now()}.json`);
       setTimeout(() => URL.revokeObjectURL(url), 15_000);
     } catch (err) {
       console.error('Export error:', err);
@@ -120,7 +120,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const field =
-    'w-full rounded-xl bg-neutral-900 border border-neutral-700/80 px-3.5 py-2.5 text-base sm:text-sm text-white outline-none focus:border-violet-500/80';
+    'w-full rounded-xl bg-[#07080c] border border-white/[0.12] px-3.5 py-2.5 text-base sm:text-sm text-[#f4f5f8] outline-none focus:border-white/40';
 
   return (
     <div
@@ -130,14 +130,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-labelledby="settings-title"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full sm:max-w-lg overflow-hidden rounded-t-3xl sm:rounded-3xl border border-neutral-800 bg-[#16151d] shadow-2xl text-neutral-100 max-h-[92dvh] flex flex-col">
-        <div className="flex shrink-0 items-center justify-between border-b border-neutral-800/80 px-5 sm:px-6 py-4">
+      <div className="w-full sm:max-w-lg overflow-hidden rounded-t-3xl sm:rounded-3xl border border-white/[0.12] bg-[#0d0e14] shadow-2xl text-[#f4f5f8] max-h-[92dvh] flex flex-col">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 sm:px-6 py-4">
           <h3 id="settings-title" className="text-base font-bold text-white">
             Pengaturan & akun
           </h3>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-800 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:bg-white/[0.08] hover:text-white"
             aria-label="Tutup pengaturan"
           >
             <X className="h-4 w-4" />
@@ -171,7 +171,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <img
                   src={currentUser.photoURL}
                   alt={currentUser.displayName}
-                  className="h-10 w-10 rounded-full object-cover shadow-md border border-violet-400/50"
+                  className="h-10 w-10 rounded-full object-cover shadow-md border border-white/30"
                   referrerPolicy="no-referrer"
                 />
                 <div className="flex flex-col min-w-0">
@@ -182,12 +182,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             ) : null}
           </section>
 
-          <section className="space-y-3 border-t border-neutral-800/80 pt-5">
+          <section className="space-y-3 border-t border-white/[0.08] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-semibold text-neutral-400">Persona AI</h4>
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-violet-400">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-300">
                 <Cpu className="h-3 w-3" />
-                Luna Engine v2 (Gimoy Studio)
+                Lumi Engine v2 (Gimoy Studio)
               </span>
             </div>
             <div>
@@ -203,21 +203,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className={`${field} text-sm sm:text-xs leading-relaxed resize-none`}
                 placeholder="Contoh: Jawab dengan ringkas dan beri contoh dari dunia kerja."
               />
-              <p className="mt-1 text-[11px] text-neutral-400">Diterapkan pada setiap jawaban baru di ketiga model Luna. Kosongkan untuk memakai bawaan Luna.</p>
+              <p className="mt-1 text-[11px] text-neutral-400">Diterapkan pada setiap jawaban baru di ketiga model Lumi. Kosongkan untuk memakai bawaan Lumi.</p>
             </div>
           </section>
 
-          <section className="space-y-3 border-t border-neutral-800/80 pt-5">
+          <section className="space-y-3 border-t border-white/[0.08] pt-5">
             <h4 className="text-xs font-semibold text-neutral-400">Tampilan</h4>
-            <div className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/80 p-4">
+            <div className="flex items-start justify-between gap-4 rounded-2xl border border-white/[0.09] bg-[#07080c]/85 p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-200">
-                  <Layers className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
+                  <Layers className="h-3.5 w-3.5 text-neutral-200" aria-hidden="true" />
                   Animasi penuh
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">
                   {deviceReducesMotion()
-                    ? 'Perangkatmu meminta gerakan dikurangi, jadi Luna hanya menampilkan animasi penting (pemuat, mengetik). Nyalakan untuk animasi lengkap.'
+                    ? 'Perangkatmu meminta gerakan dikurangi, jadi Lumi hanya menampilkan animasi penting (pemuat, mengetik). Nyalakan untuk animasi lengkap.'
                     : 'Tampilkan semua animasi: geser bilah sisi, pesan masuk, dan cahaya latar.'}
                 </p>
               </div>
@@ -232,24 +232,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   setFullMotion(next);
                   setMotionPref(next ? 'full' : 'auto');
                 }}
-                className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${fullMotion ? 'bg-violet-500' : 'bg-neutral-700'}`}
+                className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${fullMotion ? 'bg-white' : 'bg-neutral-700'}`}
               >
                 <span
-                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${fullMotion ? 'translate-x-5' : 'translate-x-0'}`}
+                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow transition-transform ${fullMotion ? 'translate-x-5 bg-neutral-950' : 'translate-x-0 bg-white'}`}
                 />
               </button>
             </div>
           </section>
 
-          <section className="space-y-3 border-t border-neutral-800/80 pt-5">
+          <section className="space-y-3 border-t border-white/[0.08] pt-5">
             <h4 className="text-xs font-semibold text-neutral-400">Data & riwayat</h4>
-            <div className="rounded-2xl bg-neutral-900/80 border border-neutral-800 p-4 space-y-3">
+            <div className="rounded-2xl bg-[#07080c]/85 border border-white/[0.09] p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-neutral-400">Obrolan tersimpan</span>
                 <span className="font-semibold text-white font-mono">{totalChats} sesi</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-400">Server Luna (AI & alat)</span>
+                <span className="text-neutral-400">Server Lumi (AI & alat)</span>
                 <span
                   className={`flex items-center gap-1.5 font-medium ${
                     serverOnline === null ? 'text-neutral-400' : serverOnline ? 'text-emerald-400' : 'text-rose-400'
@@ -267,7 +267,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   disabled={isExporting || isClearing}
                   className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-700 bg-neutral-800/80 px-3 text-xs font-medium text-neutral-200 hover:bg-neutral-700 transition-colors disabled:opacity-60"
                 >
-                  {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5 text-violet-400" />}
+                  {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5 text-neutral-200" />}
                   <span>{isExporting ? 'Menyiapkan...' : 'Cadangkan (JSON)'}</span>
                 </button>
 
@@ -323,7 +323,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </section>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-800/80 px-5 sm:px-6 py-3 bg-[#121118] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-5 sm:px-6 py-3 bg-[#07080c] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <span className="text-[11px] text-neutral-400" role="status">
             {saved ? (
               <span className="text-emerald-400 flex items-center gap-1">
@@ -343,7 +343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               onClick={handleSave}
               disabled={isSaving || !displayName.trim()}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 px-5 text-xs font-bold text-white shadow hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-white hover:bg-neutral-200 px-5 text-xs font-bold text-neutral-950 shadow transition-colors disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               <span>{isSaving ? 'Menyimpan...' : 'Simpan'}</span>

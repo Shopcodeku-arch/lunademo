@@ -647,7 +647,7 @@ export async function markdownToPdf(markdown: string, options: PdfOptions = {}):
     page.ops.push(`BT /F1 8.5 Tf ${rgb('8A8A99')} rg 1 0 0 1 ${f2((PAGE_W - wLabel) / 2)} ${f2(30)} Tm ${pdfString(label)} Tj ET`);
   });
 
-  const title = (options.title || documentTitle(blocks, 'Dokumen Luna')).slice(0, 200);
+  const title = (options.title || documentTitle(blocks, 'Dokumen Lumi')).slice(0, 200);
   const created = options.date ?? new Date();
   const pdfDate = `D:${created.getUTCFullYear()}${String(created.getUTCMonth() + 1).padStart(2, '0')}${String(created.getUTCDate()).padStart(2, '0')}${String(created.getUTCHours()).padStart(2, '0')}${String(created.getUTCMinutes()).padStart(2, '0')}${String(created.getUTCSeconds()).padStart(2, '0')}Z`;
 
@@ -686,7 +686,7 @@ export async function markdownToPdf(markdown: string, options: PdfOptions = {}):
   (Object.keys(fontIds) as FontId[]).forEach((id) =>
     object(fontIds[id], [`<< /Type /Font /Subtype /Type1 /BaseFont /${FONT_NAMES[id]} /Encoding /WinAnsiEncoding >>`])
   );
-  object(infoId, [`<< /Title ${utf16Hex(title)} /Author (Luna - Gimoy Studio) /Producer (Luna - Gimoy Studio) /CreationDate (${pdfDate}) >>`]);
+  object(infoId, [`<< /Title ${utf16Hex(title)} /Author (Lumi - Gimoy Studio) /Producer (Lumi - Gimoy Studio) /CreationDate (${pdfDate}) >>`]);
 
   const fontRes = (Object.keys(fontIds) as FontId[]).map((id) => `/${id} ${fontIds[id]} 0 R`).join(' ');
   for (let i = 0; i < doc.pages.length; i++) {

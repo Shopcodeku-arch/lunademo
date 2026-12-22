@@ -93,12 +93,33 @@ async function fromTikwm(videoUrl: string): Promise<TikTokOut> {
   throw new Error(lastMsg);
 }
 
+function isSafeTikTokUrl(raw: string): URL | null {
+  const u = parseSafeMediaUrl(raw);
+  if (!u) return null;
+  const h = u.hostname.toLowerCase();
+  if (h === 'tiktok.com' || h.endsWith('.tiktok.com')) return u;
+  return null;
+}
+
 async function fromRapid(videoUrl: string, key: string): Promise<TikTokOut> {
-  let target = videoUrl;
-  if (/(vt|vm)\.tiktok\.com|\/t\//.test(videoUrl) || !videoUrl.includes('/video/')) {
+  const validInitial = isSafeTikTokUrl(videoUrl);
+  if (!validInitial) throw new Error('tautan TikTok tidak valid');
+  let target = validInitial.toString();
+  if (/(vt|vm)\.tiktok\.com|\/t\//.test(target) || !target.includes('/video/')) {
     try {
-      const r = await fetch(videoUrl, { redirect: 'follow', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
-      if (r.url.includes('tiktok.com')) target = r.url;
+      let current: URL | null = validInitial;
+      for (let hop = 0; hop < 4 && current; hop++) {
+        const r = await fetch(current, { redirect: 'manual', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+        const loc = r.headers.get('location');
+        if (r.status >= 300 && r.status < 400 && loc) {
+          const next = isSafeTikTokUrl(new URL(loc, current).toString());
+          if (!next) break;
+          current = next;
+          target = next.toString();
+          continue;
+        }
+        break;
+      }
     } catch {
       // pakai URL asli
     }
@@ -139,6 +160,9 @@ async function fromRapid(videoUrl: string, key: string): Promise<TikTokOut> {
 
 export async function resolveTikTok(rawUrl: string): Promise<TikTokOut> {
   const url = rawUrl.trim().replace(/["']/g, '');
+  if (!isSafeTikTokUrl(url)) {
+    throw new Error('tautan harus berasal dari domain tiktok.com (https)');
+  }
   const errors: string[] = [];
 
   try {
@@ -168,13 +192,19 @@ export function parseSafeMediaUrl(input: string): URL | null {
     return null;
   }
   if (url.protocol !== 'https:') return null;
-  const h = url.hostname.toLowerCase();
+  if (url.username || url.password) return null;
+  if (url.port && url.port !== '443') return null;
+  const h = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (
+    !h ||
     h === 'localhost' ||
+    h.endsWith('.localhost') ||
     h.startsWith('[') ||
     /^[0-9.]+$/.test(h) ||
+    /^0x[0-9a-f]+$/i.test(h) ||
     h.endsWith('.local') ||
     h.endsWith('.internal') ||
+    h.endsWith('.arpa') ||
     !h.includes('.')
   ) {
     return null;

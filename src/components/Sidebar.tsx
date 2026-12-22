@@ -18,6 +18,7 @@ import {
   Loader2,
   Lock,
   Link2,
+  Archive,
 } from 'lucide-react';
 import { ChatSummary, UserProfile } from '../types';
 import { LunaOrb } from './LunaOrb';
@@ -50,10 +51,12 @@ interface SidebarProps {
   /** Dipanggil setelah berpindah ke Perpustakaan (mis. menutup bilah sisi di HP). */
   onOpenLibrary?: () => void;
   isLibraryActive?: boolean;
+  onOpenArtifacts?: () => void;
+  isArtifactsActive?: boolean;
 }
 
 const rowAction =
-  'flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors';
+  'flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-neutral-300 hover:bg-white/[0.08] hover:text-white transition-colors';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
@@ -72,6 +75,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
   onOpenLibrary,
   isLibraryActive = false,
+  onOpenArtifacts,
+  isArtifactsActive = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -199,7 +204,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={chat.id}>
                 <div
                   className={`group flex items-center rounded-full text-sm transition-colors ${
-                    isActive ? 'bg-[#221f2d] text-white' : 'text-neutral-300 hover:bg-[#1a1922] hover:text-white'
+                    isActive
+                      ? 'bg-white/[0.11] text-white'
+                      : 'text-neutral-300 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   {isEditing ? (
@@ -214,7 +221,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }}
                         maxLength={120}
                         aria-label="Judul percakapan"
-                        className="min-w-0 flex-1 rounded-lg bg-neutral-800 px-2.5 py-1.5 text-base sm:text-xs text-white outline-none ring-1 ring-violet-500"
+                        className="min-w-0 flex-1 rounded-lg bg-neutral-800 px-2.5 py-1.5 text-base sm:text-xs text-white outline-none ring-1 ring-white/40"
                         autoFocus
                       />
                       <button
@@ -248,12 +255,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ) : (
                           <MessageSquare
                             className={`h-4 w-4 shrink-0 ${
-                              chat.pinned ? 'text-violet-400' : isActive ? 'text-violet-300' : 'text-neutral-500'
+                              chat.pinned ? 'text-white' : isActive ? 'text-neutral-100' : 'text-neutral-500'
                             }`}
                           />
                         )}
                         <span className={`min-w-0 break-words text-[13px] leading-snug [overflow-wrap:anywhere] ${isActive ? 'font-medium' : ''}`}>{chat.title}</span>
-                        {chat.pinned && <Pin className="h-3 w-3 shrink-0 text-violet-400/80" />}
+                        {chat.pinned && <Pin className="h-3 w-3 shrink-0 text-neutral-300" />}
                       </Link>
                       <button
                         onClick={() => {
@@ -275,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
 
                 {isMenu && !isEditing && (
-                  <div className="fade-in mx-1 mt-1 mb-1.5 rounded-xl border border-neutral-700/70 bg-[#16151d] p-1">
+                  <div className="fade-in mx-1 mt-1 mb-1.5 rounded-xl border border-white/[0.12] bg-[#0e0f15] p-1 shadow-lg">
                     {confirmDeleteId === chat.id ? (
                       <div className="p-2 space-y-2">
                         <div className="text-xs font-semibold text-rose-200">Hapus percakapan ini?</div>
@@ -327,7 +334,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }}
                           className={rowAction}
                         >
-                          <Pin className="h-4 w-4 text-violet-400" />
+                          <Pin className="h-4 w-4 text-neutral-200" />
                           <span>{chat.pinned ? 'Lepas sematan' : 'Sematkan'}</span>
                         </button>
                         <button onClick={() => startEditing(chat.id, chat.title)} className={rowAction}>
@@ -386,21 +393,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside inert={!isOpen} data-open={isOpen} aria-label="Riwayat percakapan" className="luna-sidebar">
         <div className="luna-sidebar-inner">
-          <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-violet-300/[0.07] pt-[env(safe-area-inset-top)] box-content">
+          <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-white/[0.08] pt-[env(safe-area-inset-top)] box-content">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center select-none">
                 <LunaOrb size={0.3} />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="bg-gradient-to-r from-white to-violet-200 bg-clip-text text-sm font-bold tracking-tight text-transparent leading-tight">
-                  Luna AI
+                <span className="bg-gradient-to-r from-white via-neutral-200 to-neutral-400 bg-clip-text text-sm font-bold tracking-tight text-transparent leading-tight">
+                  Lumi AI
                 </span>
-                <span className="text-[10.5px] text-violet-300/75 font-medium truncate">Gimoy Studio</span>
+                <span className="text-[10.5px] text-neutral-400 font-medium truncate">Gimoy Studio</span>
               </div>
             </div>
             <button
               onClick={onToggle}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-violet-500/10 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-white/[0.08] hover:text-white"
               title="Tutup menu"
               aria-label="Tutup menu"
             >
@@ -408,27 +415,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          <div className="space-y-2 p-3 pb-2">
+          <div className="space-y-1.5 p-3 pb-2">
             <button
               onClick={onNewChat}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600/25 via-purple-600/20 to-fuchsia-600/15 px-4 text-[13px] font-semibold text-white border border-violet-400/25 hover:border-violet-400/45 hover:from-violet-600/35 hover:to-fuchsia-600/25 transition-all active:scale-[0.98]"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white hover:bg-neutral-200 px-4 text-[13px] font-semibold text-neutral-950 transition-colors active:scale-[0.98]"
             >
-              <Plus className="h-4 w-4 text-violet-200" />
+              <Plus className="h-4 w-4" />
               <span>Obrolan baru</span>
             </button>
-            <Link
-              to="/perpustakaan"
-              onNavigate={onOpenLibrary}
-              aria-current={isLibraryActive ? 'page' : undefined}
-              className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-medium transition-all active:scale-[0.98] ${
-                isLibraryActive
-                  ? 'border-violet-400/45 bg-violet-500/15 text-white'
-                  : 'border-white/[0.08] bg-white/[0.03] text-neutral-200 hover:border-violet-400/25 hover:bg-violet-500/[0.08] hover:text-white'
-              }`}
-            >
-              <BookOpen className="h-4 w-4 text-violet-300" />
-              <span>Perpustakaan</span>
-            </Link>
+            <div className="grid grid-cols-2 gap-1.5">
+              <Link
+                to="/artefak"
+                onNavigate={onOpenArtifacts}
+                aria-current={isArtifactsActive ? 'page' : undefined}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
+                  isArtifactsActive
+                    ? 'border-white/35 bg-white/[0.12] text-white'
+                    : 'border-white/[0.09] bg-white/[0.03] text-neutral-200 hover:border-white/25 hover:bg-white/[0.08]'
+                }`}
+              >
+                <Archive className="h-3.5 w-3.5 text-neutral-300 shrink-0" />
+                <span className="truncate">Artefak</span>
+              </Link>
+              <Link
+                to="/perpustakaan"
+                onNavigate={onOpenLibrary}
+                aria-current={isLibraryActive ? 'page' : undefined}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
+                  isLibraryActive
+                    ? 'border-white/35 bg-white/[0.12] text-white'
+                    : 'border-white/[0.09] bg-white/[0.03] text-neutral-200 hover:border-white/25 hover:bg-white/[0.08]'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5 text-neutral-300 shrink-0" />
+                <span className="truncate">Perpustakaan</span>
+              </Link>
+            </div>
           </div>
 
           <div className="px-3 pb-2">
@@ -440,7 +462,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 aria-label="Cari percakapan"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 w-full rounded-xl bg-white/[0.03] pl-10 pr-9 text-base sm:text-xs text-neutral-200 placeholder-neutral-500 outline-none border border-white/[0.08] focus:border-violet-400/50 focus:bg-violet-500/[0.04] transition-colors [&::-webkit-search-cancel-button]:hidden"
+                className="h-9 w-full rounded-xl bg-white/[0.04] pl-10 pr-9 text-base sm:text-xs text-neutral-200 placeholder-neutral-500 outline-none border border-white/[0.09] focus:border-white/35 transition-colors [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
@@ -457,8 +479,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1 scrollbar-thin">
             {filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-6 text-center text-xs text-neutral-500">
-                <MessageSquare className="h-8 w-8 mb-2 opacity-30 text-violet-400" />
-                <span>{query ? 'Tidak ada percakapan yang cocok' : 'Belum ada riwayat percakapan. Mulai obrolan baru dengan Luna!'}</span>
+                <MessageSquare className="h-8 w-8 mb-2 opacity-30 text-neutral-300" />
+                <span>{query ? 'Tidak ada percakapan yang cocok' : 'Belum ada riwayat percakapan. Mulai obrolan baru dengan Lumi!'}</span>
               </div>
             ) : (
               <>
@@ -471,7 +493,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </nav>
 
-          <div className="shrink-0 border-t border-violet-300/[0.07] bg-[#07050c]/85 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-white/[0.08] bg-[#040508]/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {currentUser.uid ? (
               <div className="flex items-center justify-between gap-1">
                 <button
@@ -480,7 +502,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   aria-label="Buka pengaturan akun"
                   title="Akun Google terhubung ke Database"
                 >
-                  <UserAvatar user={currentUser} className="h-8 w-8" ringClassName="ring-1 ring-violet-400/40" />
+                  <UserAvatar user={currentUser} className="h-8 w-8" ringClassName="ring-1 ring-white/30" />
                   <div className="min-w-0 flex-1">
                     <div className="break-words text-xs font-semibold text-neutral-200 flex items-center gap-1.5">
                       <span>{currentUser.displayName}</span>

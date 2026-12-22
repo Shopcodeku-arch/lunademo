@@ -35,7 +35,7 @@ export async function fetchTikTokNoWm(videoUrl: string): Promise<TikTokData> {
   try {
     res = await fetch(`/api/tiktok/media?videoUrl=${encodeURIComponent(cleanUrl)}`);
   } catch {
-    throw new Error('Tidak bisa terhubung ke server Luna. Periksa koneksi internet lalu coba lagi.');
+    throw new Error('Tidak bisa terhubung ke server Lumi. Periksa koneksi internet lalu coba lagi.');
   }
 
   const data: any = await res.json().catch(() => null);

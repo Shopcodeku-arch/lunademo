@@ -23,7 +23,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({ image, onClose }) 
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const fileName = image.name || 'gambar-luna.png';
+  const fileName = image.name || 'gambar-lumi.png';
 
   return (
     <motion.div

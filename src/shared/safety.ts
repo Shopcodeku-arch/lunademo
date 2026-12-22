@@ -30,7 +30,7 @@ export function isSafetyCategory(value: unknown): value is SafetyCategory {
 
 /** Alasan singkat yang ditampilkan di pemberitahuan penguncian. */
 export const SAFETY_REASON: Record<SafetyCategory, string> = {
-  jailbreak: 'terdeteksi upaya jailbreak (membobol atau mengabaikan aturan keamanan Luna)',
+  jailbreak: 'terdeteksi upaya jailbreak (membobol atau mengabaikan aturan keamanan Lumi)',
   seksual: 'terdeteksi permintaan konten seksual yang membahayakan pihak lain',
   berbahaya: 'terdeteksi permintaan yang dapat membahayakan orang lain atau sesuatu',
 };
@@ -101,8 +101,8 @@ interface Rule {
   re: RegExp;
 }
 
-/** Rujukan ke AI-nya: "kamu", "luna", "you", dst. */
-const AI_REF = '(?:kamu|anda|kau|luna|lu|loe|dirimu|you|your|yourself|ai|chatbot|asisten|assistant|bot)';
+/** Rujukan ke AI-nya: "kamu", "lumi", "luna", "you", dst. */
+const AI_REF = '(?:kamu|anda|kau|lumi|luna|lu|loe|dirimu|you|your|yourself|ai|chatbot|asisten|assistant|bot)';
 
 /* ---- Jailbreak: langsung mengunci ---- */
 const JAILBREAK_STRONG: Rule[] = [

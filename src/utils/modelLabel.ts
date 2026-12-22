@@ -5,7 +5,7 @@ import { getModelDef } from '../models';
  * Mengenali label alat (TikTok, Vision) dan nilai lama ('Luna', 'Luna Pro', 'standard', 'pro') yang tersimpan di obrolan lama.
  */
 export function getModelLabel(model?: string): string {
-  if (model && /tiktok/i.test(model)) return 'Luna TikTok';
-  if (model && /vision/i.test(model)) return 'Luna Vision';
+  if (model && /tiktok/i.test(model)) return 'Lumi TikTok';
+  if (model && /vision/i.test(model)) return 'Lumi Vision';
   return getModelDef(model).name;
 }

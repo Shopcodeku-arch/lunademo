@@ -1,23 +1,35 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Skala abu-abu dibuat condong ke tinta keunguan (bukan abu netral murni)
-   supaya seluruh UI terasa satu "malam" yang sama tanpa ubah satu per satu. */
+/* Palet tema obsidian monokrom khas Black Hole Gargantua: hitam pekat (#020204) dengan aksen perak-putih cincin foton (#f4f5f8 / #cfd3de / #8d909d). */
 @theme {
-  --color-neutral-50: #f7f5fc;
-  --color-neutral-100: #ece8f7;
-  --color-neutral-200: #d8d2ea;
-  --color-neutral-300: #b8afcf;
-  --color-neutral-400: #9186ad;
-  --color-neutral-500: #73688f;
-  --color-neutral-600: #514769;
-  --color-neutral-700: #372f4a;
-  --color-neutral-800: #231d32;
-  --color-neutral-900: #130f1e;
-  --color-neutral-950: #07050b;
+  --color-neutral-50: #f6f7fa;
+  --color-neutral-100: #e7e9f0;
+  --color-neutral-200: #cfd3de;
+  --color-neutral-300: #a6aab8;
+  --color-neutral-400: #7f8392;
+  --color-neutral-500: #5f6370;
+  --color-neutral-600: #434652;
+  --color-neutral-700: #2b2d36;
+  --color-neutral-800: #1b1c24;
+  --color-neutral-900: #0f1016;
+  --color-neutral-950: #020204;
 
   /* Font yang benar-benar dimuat di index.html, supaya kelas font-sans / font-mono memakainya */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+:root,
+.dark {
+  --lumi-bg: #020204;
+  --lumi-surface: #0d0e14;
+  --lumi-surface-soft: #08090d;
+  --lumi-border: rgba(255, 255, 255, 0.10);
+  --lumi-text: #f4f5f8;
+  --lumi-muted: #8d909d;
+  --lumi-primary: #f4f5f8;
+  --lumi-accent: #cfd3de;
 }
 
 @layer base {
@@ -28,8 +40,8 @@
     margin: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    background-color: #07050b;
-    color: #eeeaf7;
+    background-color: var(--lumi-bg);
+    color: var(--lumi-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -48,7 +60,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #a78bfa;
+    outline: 2px solid rgba(255, 255, 255, 0.72);
     outline-offset: 2px;
   }
   textarea:focus-visible,
@@ -61,8 +73,8 @@
   }
 
   ::selection {
-    background: rgba(139, 92, 246, 0.35);
-    color: #faf8ff;
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
   }
 }
 
@@ -97,11 +109,11 @@
   animation: lunaShimmer 1.8s infinite linear;
 }
 .checkerboard-pattern {
-  background-color: #0e0a17;
-  background-image: linear-gradient(45deg, #1b1529 25%, transparent 25%),
-    linear-gradient(-45deg, #1b1529 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #1b1529 75%),
-    linear-gradient(-45deg, transparent 75%, #1b1529 75%);
+  background-color: #0b0c10;
+  background-image: linear-gradient(45deg, #161820 25%, transparent 25%),
+    linear-gradient(-45deg, #161820 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #161820 75%),
+    linear-gradient(-45deg, transparent 75%, #161820 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
 }
@@ -149,8 +161,8 @@
   overflow-x: auto;
   margin: 0.9rem 0;
   border-radius: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 11, 24, 0.65);
+  border: 1px solid var(--lumi-border);
+  background: rgba(12, 13, 18, 0.85);
   -webkit-overflow-scrolling: touch;
 }
 .md-table-wrap table {
@@ -183,7 +195,7 @@
     transition-property: opacity, visibility;
     transition-duration: 0.18s;
   }
-  html:not([data-motion='full']) .lib-intro-icons,
+  html:not([data-motion='full']) .lib-intro-slash,
   html:not([data-motion='full']) .lib-intro-ring,
   html:not([data-motion='full']) .lib-intro-glow {
     display: none;
@@ -193,10 +205,10 @@
   }
 }
 
-/* Scrollbar tipis keunguan */
+/* Scrollbar tipis monokrom perak */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 246, 0.24) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
@@ -206,36 +218,36 @@
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.22);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 9999px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(167, 139, 250, 0.42);
+  background: rgba(255, 255, 255, 0.30);
 }
 
 /* ------------------------------------------------------------------
-   Panggung (latar belakang obsidian ungu-hitam)
-   Gradasi radial dalam hitam-ungu yang bernapas pelan + grain halus.
+   Panggung obsidian monokrom khas Black Hole: hitam pekat di atas
+   mengalir halus menjadi pijar cakram perak-abu gelap di ufuk bawah.
    ------------------------------------------------------------------ */
 .luna-stage {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 90% 55% at 50% 108%, rgba(76, 29, 149, 0.22), transparent 65%),
-    linear-gradient(180deg, #07050b 0%, #0a0712 45%, #07050b 100%);
+    radial-gradient(ellipse 110% 54% at 50% 108%, rgba(210, 216, 235, 0.14) 0%, rgba(120, 126, 150, 0.08) 42%, transparent 74%),
+    linear-gradient(180deg, #000000 0%, #020204 38%, #06070b 68%, #0c0d13 88%, #12141c 100%);
 }
 .luna-stage::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -28% -12% auto -12%;
-  height: 82%;
+  inset: auto -18% -18% -18%;
+  height: 58%;
   pointer-events: none;
   background:
-    radial-gradient(46% 58% at 22% 16%, rgba(139, 92, 246, 0.24), transparent 68%),
-    radial-gradient(38% 50% at 78% 8%, rgba(109, 40, 217, 0.2), transparent 68%),
-    radial-gradient(30% 42% at 52% 28%, rgba(192, 132, 252, 0.1), transparent 72%);
-  animation: lunaDrift 24s ease-in-out infinite alternate;
+    radial-gradient(48% 58% at 22% 92%, rgba(226, 230, 242, 0.09), transparent 72%),
+    radial-gradient(48% 58% at 80% 94%, rgba(168, 174, 196, 0.08), transparent 72%),
+    radial-gradient(36% 44% at 50% 100%, rgba(255, 255, 255, 0.07), transparent 68%);
+  animation: lunaDrift 26s ease-in-out infinite alternate;
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
@@ -245,46 +257,42 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.022;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
 }
 @keyframes lunaDrift {
   0% {
-    transform: translate3d(-1%, 0, 0) scale(1);
-    opacity: 0.92;
+    transform: translate3d(-1.5%, 0, 0) scale(1);
+    opacity: 0.85;
   }
   50% {
-    transform: translate3d(2%, 4%, 0) scale(1.06);
+    transform: translate3d(1.5%, -2.5%, 0) scale(1.04);
     opacity: 1;
   }
   100% {
-    transform: translate3d(4%, 7%, 0) scale(1.1);
-    opacity: 0.9;
+    transform: translate3d(2.5%, -1%, 0) scale(1.06);
+    opacity: 0.88;
   }
 }
 
-/* Bilah atas kaca transparan blur (terlihat saat pesan digulir di belakangnya, di HP maupun desktop) */
+/* Bilah atas kaca transparan blur hitam pekat (selaras dengan horizon atas) */
 .luna-glass {
-  background: linear-gradient(180deg, rgba(10, 7, 17, 0.54) 0%, rgba(7, 5, 11, 0.34) 100%);
-  -webkit-backdrop-filter: blur(20px) saturate(1.55);
-  backdrop-filter: blur(20px) saturate(1.55);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(4, 5, 8, 0.34) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    inset 0 -1px 0 rgba(196, 181, 253, 0.12);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ------------------------------------------------------------------
-   Bilah sisi
-   HP: geser masuk/keluar dengan transform (jalur GPU), latar gelap memudar (tidak langsung hilang) dan tanpa blur.
-   Desktop: lebar berubah SEKALI (bukan dianimasikan tiap frame, yang memaksa seluruh obrolan dihitung ulang),
-   isinya bergeser dengan transform; saat menutup, lebar baru menciut setelah geseran selesai.
+   Bilah sisi Lumi
    ------------------------------------------------------------------ */
 .luna-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.70);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -313,10 +321,10 @@
   z-index: 50;
   width: min(19rem, 86vw);
   overflow: hidden;
-  border-right: 1px solid rgba(167, 139, 250, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
   background:
-    radial-gradient(ellipse 100% 35% at 0% 0%, rgba(124, 58, 237, 0.14), transparent 70%),
-    linear-gradient(180deg, #0b0814 0%, #090610 55%, #07050c 100%);
+    radial-gradient(ellipse 110% 38% at 50% 106%, rgba(200, 206, 224, 0.09), transparent 72%),
+    linear-gradient(180deg, #020204 0%, #050609 62%, #0a0b10 100%);
   transform: translate3d(-100%, 0, 0);
   visibility: hidden;
   transition:
@@ -326,7 +334,7 @@
 .luna-sidebar[data-open='true'] {
   transform: translate3d(0, 0, 0);
   visibility: visible;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
   transition:
     transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0s;
@@ -394,9 +402,9 @@
     opacity: 1;
   }
 }
-/* Teks dengan kilau ungu-perak yang lewat pelan, seperti "sedang berpikir" */
+/* Teks dengan kilau perak-putih cincin foton yang lewat pelan, seperti "sedang berpikir" */
 .luna-shimmer-text {
-  background-image: linear-gradient(100deg, #7c6f9c 15%, #f3e8ff 46%, #c4b5fd 54%, #7c6f9c 85%);
+  background-image: linear-gradient(100deg, #6e7280 15%, #ffffff 48%, #c6cad8 60%, #6e7280 85%);
   background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -414,7 +422,7 @@
 }
 
 /* ------------------------------------------------------------------
-   Avatar Luna: diagram gelombang suara tanpa latar belakang.
+   Avatar gelombang suara tanpa latar belakang (gradasi monokrom perak-putih).
    ------------------------------------------------------------------ */
 .lw {
   display: inline-flex;
@@ -433,7 +441,7 @@
   min-width: 2px;
   height: 0.92em;
   border-radius: 999px;
-  background: linear-gradient(180deg, #f5d0fe 0%, #c4b5fd 42%, #7c3aed 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #cfd3de 52%, #6e7280 100%);
   transform: translate3d(0, 0, 0) scaleY(var(--h, 0.4));
   transform-origin: center center;
   backface-visibility: hidden;
@@ -461,122 +469,121 @@
 
 
 /* ------------------------------------------------------------------
-   Sapaan Perpustakaan: ikon buku menyebar ke seluruh layar
+   Sapaan Perpustakaan: Event Horizon Aperture monokrom
    ------------------------------------------------------------------ */
 .lib-intro-glow {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 40vmax;
-  height: 40vmax;
-  margin: -20vmax 0 0 -20vmax;
+  width: 44vmax;
+  height: 44vmax;
+  margin: -22vmax 0 0 -22vmax;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(124, 92, 255, 0.34), rgba(124, 92, 255, 0.08) 45%, transparent 70%);
-  animation: libGlow 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), rgba(160, 166, 188, 0.05) 45%, transparent 72%);
+  animation: libGlow 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .lib-intro-ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 30vmin;
-  height: 30vmin;
-  margin: -15vmin 0 0 -15vmin;
+  width: 28vmin;
+  height: 28vmin;
+  margin: -14vmin 0 0 -14vmin;
   border-radius: 9999px;
-  border: 1.5px solid rgba(167, 139, 250, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   opacity: 0;
-  animation: libRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: libRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.lib-intro-icons {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.lib-intro-icon {
+.lib-intro-slash {
   position: absolute;
   left: 50%;
   top: 50%;
-  color: #b9a6ff;
+  width: 72vmin;
+  height: 1px;
+  margin: 0 0 0 -36vmin;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  transform: rotate(-33deg) scaleX(0);
   opacity: 0;
-  will-change: transform, opacity;
-  animation: bookBurst 2.3s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
+  animation: libSlash 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 .lib-intro-badge {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  color: #e4dcff;
-  background: linear-gradient(160deg, rgba(139, 92, 246, 0.45), rgba(76, 52, 160, 0.35));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 12px 40px rgba(124, 92, 255, 0.35);
-  animation: libPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  color: #ffffff;
+  background: radial-gradient(circle at 35% 30%, #1d1f28 0%, #050507 72%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24) inset, 0 0 42px rgba(255, 255, 255, 0.12);
+  animation: libPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .lib-intro-title {
-  animation: libRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  animation: libRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
 .lib-intro-sub {
-  animation: libRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  animation: libRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
 }
 .lib-intro-skip {
-  animation: libRise 0.8s ease-out 1.2s both;
+  animation: libRise 0.6s ease-out 0.9s both;
 }
 .lib-intro-bar {
-  width: 168px;
-  height: 3px;
+  width: 156px;
+  height: 2px;
   overflow: hidden;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
-  animation: libRise 0.6s ease-out 0.55s both;
+  background: rgba(255, 255, 255, 0.10);
+  animation: libRise 0.55s ease-out 0.4s both;
 }
 .lib-intro-bar span {
   display: block;
   height: 100%;
   width: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #ffffff);
   transform-origin: left center;
-  animation: libBar 2.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
-}
-@keyframes bookBurst {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) translate(0, 0) scale(0.25) rotate(0deg);
-  }
-  15% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0.5;
-    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot));
-  }
+  animation: libBar 1.95s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
 }
 @keyframes libRing {
   0% {
-    opacity: 0.7;
-    transform: scale(0.3);
+    opacity: 0.75;
+    transform: scale(0.32);
   }
   100% {
     opacity: 0;
-    transform: scale(5.2);
+    transform: scale(4.6);
+  }
+}
+@keyframes libSlash {
+  0% {
+    opacity: 0;
+    transform: rotate(-33deg) scaleX(0);
+  }
+  30% {
+    opacity: 0.9;
+    transform: rotate(-33deg) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-33deg) scaleX(1.35);
   }
 }
 @keyframes libGlow {
   0% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.45);
   }
-  40% {
+  38% {
     opacity: 1;
   }
   100% {
-    opacity: 0.55;
-    transform: scale(1.5);
+    opacity: 0.45;
+    transform: scale(1.45);
   }
 }
 @keyframes libPop {
   0% {
     opacity: 0;
-    transform: scale(0.6) translateY(8px);
+    transform: scale(0.68) translateY(8px);
   }
   100% {
     opacity: 1;
@@ -586,7 +593,7 @@
 @keyframes libRise {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   100% {
     opacity: 1;
@@ -610,17 +617,17 @@
   max-width: 100%;
 }
 
-/* Kursor mengetik bulat bercahaya ala ChatGPT */
+/* Kursor mengetik bulat bercahaya perak-putih khas singularitas Lumi */
 @keyframes typingCursorGlow {
   0%, 100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 12px rgba(192, 132, 252, 0.9), 0 0 4px rgba(245, 208, 254, 0.7);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 4px rgba(207, 211, 222, 0.65);
   }
   50% {
-    opacity: 0.5;
+    opacity: 0.45;
     transform: scale(0.76);
-    box-shadow: 0 0 4px rgba(139, 92, 246, 0.35);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
   }
 }
 
@@ -631,7 +638,7 @@
   margin-left: 5px;
   vertical-align: 0.05em;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #f5d0fe 0%, #a78bfa 55%, #7c3aed 100%);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #cfd3de 58%, #6e7280 100%);
   animation: typingCursorGlow 0.9s ease-in-out infinite;
 }
 
@@ -639,18 +646,16 @@
 .markdown-body {
   word-break: break-word;
   overflow-wrap: anywhere;
-  /* HTML hasil Markdown sudah memuat jeda barisnya sendiri; tanpa ini baris kosong antar-tag ikut tampil
-     bila pembungkus di atasnya memakai white-space: pre-wrap. */
   white-space: normal;
 }
 
 /* Kode inline: `contoh` */
 .markdown-body :not(pre) > code {
   padding: 0.1rem 0.36rem;
-  border: 1px solid #2c2a38;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0.4rem;
-  background: #1a1923;
-  color: #e4dcff;
+  background: #14161e;
+  color: #f4f5f8;
   font-family: var(--font-mono);
   font-size: 0.86em;
 }
@@ -666,9 +671,10 @@
   max-height: min(26rem, 60vh);
   overflow: auto;
   padding: 0.75rem 1rem;
-  border: 1px solid #2c2a38;
+  border: 1px solid var(--lumi-border);
   border-radius: 0.9rem;
-  background: #0a090f;
+  background: #0a0b0f;
+  color: #f4f5f8;
   white-space: pre;
   word-break: normal;
   overflow-wrap: normal;
@@ -678,10 +684,10 @@
 
 /* Kotak kode: batang gulir (vertikal & horizontal) sedikit lebih terlihat daripada di area obrolan */
 .code-scroll::-webkit-scrollbar-thumb {
-  background: #3a384a;
+  background: #333642;
 }
 .code-scroll::-webkit-scrollbar-thumb:hover {
-  background: #4b4860;
+  background: #4e5262;
 }
 .code-scroll::-webkit-scrollbar-corner {
   background: transparent;
@@ -695,27 +701,27 @@
 }
 
 .markdown-body th {
-  background-color: #16151d;
-  color: #f1f3f4;
+  background-color: #12141b;
+  color: #f4f5f8;
   font-weight: 600;
   text-align: left;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #2c2a38;
+  border: 1px solid var(--lumi-border);
 }
 
 .markdown-body td {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #2c2a38;
+  border: 1px solid var(--lumi-border);
 }
 
 .markdown-body tr:nth-child(even) {
-  background-color: #121118;
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .markdown-body blockquote {
-  border-left: 3px solid #8b5cf6;
+  border-left: 3px solid rgba(255, 255, 255, 0.45);
   padding-left: 0.75rem;
-  color: #9aa0a6;
+  color: var(--lumi-muted);
   font-style: italic;
   margin: 0.75rem 0;
 }
@@ -737,7 +743,7 @@
 }
 
 .markdown-body li::marker {
-  color: #8f86b3;
+  color: #cfd3de;
 }
 
 .markdown-body ul ul {
@@ -758,17 +764,17 @@
   height: 0;
   margin: 1.1rem 0;
   border: 0;
-  border-top: 1px solid #2c2a38;
+  border-top: 1px solid var(--lumi-border);
 }
 
 .markdown-body a {
-  color: #a78bfa;
+  color: #e7e9f0;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown-body a:hover {
-  color: #ddd6fe;
+  color: #ffffff;
 }
 
 .markdown-body h1,
@@ -777,7 +783,7 @@
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
-  color: #ffffff;
+  color: var(--lumi-text);
   font-weight: 600;
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
@@ -815,7 +821,7 @@
   line-height: 1.65;
 }
 
-/* --- Sorotan & garis bawah untuk teks penting (dipulihkan dengan animasi sapuan halus) --- */
+/* --- Sorotan & garis bawah untuk teks penting (sapuan perak cincin foton) --- */
 @keyframes highlightSweep {
   from {
     background-size: 0% 100%;
@@ -830,7 +836,7 @@
 .streaming-mode mark,
 .streaming-mode .important-highlight {
   background: transparent !important;
-  color: #faf8ff !important;
+  color: var(--lumi-text) !important;
   box-shadow: none !important;
   animation: none !important;
   padding: 0 !important;
@@ -838,7 +844,7 @@
   font-weight: 700;
 }
 
-/* Setelah jawaban selesai: teks penting ditandai stabilo garis bawah terang yang jelas & terbaca */
+/* Setelah jawaban selesai: teks penting ditandai garis bawah perak-putih & sorotan kabut halus */
 .finished-mode strong,
 .finished-mode mark,
 .finished-mode .important-highlight,
@@ -847,11 +853,11 @@ mark.important-highlight {
   color: #ffffff;
   background-image: linear-gradient(
     to top,
-    rgba(243, 232, 255, 0.92) 0,
-    rgba(196, 181, 253, 0.9) 2px,
-    rgba(167, 139, 250, 0.24) 2px,
-    rgba(139, 92, 246, 0.16) 44%,
-    transparent 44%
+    rgba(255, 255, 255, 0.88) 0,
+    rgba(207, 211, 222, 0.72) 2px,
+    rgba(255, 255, 255, 0.14) 2px,
+    rgba(255, 255, 255, 0.08) 42%,
+    transparent 42%
   );
   background-repeat: no-repeat;
   background-position: 0 100%;
@@ -876,22 +882,22 @@ mark.important-highlight {
   background: none;
   background-image: none;
   padding: 0;
-  color: #ffffff;
+  color: var(--lumi-text);
   animation: none;
 }
 
 .finished-mode strong code,
 .finished-mode mark code {
-  border-color: rgba(167, 139, 250, 0.3);
-  background: rgba(139, 92, 246, 0.16);
-  color: #f3e8ff;
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
 }
 .finished-mode strong a,
 .finished-mode mark a {
-  color: #c4b5fd;
+  color: #e7e9f0;
 }
 
-/* --- From Uiverse.io by dexter-st: Loading Animation --- */
+/* --- From Uiverse.io by dexter-st: Loading Animation (Lumi) --- */
 .loader-wrapper {
   position: relative;
   display: flex;
@@ -904,7 +910,7 @@ mark.important-highlight {
   font-size: 1.15em;
   font-weight: 700;
   user-select: none;
-  color: #fff;
+  color: var(--lumi-text);
   letter-spacing: 0.15em;
   overflow: hidden;
 }
@@ -989,7 +995,7 @@ mark.important-highlight {
   display: inline-block;
   /* Tetap terbaca bila animasinya dimatikan oleh peramban/OS (dulu opacity 0 = huruf hilang total) */
   opacity: 0.85;
-  text-shadow: 0 0 6px rgba(167, 139, 250, 0.45);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.42);
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform, opacity;
   backface-visibility: hidden;

@@ -2,7 +2,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { applyMotionPref } from './utils/motion';
+import { applyTheme } from './utils/theme';
 
+applyTheme(); // terapkan tema gelap/terang Lumi sebelum tampilan pertama digambar
 applyMotionPref(); // preferensi "Animasi penuh" berlaku sebelum tampilan pertama digambar
 
 // Sinkronkan tinggi aplikasi (--app-h) dengan area terlihat agar keyboard HP & bilah alamat tidak memotong tampilan.

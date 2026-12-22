@@ -71,8 +71,8 @@ const FullscreenPreview: React.FC<{ doc: string; name: string; onClose: () => vo
       data-testid="file-preview-fullscreen"
       className="fade-in fixed inset-0 z-[90] flex flex-col bg-[#0b0a10]"
     >
-      <div className="flex items-center gap-2 border-b border-neutral-800 bg-[#161b22] px-3 py-2 text-xs text-neutral-300">
-        <Eye className="h-4 w-4 shrink-0 text-violet-300" />
+      <div className="flex items-center gap-2 border-b border-white/[0.08] bg-[#0b0c12] px-3 py-2 text-xs text-neutral-300">
+        <Eye className="h-4 w-4 shrink-0 text-neutral-200" />
         <span className="min-w-0 flex-1 truncate font-semibold text-neutral-100">{name}</span>
         <button type="button" onClick={onReload} className={BTN} aria-label="Muat ulang pratinjau">
           <RefreshCw className="h-3.5 w-3.5 text-neutral-400" />
@@ -93,7 +93,7 @@ interface FileBubbleProps {
   path: string;
   language: string;
   text: string;
-  /** Blok ini masih ditulis Luna. */
+  /** Blok ini masih ditulis Lumi. */
   streaming: boolean;
   /** Pesan ini berisi lebih dari satu berkas (proyek): kartu ringkas dulu, kode dibuka bila diperlukan. */
   inProject: boolean;
@@ -101,7 +101,7 @@ interface FileBubbleProps {
   getFiles: () => LunaFile[];
 }
 
-/** Kartu berkas buatan Luna: ikon jenis berkas, nama, ukuran, pratinjau HTML/SVG, salin, dan unduh. */
+/** Kartu berkas buatan Lumi: ikon jenis berkas, nama, ukuran, pratinjau HTML/SVG, salin, dan unduh. */
 export const FileBubble = React.memo(function FileBubble({ path, language, text, streaming, inProject, getFiles }: FileBubbleProps) {
   const converted = convertedKind(path);
   const previewable = isPreviewable(path);
@@ -127,7 +127,7 @@ export const FileBubble = React.memo(function FileBubble({ path, language, text,
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
-  // pratinjau ditutup otomatis bila Luna menulis ulang berkas ini
+  // pratinjau ditutup otomatis bila Lumi menulis ulang berkas ini
   useEffect(() => {
     if (streaming) {
       setPreview(false);
@@ -173,8 +173,8 @@ export const FileBubble = React.memo(function FileBubble({ path, language, text,
   };
 
   const meta = streaming ? (
-    <span className="inline-flex items-center gap-1.5 text-violet-300">
-      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-violet-400" />
+    <span className="inline-flex items-center gap-1.5 text-neutral-200">
+      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
       Menulis berkas… {lines} baris
     </span>
   ) : converted ? (
@@ -199,7 +199,7 @@ export const FileBubble = React.memo(function FileBubble({ path, language, text,
           onClick={toggle}
           aria-expanded={expanded}
           aria-label={`${expanded ? 'Sembunyikan' : 'Tampilkan'} isi ${name}`}
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <FileTypeIcon name={name} size={24} className="shrink-0" />
           <span className="min-w-0">
@@ -223,7 +223,7 @@ export const FileBubble = React.memo(function FileBubble({ path, language, text,
               data-testid="file-preview-toggle"
               className={BTN}
             >
-              {preview ? <EyeOff className="h-3.5 w-3.5 text-violet-300" /> : <Eye className="h-3.5 w-3.5 text-violet-300" />}
+              {preview ? <EyeOff className="h-3.5 w-3.5 text-neutral-200" /> : <Eye className="h-3.5 w-3.5 text-neutral-200" />}
               <span className="hidden min-[420px]:inline">{preview ? 'Tutup' : 'Pratinjau'}</span>
             </button>
           )}
@@ -254,8 +254,8 @@ export const FileBubble = React.memo(function FileBubble({ path, language, text,
 
       {preview && !streaming && (
         <div className="border-t border-neutral-800">
-          <div className="flex items-center gap-2 bg-[#12111a] px-3 py-1.5 text-[11px] text-neutral-400">
-            <Eye className="h-3.5 w-3.5 shrink-0 text-violet-300" />
+          <div className="flex items-center gap-2 bg-[#0b0c12] px-3 py-1.5 text-[11px] text-neutral-400">
+            <Eye className="h-3.5 w-3.5 shrink-0 text-neutral-200" />
             <span className="min-w-0 flex-1 truncate">Pratinjau di kotak terisolasi</span>
             <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={BTN} aria-label="Muat ulang pratinjau">
               <RefreshCw className="h-3.5 w-3.5 text-neutral-400" />
@@ -318,9 +318,9 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({ zipName, count, totalByt
   }, [busy, writing, getFiles]);
 
   return (
-    <div data-testid="project-bar" className="my-1 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.07] px-3.5 py-2.5">
-      <span className="rounded-xl bg-indigo-500/15 p-2">
-        <FolderArchive className="h-5 w-5 text-indigo-300" />
+    <div data-testid="project-bar" className="my-1 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5">
+      <span className="rounded-xl bg-white/[0.08] p-2">
+        <FolderArchive className="h-5 w-5 text-neutral-100" />
       </span>
       <div className="min-w-0 flex-1 basis-[9rem]">
         <div className="truncate text-[13px] font-semibold text-neutral-100" title={zipName}>
@@ -329,9 +329,9 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({ zipName, count, totalByt
         <div className="text-[11px] text-neutral-400">
           {count} berkas · {formatSize(totalBytes)}
           {writing && (
-            <span className="ml-1.5 inline-flex items-center gap-1 text-violet-300">
-              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-violet-400" />
-              Luna sedang menulis berkas…
+            <span className="ml-1.5 inline-flex items-center gap-1 text-neutral-200">
+              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+              Lumi sedang menulis berkas…
             </span>
           )}
         </div>
@@ -342,7 +342,7 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({ zipName, count, totalByt
         disabled={writing || busy}
         aria-label={`Unduh semua berkas sebagai ${zipName}`}
         data-testid="project-zip"
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-400 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-indigo-500 sm:w-auto sm:py-1.5"
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-neutral-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white sm:w-auto sm:py-1.5"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
         {busy ? 'Menyiapkan…' : 'Unduh semua (ZIP)'}

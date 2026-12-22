@@ -1,5 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import crypto from 'node:crypto';
 import { db } from './db.js';
 import { Readable } from 'node:stream';
 import {
@@ -12,9 +13,10 @@ import {
 } from './overchat.js';
 import { resolveTikTok, parseSafeMediaUrl, safeFileName } from './tiktok.js';
 import { buildRealtimeContext } from './realtime.js';
+import { getEarthSnapshot } from './earth.js';
 import { KomikError, listKomik, getKomik, getChapterPages, parseSafeKomikImageUrl } from './komik.js';
 import { COVER_SOURCES, resolveCover } from './covers.js';
-import { resolveGeo } from './geo.js';
+import { resolveGeo, clientIp } from './geo.js';
 import { checkSafety, typedTextOf } from '../src/shared/safety.js';
 
 dotenv.config();
@@ -56,19 +58,212 @@ function streamSoftLimitMs(): number {
   return process.env.VERCEL ? 52_000 : 0;
 }
 
+/* ------------------------------ Pengaman Server ------------------------------ */
+
+const SESSION_COOKIE = 'luna_session';
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+const EXTRA_ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+);
+
+function isAllowedOrigin(origin: string, reqHost?: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  const cleanOrigin = `${u.protocol}//${u.host}`;
+  if (EXTRA_ALLOWED_ORIGINS.has(cleanOrigin)) return true;
+  if (reqHost && u.host.toLowerCase() === reqHost.toLowerCase()) return true;
+  const h = u.hostname.toLowerCase();
+  if (h === 'localhost' || h === '127.0.0.1') return true;
+  if (u.protocol === 'https:' && (h === 'luna.gimoystudio.my.id' || h.endsWith('.gimoystudio.my.id') || h.endsWith('.vercel.app'))) {
+    return true;
+  }
+  return false;
+}
+
+function signSessionToken(username: string): string {
+  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + SESSION_TTL_MS })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(token: string): string | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest();
+  let actual: Buffer;
+  try {
+    actual = Buffer.from(sig, 'base64url');
+  } catch {
+    return null;
+  }
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8'));
+    if (typeof parsed?.u !== 'string' || !parsed.u || typeof parsed?.exp !== 'number' || parsed.exp <= Date.now()) {
+      return null;
+    }
+    return parsed.u;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookie(header: string | undefined, name: string): string | null {
+  if (!header) return null;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+function getLegacySessionUser(req: express.Request): string | null {
+  const auth = req.headers.authorization;
+  const bearer = auth && /^Bearer\s+(.+)$/i.exec(auth)?.[1];
+  const token = bearer || parseCookie(req.headers.cookie, SESSION_COOKIE);
+  if (!token) return null;
+  return verifySessionToken(token);
+}
+
+function requireLegacySession(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const auth = req.headers.authorization;
+  const usingBearer = Boolean(auth && /^Bearer\s+.+$/i.test(auth));
+  const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase());
+  if (isMutation && !usingBearer) {
+    const origin = req.headers.origin;
+    if (origin && !isAllowedOrigin(origin, req.headers.host)) {
+      return res.status(403).json({ error: 'Asal permintaan tidak diizinkan.' });
+    }
+  }
+  const user = getLegacySessionUser(req);
+  if (!user) {
+    return res.status(401).json({ error: 'Sesi tidak valid. Silakan masuk terlebih dahulu.' });
+  }
+  (req as express.Request & { sessionUser?: string }).sessionUser = user;
+  next();
+}
+
+function sessionUserOf(req: express.Request): string {
+  return (req as express.Request & { sessionUser?: string }).sessionUser || '';
+}
+
+function setSessionCookie(req: express.Request, res: express.Response, token: string) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production';
+  const attrs = [
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    'Path=/',
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+  ];
+  if (isHttps) attrs.push('Secure');
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function createRateLimiter(max: number, windowMs: number) {
+  const buckets = new Map<string, number[]>();
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const key = clientIp(req.headers, req.socket?.remoteAddress) || 'unknown';
+    const now = Date.now();
+    const list = (buckets.get(key) || []).filter((ts) => now - ts < windowMs);
+    if (list.length >= max) {
+      res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
+      return res.status(429).json({ error: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.' });
+    }
+    list.push(now);
+    buckets.set(key, list);
+    if (buckets.size > 5000) {
+      for (const [k, v] of buckets) {
+        if (v.every((ts) => now - ts >= windowMs)) buckets.delete(k);
+      }
+    }
+    next();
+  };
+}
+
+/** Ikuti redirect secara manual sambil memvalidasi ulang setiap URL tujuan. */
+async function fetchWithSafeRedirects(
+  initial: URL,
+  validate: (raw: string) => URL | null,
+  init: RequestInit,
+  maxHops = 4
+): Promise<Response> {
+  let current = initial;
+  for (let hop = 0; hop <= maxHops; hop++) {
+    const res = await fetch(current, { ...init, redirect: 'manual' });
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get('location');
+      try {
+        await res.body?.cancel();
+      } catch {
+        // diabaikan
+      }
+      if (!loc || hop === maxHops) throw new Error('Terlalu banyak pengalihan URL');
+      let resolved: string;
+      try {
+        resolved = new URL(loc, current).toString();
+      } catch {
+        throw new Error('Tujuan pengalihan URL tidak valid');
+      }
+      const next = validate(resolved);
+      if (!next) throw new Error('Tujuan pengalihan URL ditolak');
+      current = next;
+      continue;
+    }
+    return res;
+  }
+  throw new Error('Pengalihan URL melebihi batas');
+}
+
+const aiRateLimit = createRateLimiter(60, 60_000);
+const loginRateLimit = createRateLimiter(10, 15 * 60_000);
+const tiktokRateLimit = createRateLimiter(20, 60_000);
+const realtimeRateLimit = createRateLimiter(30, 60_000);
+
 const app = express();
+app.disable('x-powered-by');
 
-// Enable JSON parsing
-app.use(express.json({ limit: '50mb' }));
+// Basic security headers on all responses
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 
-// CORS middleware so Vercel client and preview domains are never blocked
+// Enable JSON parsing (capped safely above max image + doc attachment size)
+app.use(express.json({ limit: '15mb' }));
+
+// Scoped CORS middleware (allows same-host, local dev, production & Vercel previews)
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-  res.setHeader('Access-Control-Expose-Headers', 'X-Luna-Vision');
+  const origin = req.headers.origin;
+  if (origin && isAllowedOrigin(origin, req.headers.host)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    res.setHeader('Access-Control-Expose-Headers', 'X-Luna-Vision');
+  }
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    if (origin && !isAllowedOrigin(origin, req.headers.host)) {
+      return res.status(403).end();
+    }
+    return res.status(204).end();
   }
   next();
 });
@@ -78,13 +273,13 @@ app.get(['/api/health', '/health'], (_req, res) => {
   res.json({
     status: 'ok',
     timestamp: Date.now(),
-    engine: 'Luna AI Engine (Gimoy Studio)',
+    engine: 'Lumi AI Engine (Gimoy Studio)',
     databaseReady: true,
   });
 });
 
-// --- Luna AI -> Overchat (streaming SSE diteruskan apa adanya ke klien) ---
-app.post(['/api/ai/chat', '/ai/chat'], async (req, res) => {
+// --- Lumi AI -> Overchat (streaming SSE diteruskan apa adanya ke klien) ---
+app.post(['/api/ai/chat', '/ai/chat'], aiRateLimit, async (req, res) => {
   const controller = new AbortController();
   // Pengguna menutup tab / menekan stop -> hentikan permintaan ke Overchat juga
   res.on('close', () => {
@@ -107,7 +302,7 @@ app.post(['/api/ai/chat', '/ai/chat'], async (req, res) => {
     const verdict = checkSafety(lastUserRequestText(messages));
     if (verdict.blocked && verdict.category) {
       return res.status(403).json({
-        error: 'Permintaan ini melanggar kebijakan Luna sehingga percakapan dikunci.',
+        error: 'Permintaan ini melanggar kebijakan Lumi sehingga percakapan dikunci.',
         code: 'luna_policy',
         category: verdict.category,
       });
@@ -143,9 +338,8 @@ app.post(['/api/ai/chat', '/ai/chat'], async (req, res) => {
 
     if (!upstream.ok) {
       const detail = await upstream.text().catch(() => '');
-      return res
-        .status(upstream.status)
-        .json({ error: `Overchat AI membalas HTTP ${upstream.status}`, detail: detail.slice(0, 500) });
+      console.warn(`Overchat AI error HTTP ${upstream.status}:`, detail.slice(0, 300));
+      return res.status(upstream.status).json({ error: `Overchat AI membalas HTTP ${upstream.status}` });
     }
 
     if (visionFallback) res.setHeader('X-Luna-Vision', 'unsupported');
@@ -208,53 +402,63 @@ app.post(['/api/ai/chat', '/ai/chat'], async (req, res) => {
   }
 });
 
-// --- Auth Endpoints ---
-app.post(['/api/auth/login', '/auth/login'], (req, res) => {
+// --- Auth Endpoints (legacy server-side JSON store — strictly protected by signed session cookies) ---
+app.post(['/api/auth/login', '/auth/login'], loginRateLimit, (req, res) => {
   try {
     const { username, email, displayName, pin } = req.body || {};
-    const candidate = ((username || email || '') as string).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+    const candidate = String(username || email || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
     if (!candidate) {
       return res.status(400).json({ error: 'Username wajib diisi' });
     }
 
     if (candidate === 'guest_user') {
-      return res.status(400).json({ error: 'Akun uji coba telah dinonaktifkan. Silakan buat akun Anda sendiri.' });
+      return res.status(400).json({ error: 'Akun uji coba telah dinonaktifkan. Silakan masuk dengan Google.' });
     }
 
+    const pinStr = typeof pin === 'string' ? pin.trim() : '';
     const existing = db.getUser(candidate);
 
     if (existing) {
-      if (db.userHasPin(existing)) {
-        if (!pin) {
-          return res.status(401).json({ error: 'Akun ini dilindungi PIN. Masukkan PIN Anda.' });
-        }
-        if (!db.verifyUserPin(existing, pin)) {
-          return res.status(401).json({ error: 'PIN tidak sesuai' });
-        }
+      if (!db.userHasPin(existing)) {
+        return res.status(403).json({
+          error: 'Akun ini tidak memiliki PIN server. Silakan masuk menggunakan akun Google Anda.',
+        });
       }
-      const user = db.touchUser(candidate, displayName) || existing;
+      if (!pinStr) {
+        return res.status(401).json({ error: 'Akun ini dilindungi PIN. Masukkan PIN Anda.' });
+      }
+      if (!db.verifyUserPin(existing, pinStr)) {
+        return res.status(401).json({ error: 'PIN tidak sesuai' });
+      }
+      const user = db.touchUser(candidate, typeof displayName === 'string' ? displayName.slice(0, 80) : undefined) || existing;
+      const token = signSessionToken(user.username);
+      setSessionCookie(req, res, token);
       return res.json({ success: true, user: db.toPublicUser(user) });
     }
 
-    const created = db.createUser(candidate, displayName, pin, email);
+    if (pinStr.length < 4) {
+      return res.status(400).json({ error: 'PIN minimal 4 karakter wajib diisi untuk akun baru.' });
+    }
+
+    const created = db.createUser(
+      candidate,
+      typeof displayName === 'string' ? displayName.slice(0, 80) : undefined,
+      pinStr,
+      typeof email === 'string' ? email : undefined
+    );
+    const token = signSessionToken(created.username);
+    setSessionCookie(req, res, token);
     res.json({ success: true, user: db.toPublicUser(created) });
   } catch (err: any) {
     console.error('Login error:', err);
-    res.status(500).json({ error: err?.message || 'Gagal melakukan login' });
+    res.status(500).json({ error: 'Gagal melakukan login' });
   }
 });
 
-app.get(['/api/auth/me', '/auth/me'], (req, res) => {
+app.get(['/api/auth/me', '/auth/me'], requireLegacySession, (req, res) => {
   try {
-    const identifier = ((req.query.email || req.query.username) as string) || '';
-    if (!identifier) {
-      return res.status(400).json({ error: 'Email parameter diperlukan' });
-    }
-    const cleanEmail = identifier.trim().toLowerCase();
-    if (cleanEmail === 'ardan' || cleanEmail === 'guest_user') {
-      return res.status(404).json({ error: 'Akun uji coba telah dinonaktifkan' });
-    }
-    const user = db.getUser(cleanEmail);
+    const username = sessionUserOf(req);
+    const user = db.getUser(username);
     if (!user) {
       return res.status(404).json({ error: 'User tidak ditemukan' });
     }
@@ -265,35 +469,32 @@ app.get(['/api/auth/me', '/auth/me'], (req, res) => {
   }
 });
 
-app.put(['/api/auth/profile', '/auth/profile'], (req, res) => {
+app.put(['/api/auth/profile', '/auth/profile'], requireLegacySession, (req, res) => {
   try {
-    const { username, displayName, avatarColor, systemPrompt } = req.body || {};
-    if (!username) {
-      return res.status(400).json({ error: 'Username diperlukan' });
+    const username = sessionUserOf(req);
+    const { displayName, avatarColor, systemPrompt } = req.body || {};
+    const updates: Partial<{ displayName: string; avatarColor: string; systemPrompt: string }> = {};
+    if (typeof displayName === 'string' && displayName.trim()) updates.displayName = displayName.trim().slice(0, 80);
+    if (typeof avatarColor === 'string' && /^#[0-9a-f]{3,8}$/i.test(avatarColor.trim())) {
+      updates.avatarColor = avatarColor.trim();
     }
-    const updated = db.updateUser(username, {
-      ...(displayName ? { displayName } : {}),
-      ...(avatarColor ? { avatarColor } : {}),
-      ...(systemPrompt ? { systemPrompt } : {}),
-    });
+    if (typeof systemPrompt === 'string') updates.systemPrompt = systemPrompt.slice(0, 4000);
+
+    const updated = db.updateUser(username, updates);
     if (!updated) {
       return res.status(404).json({ error: 'User tidak ditemukan' });
     }
-    res.json({ success: true, user: updated });
+    res.json({ success: true, user: db.toPublicUser(updated) });
   } catch (err) {
     console.error('Update profile error:', err);
     res.status(500).json({ error: 'Gagal memperbarui profil' });
   }
 });
 
-// --- Chat History Endpoints ---
-app.get(['/api/chats', '/chats'], (req, res) => {
+// --- Chat History Endpoints (legacy server-side JSON store — scoped to authenticated session) ---
+app.get(['/api/chats', '/chats'], requireLegacySession, (req, res) => {
   try {
-    const username = req.query.username as string;
-    if (!username) {
-      return res.status(400).json({ error: 'Username parameter diperlukan' });
-    }
-    const chats = db.listUserChats(username);
+    const chats = db.listUserChats(sessionUserOf(req));
     res.json({ success: true, chats });
   } catch (err) {
     console.error('List chats error:', err);
@@ -301,13 +502,14 @@ app.get(['/api/chats', '/chats'], (req, res) => {
   }
 });
 
-app.post(['/api/chats', '/chats'], (req, res) => {
+app.post(['/api/chats', '/chats'], requireLegacySession, (req, res) => {
   try {
-    const { username, title, model } = req.body || {};
-    if (!username) {
-      return res.status(400).json({ error: 'Username diperlukan' });
-    }
-    const newChat = db.createChat(username, title, model);
+    const { title, model } = req.body || {};
+    const newChat = db.createChat(
+      sessionUserOf(req),
+      typeof title === 'string' ? title.slice(0, 120) : undefined,
+      typeof model === 'string' ? model.slice(0, 32) : undefined
+    );
     res.json({ success: true, chat: newChat });
   } catch (err) {
     console.error('Create chat error:', err);
@@ -315,14 +517,9 @@ app.post(['/api/chats', '/chats'], (req, res) => {
   }
 });
 
-app.get(['/api/chats/:id', '/chats/:id'], (req, res) => {
+app.get(['/api/chats/:id', '/chats/:id'], requireLegacySession, (req, res) => {
   try {
-    const chatId = req.params.id;
-    const username = req.query.username as string;
-    if (!username) {
-      return res.status(400).json({ error: 'Username parameter diperlukan' });
-    }
-    const chat = db.getChat(chatId, username);
+    const chat = db.getChat(req.params.id, sessionUserOf(req));
     if (!chat) {
       return res.status(404).json({ error: 'Sesi percakapan tidak ditemukan' });
     }
@@ -333,14 +530,14 @@ app.get(['/api/chats/:id', '/chats/:id'], (req, res) => {
   }
 });
 
-app.put(['/api/chats/:id', '/chats/:id'], (req, res) => {
+app.put(['/api/chats/:id', '/chats/:id'], requireLegacySession, (req, res) => {
   try {
-    const chatId = req.params.id;
-    const { username, title, pinned, model } = req.body || {};
-    if (!username) {
-      return res.status(400).json({ error: 'Username diperlukan' });
-    }
-    const updated = db.updateChat(chatId, username, { title, pinned, model });
+    const { title, pinned, model } = req.body || {};
+    const updated = db.updateChat(req.params.id, sessionUserOf(req), {
+      title: typeof title === 'string' ? title.slice(0, 120) : undefined,
+      pinned: typeof pinned === 'boolean' ? pinned : undefined,
+      model: typeof model === 'string' ? model.slice(0, 32) : undefined,
+    });
     if (!updated) {
       return res.status(404).json({ error: 'Sesi chat tidak ditemukan' });
     }
@@ -351,14 +548,9 @@ app.put(['/api/chats/:id', '/chats/:id'], (req, res) => {
   }
 });
 
-app.delete(['/api/chats/:id', '/chats/:id'], (req, res) => {
+app.delete(['/api/chats/:id', '/chats/:id'], requireLegacySession, (req, res) => {
   try {
-    const chatId = req.params.id;
-    const username = req.query.username as string;
-    if (!username) {
-      return res.status(400).json({ error: 'Username diperlukan' });
-    }
-    db.deleteChat(chatId, username);
+    db.deleteChat(req.params.id, sessionUserOf(req));
     res.json({ success: true });
   } catch (err) {
     console.error('Delete chat error:', err);
@@ -366,13 +558,9 @@ app.delete(['/api/chats/:id', '/chats/:id'], (req, res) => {
   }
 });
 
-app.delete(['/api/chats', '/chats'], (req, res) => {
+app.delete(['/api/chats', '/chats'], requireLegacySession, (req, res) => {
   try {
-    const username = req.query.username as string;
-    if (!username) {
-      return res.status(400).json({ error: 'Username diperlukan' });
-    }
-    const count = db.clearUserChats(username);
+    const count = db.clearUserChats(sessionUserOf(req));
     res.json({ success: true, count });
   } catch (err) {
     console.error('Clear chats error:', err);
@@ -381,7 +569,7 @@ app.delete(['/api/chats', '/chats'], (req, res) => {
 });
 
 // --- TikTok: ambil info video tanpa watermark ---
-app.get(['/api/tiktok/media', '/api/tiktok-downloader'], async (req, res) => {
+app.get(['/api/tiktok/media', '/api/tiktok-downloader'], tiktokRateLimit, async (req, res) => {
   const rawUrl = String(req.query.videoUrl || req.query.url || '').trim();
   if (!rawUrl) {
     return res.status(400).json({ error: 'URL video TikTok diperlukan' });
@@ -394,7 +582,6 @@ app.get(['/api/tiktok/media', '/api/tiktok-downloader'], async (req, res) => {
     console.error('TikTok downloader error:', err?.message || err);
     return res.status(502).json({
       error: 'Gagal mengambil video TikTok. Pastikan tautan benar dan videonya bersifat publik, lalu coba lagi.',
-      detail: String(err?.message || err).slice(0, 300),
     });
   }
 });
@@ -419,9 +606,10 @@ app.get(['/api/tiktok/download-video', '/api/download-proxy'], async (req, res) 
       Referer: target.hostname.includes('tikwm') ? 'https://www.tikwm.com/' : 'https://www.tiktok.com/',
       Accept: '*/*',
     };
-    if (req.headers.range) headers.Range = String(req.headers.range);
+    const range = typeof req.headers.range === 'string' ? req.headers.range.trim() : '';
+    if (/^bytes=\d*-\d*$/i.test(range)) headers.Range = range;
 
-    const upstream = await fetch(target, { headers, redirect: 'follow', signal: controller.signal });
+    const upstream = await fetchWithSafeRedirects(target, parseSafeMediaUrl, { headers, signal: controller.signal });
     if (!upstream.ok && upstream.status !== 206) {
       return res.status(upstream.status === 404 ? 404 : 502).send('Gagal mengambil file video');
     }
@@ -480,20 +668,22 @@ app.get(['/api/library/komik/img', '/library/komik/img'], async (req, res) => {
   });
 
   try {
-    const upstream = await fetch(target, {
+    const upstream = await fetchWithSafeRedirects(target, parseSafeKomikImageUrl, {
       headers: {
-        'User-Agent': 'LunaAI-Library/1.0 (+https://luna.gimoystudio.my.id)',
+        'User-Agent': 'LumiAI-Library/1.0 (+https://luna.gimoystudio.my.id)',
         Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
       },
-      redirect: 'follow',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
     });
     if (!upstream.ok) return res.status(upstream.status === 404 ? 404 : 502).send('Gagal mengambil gambar');
     const type = upstream.headers.get('content-type') || 'image/jpeg';
-    if (!/^image\//i.test(type)) return res.status(415).send('Respons bukan gambar');
+    if (!/^image\//i.test(type) || /^image\/svg\+xml/i.test(type)) {
+      return res.status(415).send('Respons bukan gambar yang didukung');
+    }
 
     res.status(200);
     res.setHeader('Content-Type', type);
+    res.setHeader('Content-Security-Policy', "default-src 'none'");
     const len = upstream.headers.get('content-length');
     if (len) res.setHeader('Content-Length', len);
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
@@ -546,8 +736,8 @@ app.get(['/api/library/cover/:slug', '/library/cover/:slug'], async (req, res) =
   }
 });
 
-// --- Data real-time (waktu, berita, web, cuaca, kurs, kripto) ---
-app.get(['/api/realtime', '/realtime'], async (req, res) => {
+// --- Data real-time (waktu, berita, web, cuaca, kurs, kripto, bumi) ---
+app.get(['/api/realtime', '/realtime'], realtimeRateLimit, async (req, res) => {
   try {
     const q = String(req.query.q || '').slice(0, 300);
     const tz = String(req.query.tz || '').slice(0, 60);
@@ -557,6 +747,28 @@ app.get(['/api/realtime', '/realtime'], async (req, res) => {
   } catch (err: any) {
     console.error('Realtime context error:', err?.message || err);
     return res.status(502).json({ error: 'Gagal mengambil data real-time' });
+  }
+});
+
+// --- Data Bumi real-time (gempa USGS, peristiwa alam NASA EONET, posisi ISS, kualitas udara & cuaca) ---
+app.get(['/api/earth', '/earth'], realtimeRateLimit, async (req, res) => {
+  try {
+    const city = String(req.query.city || '').trim().slice(0, 80);
+    const latRaw = Number(req.query.lat);
+    const lonRaw = Number(req.query.lon);
+    const label = String(req.query.label || '').trim().slice(0, 80);
+    const hasCoords = Number.isFinite(latRaw) && Number.isFinite(lonRaw) && Math.abs(latRaw) <= 90 && Math.abs(lonRaw) <= 180;
+    const snapshot = await getEarthSnapshot({
+      city: city || undefined,
+      lat: hasCoords ? latRaw : undefined,
+      lon: hasCoords ? lonRaw : undefined,
+      label: label || undefined,
+    });
+    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60');
+    return res.json(snapshot);
+  } catch (err: any) {
+    console.error('Earth snapshot error:', err?.message || err);
+    return res.status(502).json({ error: 'Gagal mengambil data bumi real-time' });
   }
 });
 
@@ -572,15 +784,15 @@ app.get(['/api/geo', '/geo'], async (req, res) => {
   }
 });
 
-// --- Chat Message Storage Endpoint ---
-app.post(['/api/chats/:id/messages', '/chats/:id/messages'], (req, res) => {
+// --- Chat Message Storage Endpoint (legacy server-side JSON store — scoped to authenticated session) ---
+app.post(['/api/chats/:id/messages', '/chats/:id/messages'], requireLegacySession, (req, res) => {
   try {
     const chatId = req.params.id;
-    const { username, role, content, model, imageUrl, storagePath, imageName, tiktokData, fileAttachment } = req.body || {};
-    if (!username || !role || !content) {
+    const { role, content, model, imageUrl, storagePath, imageName, tiktokData, fileAttachment } = req.body || {};
+    if ((role !== 'user' && role !== 'assistant' && role !== 'system') || typeof content !== 'string' || !content) {
       return res.status(400).json({ error: 'Data pesan tidak lengkap' });
     }
-    const added = db.addMessage(chatId, username, { role, content, model, imageUrl, storagePath, imageName, tiktokData, fileAttachment } as any);
+    const added = db.addMessage(chatId, sessionUserOf(req), { role, content, model, imageUrl, storagePath, imageName, tiktokData, fileAttachment } as any);
     if (!added) {
       return res.status(404).json({ error: 'Sesi percakapan tidak ditemukan' });
     }

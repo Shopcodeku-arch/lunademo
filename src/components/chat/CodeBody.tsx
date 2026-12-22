@@ -49,16 +49,16 @@ export const CodeBody: React.FC<CodeBodyProps> = ({ code, streaming, label }) =>
         tabIndex={0}
         role="region"
         aria-label={label}
-        className="code-scroll scrollbar-thin max-h-[min(26rem,60vh)] overflow-auto bg-[#0a090f] p-3.5 font-mono text-[13px] leading-relaxed text-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400/60 sm:p-4 sm:text-[13.5px]"
+        className="code-scroll scrollbar-thin max-h-[min(26rem,60vh)] overflow-auto bg-[#07080c] p-3.5 font-mono text-[13px] leading-relaxed text-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/40 sm:p-4 sm:text-[13.5px]"
       >
-        <pre className="!m-0 !bg-transparent !p-0 w-max min-w-full font-mono whitespace-pre [word-break:normal] [overflow-wrap:normal] [tab-size:2] selection:bg-indigo-500/30">
+        <pre className="!m-0 !bg-transparent !p-0 w-max min-w-full font-mono whitespace-pre [word-break:normal] [overflow-wrap:normal] [tab-size:2] selection:bg-white/25">
           <code>{code}</code>
         </pre>
       </div>
       {/* Penanda halus: masih ada kode di bawah yang bisa digulir */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-[#0a090f] to-transparent transition-opacity duration-150 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-[#07080c] to-transparent transition-opacity duration-150 ${
           moreBelow ? 'opacity-100' : 'opacity-0'
         }`}
       />

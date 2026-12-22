@@ -104,7 +104,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           <h3 id="auth-title" className="text-xl font-bold text-white tracking-tight">
-            Masuk ke Luna AI
+            Masuk ke Lumi AI
           </h3>
           <p className="text-xs text-neutral-400 mt-1 max-w-xs mx-auto">
             Gunakan akun Google Anda untuk mulai mengobrol & menyimpan riwayat obrolan

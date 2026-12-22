@@ -1,9 +1,9 @@
 /** Ubah judul/deskripsi/URL kanonik halaman secara dinamis (SPA) supaya konsisten dengan SEO statis. */
 
 export const SITE_URL = 'https://luna.gimoystudio.my.id';
-export const DEFAULT_TITLE = 'Luna AI - Asisten AI Bahasa Indonesia, Komik & Dongeng Indonesia';
+export const DEFAULT_TITLE = 'Lumi AI - Asisten AI Bahasa Indonesia, Artefak, Komik & Dongeng';
 export const DEFAULT_DESCRIPTION =
-  'Luna AI oleh Gimoy Studio: asisten AI berbahasa Indonesia dengan data real-time, plus Perpustakaan Luna untuk membaca komik dan dongeng Indonesia secara gratis.';
+  'Lumi AI oleh Gimoy Studio: asisten AI berbahasa Indonesia dengan pengetahuan waktu & kabar terkini langsung di chat, brankas Artefak, plus Perpustakaan Lumi untuk membaca komik dan dongeng Indonesia secara gratis.';
 
 function setMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector);

@@ -5,9 +5,9 @@ import { currentStep, type StepId, type StepItem } from '../../utils/processStep
 interface ProcessPanelProps {
   /** Langkah proses (hanya ada selama sesi berjalan; tidak disimpan ke database). */
   steps?: StepItem[];
-  /** Catatan berpikir ringkas Luna. */
+  /** Catatan berpikir ringkas Lumi. */
   thinking?: string;
-  /** Lama Luna berpikir (ms), bila diketahui. */
+  /** Lama Lumi berpikir (ms), bila diketahui. */
   thinkingMs?: number;
   /** Jawaban masih dibuat. */
   live: boolean;
@@ -40,7 +40,7 @@ function useElapsed(startedAt: number | undefined, running: boolean): number {
 }
 
 /**
- * Ikon SVG monoline khusus sesuai tahap proses Luna (tanpa bintang/sparkle):
+ * Ikon SVG monoline khusus sesuai tahap proses Lumi (tanpa bintang/sparkle):
  * - analyze: buku/reader terbuka dengan garis pindai
  * - attachment: dokumen terlipat dengan baris teks
  * - realtime: bola dunia dengan busur meridian
@@ -166,7 +166,7 @@ function ArchiveReaderGlyph({ className = 'h-3.5 w-3.5' }: { className?: string 
 function StepIcon({ id, status }: { id: StepId; status: StepItem['status'] }) {
   if (status === 'active') {
     return (
-      <span className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center text-violet-300" aria-hidden="true">
+      <span className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center text-white" aria-hidden="true">
         <span className="relative grid h-4 w-4 place-items-center">
           <StepGlyph id={id} className="h-3.5 w-3.5 animate-pulse" />
         </span>
@@ -175,7 +175,7 @@ function StepIcon({ id, status }: { id: StepId; status: StepItem['status'] }) {
   }
   if (status === 'done') {
     return (
-      <span className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center text-violet-300/70" aria-hidden="true">
+      <span className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center text-neutral-300" aria-hidden="true">
         <StepGlyph id={id} className="h-3.5 w-3.5" />
       </span>
     );
@@ -198,7 +198,7 @@ function ReasoningBody({ text }: { text: string }) {
           <p key={bi} className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] [&+p]:mt-1.5">
             {parts.map((part, pi) =>
               part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-                <strong key={pi} className="font-semibold text-neutral-200">
+                <strong key={pi} className="font-semibold text-white">
                   {part.slice(2, -2)}
                 </strong>
               ) : (
@@ -213,7 +213,7 @@ function ReasoningBody({ text }: { text: string }) {
 }
 
 /**
- * Cuplikan catatan berpikir yang mengalir selagi Luna masih berpikir (maks 3 baris terakhir).
+ * Cuplikan catatan berpikir yang mengalir selagi Lumi masih berpikir (maks 3 baris terakhir).
  */
 const ThinkingTicker: React.FC<{ text: string }> = ({ text }) => {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -229,7 +229,7 @@ const ThinkingTicker: React.FC<{ text: string }> = ({ text }) => {
   return (
     <div
       ref={boxRef}
-      className={`luna-think-ticker relative mt-1 flex max-h-[3.9em] flex-col justify-end overflow-hidden text-[11.5px] leading-[1.35] text-neutral-400/90 ${
+      className={`luna-think-ticker relative mt-1 flex max-h-[3.9em] flex-col justify-end overflow-hidden text-[11.5px] leading-[1.35] text-[#8d909d]/90 ${
         clipped ? 'is-clipped' : ''
       }`}
       aria-hidden="true"
@@ -242,7 +242,7 @@ const ThinkingTicker: React.FC<{ text: string }> = ({ text }) => {
 };
 
 /**
- * Panel proses & arsip berpikir Luna:
+ * Panel proses & arsip berpikir Lumi:
  * - Selama berpikir (belum menulis jawaban): menampilkan tahap aktif dengan ikon SVG kontekstual.
  * - Begitu jawaban mulai mengalir / selesai: otomatis terarsip jadi satu baris ringkas yang bisa dibuka-tutup halus.
  */
@@ -270,16 +270,16 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
   if (activePhase && current) {
     headerContent = (
       <>
-        <span className="grid h-4 w-4 shrink-0 place-items-center text-violet-300">
+        <span className="grid h-4 w-4 shrink-0 place-items-center text-white">
           <StepGlyph id={current.item.id} className="h-3.5 w-3.5" />
         </span>
         <span className="min-w-0 truncate">
           <span className="luna-shimmer-text font-medium">{current.item.label}…</span>
-          <span className="text-neutral-500">
+          <span className="text-[#7f8392]">
             {' '}· {current.number}/{current.total}
           </span>
         </span>
-        {totalMs >= 1000 && <span className="shrink-0 tabular-nums text-neutral-500">{formatDuration(totalMs)}</span>}
+        {totalMs >= 1000 && <span className="shrink-0 tabular-nums text-[#7f8392]">{formatDuration(totalMs)}</span>}
       </>
     );
   } else {
@@ -291,10 +291,10 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
 
     headerContent = (
       <>
-        <span className="grid h-4 w-4 shrink-0 place-items-center text-neutral-400 transition-colors group-hover:text-violet-300">
+        <span className="grid h-4 w-4 shrink-0 place-items-center text-[#8d909d] transition-colors group-hover:text-white">
           <ArchiveReaderGlyph className="h-3.5 w-3.5" />
         </span>
-        <span className="min-w-0 truncate text-neutral-400 transition-colors group-hover:text-neutral-200">
+        <span className="min-w-0 truncate text-[#8d909d] transition-colors group-hover:text-white">
           {parts.join(' · ')}
         </span>
       </>
@@ -307,12 +307,12 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={expanded}
-        className="group -ml-1.5 flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/[0.04]"
+        className="group -ml-1.5 flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/[0.06]"
         title={expanded ? 'Tutup arsip proses' : 'Lihat arsip proses'}
       >
         {headerContent}
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-neutral-300 ${
+          className={`h-3.5 w-3.5 shrink-0 text-[#7f8392] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white ${
             expanded ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -322,7 +322,7 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
       {/* Accordion halus untuk isi proses & arsip berpikir (tertutup rapi secara default) */}
       <div className="luna-collapse" data-open={expanded ? 'true' : 'false'}>
         <div>
-          <div className="mt-1.5 border-l border-violet-400/20 pl-3 pb-0.5">
+          <div className="mt-1.5 border-l border-white/25 pl-3 pb-0.5">
             {list.length > 0 && (
               <ol className="space-y-1.5">
                 {list.map((s) => {
@@ -338,17 +338,17 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
                           <span
                             className={
                               s.status === 'active'
-                                ? 'text-neutral-100'
+                                ? 'text-white'
                                 : s.status === 'done'
-                                  ? 'text-neutral-300'
-                                  : 'text-neutral-500'
+                                  ? 'text-[#cfd3de]'
+                                  : 'text-[#7f8392]'
                             }
                           >
                             {s.label}
-                            {s.detail ? <span className="text-neutral-500"> · {s.detail}</span> : null}
+                            {s.detail ? <span className="text-[#7f8392]"> · {s.detail}</span> : null}
                           </span>
                           {!activePhase && stepMs >= 300 && (
-                            <span className="shrink-0 tabular-nums text-[10.5px] text-neutral-500">
+                            <span className="shrink-0 tabular-nums text-[10.5px] text-[#7f8392]">
                               {formatDuration(stepMs)}
                             </span>
                           )}
@@ -364,9 +364,9 @@ export const ProcessPanel = React.memo(function ProcessPanel({ steps, thinking, 
             )}
 
             {!activePhase && hasThinking && (
-              <div className="mt-2.5 max-h-56 overflow-y-auto scrollbar-thin border-t border-white/[0.06] pt-2 pr-1 text-[11.5px] leading-relaxed text-neutral-400">
-                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-neutral-500">
-                  <StepGlyph id="think" className="h-3 w-3 text-violet-300/70" />
+              <div className="mt-2.5 max-h-56 overflow-y-auto scrollbar-thin border-t border-white/[0.08] pt-2 pr-1 text-[11.5px] leading-relaxed text-[#a6aab8]">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#7f8392]">
+                  <StepGlyph id="think" className="h-3 w-3 text-neutral-300" />
                   <span>Arsip catatan berpikir</span>
                 </div>
                 <ReasoningBody text={thinking!} />

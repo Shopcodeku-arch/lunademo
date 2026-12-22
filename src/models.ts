@@ -27,12 +27,12 @@ export interface ModelDef {
 export const MODELS: ModelDef[] = [
   {
     id: 'pengetahuan',
-    name: 'Luna Pengetahuan',
+    name: 'Lumi Pengetahuan',
     short: 'Pengetahuan',
     badge: 'Belajar & Riset',
     description: 'Pendamping belajar pelajar & mahasiswa: jawaban akurat, runtut, dan baku untuk sekolah, riset, dan analisis.',
     temperature: 0.4,
-    placeholder: 'Tanyakan apa saja kepada Luna, atau ketik / untuk tools...',
+    placeholder: 'Tanyakan apa saja kepada Lumi, atau ketik / untuk tools...',
     domain: 'pelajaran sekolah, belajar, riset, dan pengetahuan umum',
     outside: 'menulis kode program atau curhat dan ngobrol santai',
     suggestions: [
@@ -50,19 +50,19 @@ export const MODELS: ModelDef[] = [
   },
   {
     id: 'teman',
-    name: 'Luna Teman',
+    name: 'Lumi Teman',
     short: 'Teman',
     badge: 'Ngobrol Santai',
     description: 'Teman ngobrol yang hangat, santai, dan peduli. Cocok untuk curhat dan bertukar ide.',
     temperature: 0.85,
-    placeholder: 'Ceritakan apa saja ke Luna, aku siap dengerin...',
+    placeholder: 'Ceritakan apa saja ke Lumi, aku siap dengerin...',
     domain: 'ngobrol santai, curhat, dan dukungan sehari-hari',
     outside: 'menulis kode program atau menjelaskan pelajaran dan materi riset',
     suggestions: [
       {
         title: 'Lagi pengin curhat?',
-        subtitle: 'Ceritakan harimu, Luna siap mendengarkan',
-        prompt: 'Hai Luna, aku lagi pengin cerita soal hariku. Boleh dengerin?',
+        subtitle: 'Ceritakan harimu, Lumi siap mendengarkan',
+        prompt: 'Hai Lumi, aku lagi pengin cerita soal hariku. Boleh dengerin?',
       },
       {
         title: 'Cari ide seru',
@@ -73,7 +73,7 @@ export const MODELS: ModelDef[] = [
   },
   {
     id: 'coder',
-    name: 'Luna Coder',
+    name: 'Lumi Coder',
     short: 'Coder',
     badge: 'Pemrograman',
     description: 'Full-stack developer: menulis, menjelaskan, memperbaiki program, dan membuat proyek kode lengkap.',

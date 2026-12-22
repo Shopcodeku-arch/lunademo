@@ -87,6 +87,10 @@ export function isLibraryPath(pathname: string): boolean {
   return pathname === '/perpustakaan' || pathname.startsWith('/perpustakaan/');
 }
 
+export function isArtifactsPath(pathname: string): boolean {
+  return pathname === '/artefak' || pathname.startsWith('/artefak/');
+}
+
 export function parseLibraryRoute(pathname: string): LibraryRoute {
   const parts = normalizePath(pathname).split('/').filter(Boolean); // ['perpustakaan', ...]
   const [, section, a, b] = parts;

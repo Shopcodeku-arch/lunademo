@@ -19,7 +19,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { CodingSwitchModal } from './components/CodingSwitchModal';
 import { UserAvatar } from './components/UserAvatar';
 import { ShareModal } from './components/ShareModal';
-import { useLocation, navigate, isLibraryPath } from './utils/router';
+import { useLocation, navigate, isLibraryPath, isArtifactsPath } from './utils/router';
 import { setPageMeta } from './utils/pageMeta';
 import { chatPath, chatUrl, MISSING_CHAT_MESSAGE, NEW_CHAT_PATH, parseChatRoute } from './utils/chatRoutes';
 import { contextForReply, lastUserIndex, planSwitchNote, switchNoteText } from './utils/chatContext';
@@ -48,6 +48,7 @@ import { DEFAULT_MODEL, getModelDef, normalizeModel } from './models';
 
 // Halaman berat dimuat hanya saat dibuka, supaya layar obrolan tampil lebih cepat
 const Library = lazy(() => import('./library/Library').then((m) => ({ default: m.Library })));
+const ArtifactsView = lazy(() => import('./components/ArtifactsView').then((m) => ({ default: m.ArtifactsView })));
 const SharedChatView = lazy(() => import('./components/SharedChatView').then((m) => ({ default: m.SharedChatView })));
 // Slide "Update terbaru" memuat ilustrasi Perpustakaan; dimuat belakangan agar tidak membebani layar obrolan
 const WhatsNew = lazy(() => import('./library/WhatsNew').then((m) => ({ default: m.WhatsNew })));
@@ -103,7 +104,7 @@ function nextStamp(messages: ChatMessage[] | undefined): number {
 const BANNER_STYLE: Record<Banner['kind'], string> = {
   error: 'border-rose-800/80 bg-rose-950/90 text-rose-200',
   warning: 'border-amber-600/60 bg-amber-950/90 text-amber-100',
-  info: 'border-violet-700/50 bg-violet-950/90 text-violet-100',
+  info: 'border-white/15 bg-[#101218]/92 text-neutral-100',
 };
 
 function toMessageFile(attached: AttachedFile): ChatFileAttachment {
@@ -154,10 +155,11 @@ function planReplySteps(ctx: Pick<ReplyContext, 'userMsg' | 'history' | 'model'>
 export default function App() {
   const { pathname, search } = useLocation();
   const inLibrary = isLibraryPath(pathname);
+  const inArtifacts = isArtifactsPath(pathname);
   // Halaman publik percakapan yang dibagikan: /s/{id}
   const sharedId = pathname.match(/^\/s\/([A-Za-z0-9]{8,40})$/)?.[1];
   const inShared = Boolean(sharedId);
-  const inSpecialPage = inLibrary || inShared; // bukan layar obrolan biasa
+  const inSpecialPage = inLibrary || inArtifacts || inShared; // bukan layar obrolan biasa
   // Alamat layar obrolan: /new (baru), /chat/{id} (tersimpan; /c/{id} dialihkan)
   const route = parseChatRoute(pathname);
   const routeChatId = !inSpecialPage && route.kind === 'chat' ? route.id : null;
@@ -460,11 +462,15 @@ export default function App() {
   // Judul & meta halaman: beranda memakai bawaan; obrolan pribadi memakai judulnya dan tidak diindeks mesin pencari
   const metaTitle = activeChat && routeChatId === activeChat.id ? activeChat.title : null;
   useEffect(() => {
+    if (inArtifacts) {
+      setPageMeta({ title: 'Artefak · Lumi AI', path: '/artefak', noindex: true });
+      return;
+    }
     if (inSpecialPage) return;
-    if (metaTitle && routeChatId) setPageMeta({ title: `${metaTitle} · Luna AI`, path: chatPath(routeChatId), noindex: true });
+    if (metaTitle && routeChatId) setPageMeta({ title: `${metaTitle} · Lumi AI`, path: chatPath(routeChatId), noindex: true });
     else setPageMeta({ path: '/', noindex: route.kind === 'new' || route.kind === 'chat' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inSpecialPage, metaTitle, routeChatId, route.kind]);
+  }, [inSpecialPage, inArtifacts, metaTitle, routeChatId, route.kind]);
 
   // Peringatan hilang sendiri; galat dan info tetap sampai ditutup
   useEffect(() => {
@@ -593,15 +599,32 @@ export default function App() {
     await persistMessage(chatId, user, msg);
     if (!user.uid || (!msg.imageUrl && !msg.fileAttachment)) return;
 
-    const { message, fileNotStored, imageDowngraded } = await makeMessageDurable(user.uid, chatId, msg, media);
+    const { message, fileNotStored, imageInDatabase, fileInDatabase, imageDowngraded } = await makeMessageDurable(
+      user.uid,
+      chatId,
+      msg,
+      media
+    );
     if (deletedChatsRef.current.has(chatId)) return;
+    // Perbarui state obrolan aktif supaya URL permanen / storageMode langsung tercermin di layar
+    replaceMessage(chatId, message.id, message);
     await persistMessage(chatId, user, message);
     if (fileNotStored || imageDowngraded) {
       setBanner({
-        kind: 'info',
+        kind: 'warning',
         text: fileNotStored
-          ? 'Berkas belum bisa disimpan ke penyimpanan cloud, jadi hanya bisa diunduh selama sesi ini. Isi dokumennya tetap tersimpan di percakapan.'
-          : 'Gambar belum bisa disimpan ke penyimpanan cloud; yang tersimpan hanya versi kecilnya.',
+          ? 'Berkas terlalu besar untuk database dan Cloud Storage belum tersedia. Isi teks dokumen tetap tersimpan di obrolan.'
+          : 'Gambar terlalu besar untuk disimpan penuh; versi ringkasnya telah disimpan ke database akun.',
+      });
+    } else if (imageInDatabase || fileInDatabase) {
+      setBanner({
+        kind: 'info',
+        text:
+          imageInDatabase && fileInDatabase
+            ? 'Gambar dan berkas berhasil disimpan langsung ke database akun Anda.'
+            : imageInDatabase
+              ? 'Gambar berhasil disimpan ke database akun Anda.'
+              : 'Berkas berhasil disimpan ke database akun Anda.',
       });
     }
   };
@@ -639,11 +662,11 @@ export default function App() {
     replaceMessage(chatId, assistantId, finalMsg);
     if (result.isError) return;
 
-    // Hasil gambar (PNG besar) diunggah ke Storage dulu; Firestore hanya menyimpan tautannya.
-    // Berjalan di latar belakang: kolom pesan tidak perlu menunggu unggahan (jaringan lambat tidak membuat layar macet).
+    // Hasil gambar (PNG besar) diunggah ke Storage / cadangan database Firestore.
     void (async () => {
       try {
         const stored = user.uid ? (await makeMessageDurable(user.uid, chatId, finalMsg)).message : finalMsg;
+        if (!deletedChatsRef.current.has(chatId)) replaceMessage(chatId, stored.id, stored);
         await persistMessage(chatId, user, stored);
       } catch (err) {
         console.warn('Hasil alat belum tersimpan:', err);
@@ -779,7 +802,7 @@ export default function App() {
     } else if (result?.interrupted && !signal.aborted) {
       setBanner({
         kind: 'error',
-        text: 'Koneksi ke Luna terputus sebelum jawaban selesai. Bagian yang sudah tampil tetap tersimpan.',
+        text: 'Koneksi ke Lumi terputus sebelum jawaban selesai. Bagian yang sudah tampil tetap tersimpan.',
         action: { label: 'Buat ulang', run: () => void regenerate() },
       });
     } else if (visionUnsupported) {
@@ -791,7 +814,7 @@ export default function App() {
       trimNoticeRef.current.add(chatId);
       setBanner({
         kind: 'info',
-        text: 'Percakapan ini sudah sangat panjang, jadi bagian paling awal dipadatkan di ingatan Luna supaya jawaban tetap lancar. Semua pesan tetap tersimpan utuh di riwayat.',
+        text: 'Percakapan ini sudah sangat panjang, jadi bagian paling awal dipadatkan di ingatan Lumi supaya jawaban tetap lancar. Semua pesan tetap tersimpan utuh di riwayat.',
       });
     }
     // Disimpan di latar belakang: jaringan yang lambat tidak boleh menahan kolom pesan dalam keadaan "memuat"
@@ -1165,7 +1188,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-[var(--app-h,100dvh)] max-h-[var(--app-h,100dvh)] w-full fixed inset-0 overflow-hidden bg-[#07050b] text-[#eeeaf7] font-sans overscroll-none">
+    <div className="flex h-[var(--app-h,100dvh)] max-h-[var(--app-h,100dvh)] w-full fixed inset-0 overflow-hidden bg-[#020204] text-[#f4f5f8] font-sans overscroll-none">
       {/* Bilah sisi: riwayat obrolan dan info pengguna */}
       <Sidebar
         isOpen={isSidebarOpen}
@@ -1177,6 +1200,8 @@ export default function App() {
         onNewChat={startNewChat}
         onOpenLibrary={closeSidebarOnMobile}
         isLibraryActive={inLibrary}
+        onOpenArtifacts={closeSidebarOnMobile}
+        isArtifactsActive={inArtifacts}
         onDeleteChat={handleDeleteChat}
         onRenameChat={handleRenameChat}
         onTogglePin={handleTogglePin}
@@ -1192,13 +1217,13 @@ export default function App() {
         data-busy={isLoading}
       >
         {/* Bilah atas */}
-        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-3 sm:px-4 md:px-6 pointer-events-auto">
+        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] px-3 sm:px-4 md:px-6 pointer-events-auto">
           <div className="flex min-w-0 items-center gap-3">
             {/* Tombol menu SVG animasi khusus tanpa background/bingkai */}
             <button
               type="button"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="group relative flex h-10 w-10 shrink-0 items-center justify-center bg-transparent border-0 shadow-none text-neutral-200 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-white active:scale-[0.92] focus-visible:rounded-lg cursor-pointer"
+              className="group relative flex h-10 w-10 shrink-0 items-center justify-center bg-transparent border-0 shadow-none text-[#f4f5f8] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:opacity-80 active:scale-[0.92] focus-visible:rounded-lg cursor-pointer"
               title={isSidebarOpen ? 'Tutup Bilah Sisi' : 'Buka Bilah Sisi'}
               aria-label="Toggle Menu"
               aria-expanded={isSidebarOpen}
@@ -1210,24 +1235,24 @@ export default function App() {
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="lunaMenuGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#f3e8ff" />
-                    <stop offset="55%" stopColor="#c4b5fd" />
-                    <stop offset="100%" stopColor="#8b5cf6" />
+                  <linearGradient id="lumiMenuGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="55%" stopColor="#cfd3de" />
+                    <stop offset="100%" stopColor="#7f8392" />
                   </linearGradient>
                 </defs>
                 {/* Garis atas */}
                 <path
                   d={isSidebarOpen ? 'M6.5 6.5L17.5 17.5' : 'M4 7H20'}
-                  stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
+                  stroke={isSidebarOpen ? 'url(#lumiMenuGrad)' : 'currentColor'}
                   strokeWidth={isSidebarOpen ? '2' : '1.9'}
                   strokeLinecap="round"
-                  className="text-neutral-200 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white"
+                  className="transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 />
                 {/* Garis tengah asimetris */}
                 <path
                   d="M4 12H16.5"
-                  stroke="url(#lunaMenuGrad)"
+                  stroke="url(#lumiMenuGrad)"
                   strokeWidth="1.9"
                   strokeLinecap="round"
                   className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -1239,20 +1264,20 @@ export default function App() {
                 {/* Garis bawah */}
                 <path
                   d={isSidebarOpen ? 'M17.5 6.5L6.5 17.5' : 'M4 17H13.5'}
-                  stroke={isSidebarOpen ? 'url(#lunaMenuGrad)' : 'currentColor'}
+                  stroke={isSidebarOpen ? 'url(#lumiMenuGrad)' : 'currentColor'}
                   strokeWidth={isSidebarOpen ? '2' : '1.9'}
                   strokeLinecap="round"
-                  className="text-neutral-300 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-violet-100"
+                  className="transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 />
               </svg>
             </button>
 
-            {/* Nama merek */}
+            {/* Nama merek Lumi */}
             <div className="flex min-w-0 items-center gap-2.5 select-none">
-              <span className="bg-gradient-to-r from-white via-violet-100 to-purple-300 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
-                Luna
+              <span className="bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
+                Lumi
               </span>
-              <span className="hidden min-[440px]:inline text-[11px] sm:text-xs text-violet-300/65 font-medium whitespace-nowrap">
+              <span className="hidden min-[440px]:inline text-[11px] sm:text-xs text-neutral-400 font-medium whitespace-nowrap">
                 oleh Gimoy Studio
               </span>
             </div>
@@ -1262,10 +1287,10 @@ export default function App() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={startNewChat}
-              className="hidden sm:flex items-center gap-1.5 rounded-full border border-violet-300/15 bg-gradient-to-r from-violet-600/15 to-purple-500/10 px-3.5 py-1.5 text-xs font-medium text-neutral-100 transition-all duration-200 hover:border-violet-400/35 hover:from-violet-600/25 hover:to-purple-500/20 active:scale-95 cursor-pointer whitespace-nowrap"
+              className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-neutral-100 transition-colors hover:border-white/35 hover:bg-white/[0.12] active:scale-95 cursor-pointer whitespace-nowrap"
               title="Buat Obrolan Baru"
             >
-              <Plus className="h-3.5 w-3.5 text-violet-300" />
+              <Plus className="h-3.5 w-3.5 text-neutral-200" />
               <span>Obrolan Baru</span>
             </button>
 
@@ -1273,7 +1298,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={copyChatAddress}
-                className="hidden sm:grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
+                className="hidden sm:grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
                 title={addressCopied ? 'Alamat chat tersalin' : 'Salin alamat chat'}
                 aria-label="Salin alamat chat"
                 data-testid="copy-chat-address"
@@ -1286,7 +1311,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openShare(viewChat.id)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
                 title="Bagikan obrolan ini"
                 aria-label="Bagikan obrolan ini"
               >
@@ -1298,11 +1323,11 @@ export default function App() {
               <div className="flex items-center gap-1.5">
                 {/* Profil: hanya tampilan, tidak bisa diklik */}
                 <div
-                  className="flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] p-1 sm:pr-3 select-none cursor-default"
+                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] p-1 sm:pr-3 select-none cursor-default"
                   title={`${currentUser.displayName} (${currentUser.email || currentUser.username})`}
                 >
-                  <UserAvatar user={currentUser} className="h-7 w-7" ringClassName="ring-1 ring-violet-400/45" />
-                  <span className="hidden md:inline max-w-[8rem] truncate text-xs font-semibold text-neutral-200">
+                  <UserAvatar user={currentUser} className="h-7 w-7" ringClassName="ring-1 ring-white/35" />
+                  <span className="hidden md:inline max-w-[8rem] truncate text-xs font-semibold text-neutral-100">
                     {currentUser.displayName.split(' ')[0]}
                   </span>
                 </div>
@@ -1311,7 +1336,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsSettingsModalOpen(true)}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.09] bg-white/[0.03] text-neutral-300 transition-all hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 active:scale-90 cursor-pointer"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
                   title="Edit profil & pengaturan"
                   aria-label="Edit profil dan pengaturan"
                 >
@@ -1349,7 +1374,7 @@ export default function App() {
           </div>
         </header>
 
-        {/* Pemberitahuan: galat (merah), peringatan (kuning), atau info (ungu) */}
+        {/* Pemberitahuan: galat (merah), peringatan (kuning), atau info (perak) */}
         {banner && (
           <div
             role={banner.kind === 'error' ? 'alert' : 'status'}
@@ -1362,7 +1387,7 @@ export default function App() {
               ) : banner.kind === 'warning' ? (
                 <TriangleAlert className="h-4 w-4 shrink-0 text-amber-300" />
               ) : (
-                <Info className="h-4 w-4 shrink-0 text-violet-300" />
+                <Info className="h-4 w-4 shrink-0 text-neutral-200" />
               )}
               <span className="line-clamp-3 break-words leading-snug">{banner.text}</span>
             </div>
@@ -1396,6 +1421,22 @@ export default function App() {
           <Suspense fallback={<PageLoading />}>
             <SharedChatView id={sharedId!} />
           </Suspense>
+        ) : inArtifacts ? (
+          /* Brankas Artefak pengguna */
+          <div className="flex-1 min-h-0 flex flex-col pt-16">
+            <Suspense fallback={<PageLoading />}>
+              <ArtifactsView
+                user={currentUser}
+                chats={chats}
+                onOpenChat={(chatId) => {
+                  closeSidebarOnMobile();
+                  navigate(chatPath(chatId));
+                }}
+                onChatsChanged={() => void fetchChats(userRef.current)}
+                onRequireAuth={() => setIsAuthModalOpen(true)}
+              />
+            </Suspense>
+          </div>
         ) : inLibrary ? (
           /* Perpustakaan: komik & dongeng Indonesia */
           <Suspense fallback={<PageLoading />}>
@@ -1495,7 +1536,7 @@ export default function App() {
 function PageLoading() {
   return (
     <div className="flex flex-1 items-center justify-center text-sm text-neutral-400" role="status">
-      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-neutral-600 border-t-violet-400" />
+      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-neutral-700 border-t-white" />
       Memuat...
     </div>
   );

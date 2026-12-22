@@ -761,7 +761,7 @@ export async function readFileForAI(file: File | Blob, name?: string, mime?: str
         return { kind, text: '', truncated: false, note: 'Arsip jenis ini belum bisa dibuka. Kirim sebagai .zip agar isinya terbaca.' };
       case 'audio':
       case 'video':
-        return { kind, text: '', truncated: false, note: 'Isi audio/video tidak dapat dibaca. Luna hanya menerima nama dan ukuran berkas.' };
+        return { kind, text: '', truncated: false, note: 'Isi audio/video tidak dapat dibaca. Lumi hanya menerima nama dan ukuran berkas.' };
       case 'image':
         return { kind, text: '', truncated: false };
       default:

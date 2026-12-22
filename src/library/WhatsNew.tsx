@@ -58,7 +58,7 @@ const SLIDES: Slide[] = [
   {
     key: 'perpustakaan',
     badge: 'Baru',
-    title: 'Perpustakaan Luna kini hadir',
+    title: 'Perpustakaan Lumi kini hadir',
     text: 'Satu tempat untuk membaca komik dan dongeng Indonesia. Gratis dan tanpa perlu masuk akun.',
     visual: <Covers slugs={['si-kancil-dan-buaya', 'malin-kundang', 'sangkuriang']} tilt />,
   },
@@ -75,13 +75,13 @@ const SLIDES: Slide[] = [
     badge: 'Dongeng Indonesia',
     title: 'Dongeng dari seluruh Nusantara',
     text: 'Dari kecerdikan Si Kancil sampai legenda gunung dan danau.',
-    points: ['12 cerita, lengkap dengan pesan moral', 'Mode dengarkan dan ukuran huruf yang bisa diatur', 'Tanya Luna untuk memahami isi ceritanya'],
+    points: ['12 cerita, lengkap dengan pesan moral', 'Mode dengarkan dan ukuran huruf yang bisa diatur', 'Tanya Lumi untuk memahami isi ceritanya'],
     visual: <Covers slugs={['si-kancil-mencuri-timun', 'timun-mas', 'legenda-danau-toba', 'roro-jonggrang']} />,
   },
   {
     key: 'luna',
-    badge: 'Luna',
-    title: 'Luna kini lebih tahu',
+    badge: 'Lumi',
+    title: 'Lumi kini lebih tahu',
     text: 'Pembaruan lain yang ikut hadir di versi ini.',
     points: ['Tahu waktu, berita, cuaca, dan kurs terbaru', 'Unduh video TikTok tanpa watermark', 'Gaya bahasa yang lebih profesional'],
     visual: (
@@ -238,10 +238,10 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ pathname, enabled, userKey }
                   </div>
 
                   <div className="px-6 pb-2 pt-4">
-                    <span className="inline-block rounded-full border border-violet-400/40 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200">
+                    <span className="inline-block rounded-full border border-white/20 bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-semibold text-neutral-200">
                       {isFinal ? 'Siap membaca' : slide!.badge}
                     </span>
-                    <h2 id="whatsnew-title" className="mt-2.5 text-2xl font-semibold leading-tight tracking-tight text-neutral-50">
+                    <h2 id="whatsnew-title" className="mt-2.5 text-2xl font-semibold leading-tight tracking-tight text-white">
                       {isFinal ? 'Mau mulai dari mana?' : slide!.title}
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-neutral-400">
@@ -251,7 +251,7 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ pathname, enabled, userKey }
                       <ul className="mt-3 space-y-1.5">
                         {slide!.points.map((p) => (
                           <li key={p} className="flex items-start gap-2 text-sm text-neutral-200">
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-neutral-200" />
                             <span>{p}</span>
                           </li>
                         ))}
@@ -271,7 +271,7 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ pathname, enabled, userKey }
                     aria-selected={i === index}
                     aria-label={`Halaman ${i + 1}`}
                     onClick={() => go(i)}
-                    className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-violet-400' : 'w-1.5 bg-white/20 hover:bg-white/35'}`}
+                    className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/20 hover:bg-white/35'}`}
                   />
                 ))}
               </div>
@@ -279,7 +279,7 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ pathname, enabled, userKey }
                 <button
                   ref={primaryRef}
                   onClick={() => startReading()}
-                  className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/50 transition-colors hover:bg-violet-400 active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 active:scale-95"
                 >
                   Ayo, Membaca <ArrowRight className="h-4 w-4" />
                 </button>

@@ -18,7 +18,7 @@ interface AssistantMessageProps {
   userQuestion?: string;
   /** Jawaban terakhir di obrolan: hanya ini yang boleh "Buat ulang". */
   isLast: boolean;
-  /** Luna sedang bekerja (menjawab atau memakai alat). */
+  /** Lumi sedang bekerja (menjawab atau memakai alat). */
   busy: boolean;
   copied: boolean;
   speaking: boolean;
@@ -26,16 +26,16 @@ interface AssistantMessageProps {
   onSpeak: (id: string, text: string) => void;
   onRegenerate: () => void;
   onPreviewImage: (image: PreviewImage) => void;
-  /** Pindah ke model yang disarankan Luna lalu jawab ulang pertanyaan tadi. */
+  /** Pindah ke model yang disarankan Lumi lalu jawab ulang pertanyaan tadi. */
   onSwitchModel?: (model: ModelVariant) => void;
 }
 
 const timeFormat = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 const actionBtn =
-  'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium text-neutral-400 transition-all duration-150 hover:bg-violet-500/10 hover:text-violet-100 active:scale-95';
+  'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium text-[#8d909d] transition-all duration-150 hover:bg-white/[0.08] hover:text-white active:scale-95';
 
-/** Jawaban Luna: avatar gelombang, nama model, isi Markdown, kartu alat, dan tombol aksi. */
+/** Jawaban Lumi: avatar gelombang, nama model, isi Markdown, kartu alat, dan tombol aksi. */
 export const AssistantMessage = React.memo(function AssistantMessage({
   msg,
   userQuestion,
@@ -69,7 +69,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
       </span>
     );
   } else {
-    status = <span className="text-[11px] tabular-nums text-neutral-500">{timeFormat.format(new Date(msg.createdAt))}</span>;
+    status = <span className="text-[11px] tabular-nums text-[#7f8392]">{timeFormat.format(new Date(msg.createdAt))}</span>;
   }
 
   let body: React.ReactNode;
@@ -81,7 +81,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
     body = hasProcess ? null : <DexterLoader />;
   } else {
     body = (
-      <div className="max-w-full text-[15px] leading-[1.7] text-[#ece8f7]">
+      <div className="max-w-full text-[15px] leading-[1.7] text-[#e7e9f0]">
         <MarkdownRenderer content={msg.content} isStreaming={msg.isStreaming} userQuestion={userQuestion} />
         {msg.tiktokData && <TikTokCard data={msg.tiktokData} />}
         {msg.imageUrl && <ImageResultCard url={msg.imageUrl} name={msg.imageName} onPreview={onPreviewImage} />}
@@ -98,8 +98,8 @@ export const AssistantMessage = React.memo(function AssistantMessage({
 
       <div className="min-w-0 max-w-full flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-semibold tracking-[-0.01em] text-neutral-100">{getModelLabel(msg.model)}</span>
-          <span className="text-neutral-700" aria-hidden="true">·</span>
+          <span className="text-[13px] font-semibold tracking-[-0.01em] text-white">{getModelLabel(msg.model)}</span>
+          <span className="text-white/25" aria-hidden="true">·</span>
           {status}
         </div>
 
@@ -116,15 +116,15 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         {body}
 
         {showSuggest && suggested && (
-          <div className="fade-in mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-violet-400/20 bg-gradient-to-r from-violet-500/[0.09] to-fuchsia-500/[0.04] px-3.5 py-2.5">
-            <ArrowLeftRight className="h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+          <div className="fade-in mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/[0.14] bg-white/[0.04] px-3.5 py-2.5">
+            <ArrowLeftRight className="h-4 w-4 shrink-0 text-neutral-200" aria-hidden="true" />
             <p className="min-w-0 flex-1 basis-48 text-xs leading-snug text-neutral-200">
               Pertanyaan ini lebih cocok untuk <span className="font-semibold text-white">{suggested.name}</span> · {suggested.domain}
             </p>
             <button
               type="button"
               onClick={() => onSwitchModel?.(suggested.id)}
-              className="shrink-0 rounded-full bg-gradient-to-r from-violet-600 to-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_6px_18px_-6px_rgba(139,92,246,0.65)] transition-all hover:brightness-110 active:scale-95"
+              className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-950 transition-all hover:bg-neutral-200 active:scale-95"
             >
               Pindah ke {suggested.name}
             </button>
@@ -151,7 +151,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
               <button
                 type="button"
                 onClick={() => onSpeak(msg.id, msg.content)}
-                className={`${actionBtn} ${speaking ? 'bg-violet-500/15 !text-violet-200' : ''}`}
+                className={`${actionBtn} ${speaking ? 'bg-white/[0.12] !text-white' : ''}`}
                 title={speaking ? 'Hentikan suara' : 'Bacakan dengan suara'}
               >
                 {speaking ? (

@@ -1,4 +1,4 @@
-/** Klien API komik Luna (/api/library/komik...). Respons detail di-cache selama sesi. */
+/** Klien API komik Lumi (/api/library/komik...). Respons detail di-cache selama sesi. */
 
 export type KomikLang = 'id' | 'en';
 export type KomikSort = 'popular' | 'latest' | 'new';
@@ -59,12 +59,12 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
     res = await fetch(url, { signal });
   } catch (err: any) {
     if (err?.name === 'AbortError') throw err;
-    throw new Error('Tidak bisa terhubung ke server Luna. Periksa koneksi internet lalu coba lagi.');
+    throw new Error('Tidak bisa terhubung ke server Lumi. Periksa koneksi internet lalu coba lagi.');
   }
   const data: any = await res.json().catch(() => null);
   if (!res.ok || !data) {
     if (res.status === 404 && !data) {
-      throw new Error('Server komik Luna belum aktif (404). Pastikan folder api/ ikut ter-deploy.');
+      throw new Error('Server komik Lumi belum aktif (404). Pastikan folder api/ ikut ter-deploy.');
     }
     const err: any = new Error(data?.error || `Server membalas HTTP ${res.status}.`);
     err.broken = Boolean(data?.broken); // bab terbukti rusak (gambar tidak dapat dimuat)

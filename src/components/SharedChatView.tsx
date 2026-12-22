@@ -38,8 +38,8 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
 
   useEffect(() => {
     setPageMeta({
-      title: data ? `${data.title} - Percakapan dibagikan | Luna AI` : 'Percakapan dibagikan | Luna AI',
-      description: 'Percakapan yang dibagikan dari Luna AI.',
+      title: data ? `${data.title} - Percakapan dibagikan | Lumi AI` : 'Percakapan dibagikan | Lumi AI',
+      description: 'Percakapan yang dibagikan dari Lumi AI.',
       path: `/s/${id}`,
       noindex: true,
     });
@@ -71,8 +71,8 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
                 <RefreshCw className="h-4 w-4" /> Coba lagi
               </button>
             )}
-            <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-400">
-              Buka Luna AI <ArrowRight className="h-4 w-4" />
+            <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-neutral-200">
+              Buka Lumi AI <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -83,9 +83,9 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-24 sm:px-6">
-        <header className="mb-8 border-b border-white/5 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">Percakapan dibagikan</p>
-          <h1 className="mt-2 break-words text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl">{data.title}</h1>
+        <header className="mb-8 border-b border-white/10 pb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Percakapan dibagikan</p>
+          <h1 className="mt-2 break-words text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">{data.title}</h1>
           <p className="mt-2 break-words text-sm text-neutral-400">
             Oleh {data.ownerName} ·{' '}
             {new Date(data.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {data.messages.length} pesan
@@ -96,7 +96,7 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
           {data.messages.map((m, i) =>
             m.role === 'user' ? (
               <div key={m.id || i} className="flex justify-end">
-                <div className="max-w-[88%] whitespace-pre-wrap break-words rounded-3xl rounded-br-lg bg-[#221f2d] px-4 py-3 text-[15px] leading-relaxed text-neutral-100 [overflow-wrap:anywhere]">
+                <div className="max-w-[88%] whitespace-pre-wrap break-words rounded-3xl rounded-br-lg border border-white/[0.11] bg-gradient-to-br from-[#191b23] via-[#13151c] to-[#0e0f15] px-4 py-3 text-[15px] leading-relaxed text-neutral-100 [overflow-wrap:anywhere]">
                   {m.content}
                 </div>
               </div>
@@ -106,7 +106,7 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
                   <LunaOrb size={0.3} />
                 </div>
                 <div className="min-w-0 flex-1 text-neutral-200">
-                  <p className="mb-1 text-xs font-semibold text-neutral-300">Luna</p>
+                  <p className="mb-1 text-xs font-semibold text-neutral-300">Lumi</p>
                   <MarkdownRenderer content={m.content} />
                 </div>
               </div>
@@ -114,10 +114,10 @@ export const SharedChatView: React.FC<{ id: string }> = ({ id }) => {
           )}
         </div>
 
-        <footer className="mt-12 rounded-2xl border border-white/10 bg-[#16151d] p-5 text-center">
-          <p className="text-sm text-neutral-300">Ini salinan percakapan yang bersifat hanya-baca. Luna dapat membuat kekeliruan, jadi verifikasi informasi penting.</p>
-          <button onClick={() => navigate('/')} className="mt-4 inline-flex items-center gap-2 rounded-full bg-violet-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-400 active:scale-95">
-            Mulai obrolan dengan Luna <ArrowRight className="h-4 w-4" />
+        <footer className="mt-12 rounded-2xl border border-white/[0.09] bg-[#0b0c12] p-5 text-center">
+          <p className="text-sm text-neutral-300">Ini salinan percakapan yang bersifat hanya-baca. Lumi dapat membuat kekeliruan, jadi verifikasi informasi penting.</p>
+          <button onClick={() => navigate('/')} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 active:scale-95">
+            Mulai obrolan dengan Lumi <ArrowRight className="h-4 w-4" />
           </button>
         </footer>
       </div>

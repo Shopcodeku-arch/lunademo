@@ -140,11 +140,11 @@ const CodeBubble = React.memo(function CodeBubble({
   };
 
   return (
-    <div className="my-3.5 max-w-full overflow-hidden rounded-2xl border border-violet-300/[0.1] bg-[#090611] shadow-[0_14px_34px_-18px_rgba(0,0,0,0.85)] transition-colors hover:border-violet-400/25">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-gradient-to-r from-[#161026] to-[#110c1e] px-3.5 py-2 text-xs sm:px-4">
+    <div className="my-3.5 max-w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#07080c] shadow-[0_14px_34px_-18px_rgba(0,0,0,0.85)] transition-colors hover:border-white/[0.2]">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-gradient-to-r from-[#12141b] to-[#0b0c12] px-3.5 py-2 text-xs sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-violet-300">
-            <Terminal className="h-3.5 w-3.5 shrink-0 text-violet-400" />
+          <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-neutral-200">
+            <Terminal className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
             <span className="truncate">{language || 'kode'}</span>
           </div>
           <span className="hidden font-mono text-[11px] text-neutral-500 sm:inline">· {lineCount} baris</span>
@@ -161,9 +161,9 @@ const CodeBubble = React.memo(function CodeBubble({
             onClick={handleDownload}
             aria-label="Unduh sebagai berkas"
             title="Unduh sebagai berkas"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-300 transition-colors hover:bg-violet-500/15 hover:text-white active:scale-95"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-95"
           >
-            <Download className="h-3.5 w-3.5 text-violet-300" />
+            <Download className="h-3.5 w-3.5 text-neutral-300" />
             <span className="hidden min-[420px]:inline">Unduh</span>
           </button>
 
@@ -172,7 +172,7 @@ const CodeBubble = React.memo(function CodeBubble({
             onClick={handleCopy}
             aria-label="Salin kode"
             title="Salin kode"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-300 transition-colors hover:bg-violet-500/15 hover:text-white active:scale-95"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-95"
           >
             {copied ? (
               <>

@@ -9,8 +9,12 @@
  *  - Fakta umum    : Wikipedia (id)
  *  - Cuaca         : Open-Meteo
  *  - Kurs          : open.er-api.com
- *  - Kripto        : CoinGecko
+ *  - Gempa bumi    : USGS Earthquake API
+ *  - Bencana aktif : NASA EONET v3
+ *  - Posisi ISS    : WhereTheISS API
+ *  - Kualitas udara: Open-Meteo Air Quality API
  */
+import { fetchAtmosphere, fetchEarthquakes, fetchIssPosition, fetchNaturalEvents, geocodeCity } from './earth.js';
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36';
@@ -96,15 +100,21 @@ export function cleanQuery(q: string): string {
 
 export function detectIntents(q: string) {
   const t = q.toLowerCase();
-  const weather = /\b(cuaca|hujan|suhu|prakiraan|ramalan cuaca)\b/.test(t);
+  const weather = /\b(cuaca|hujan|suhu|prakiraan|ramalan cuaca|iklim)\b/.test(t);
+  const airQuality = /\b(kualitas udara|polusi|aqi|pm2\.?5|pm10|udara bersih|kabut asap)\b/.test(t);
+  const earthquakes = /\b(gempa|earthquake|tsunami|tektonik|magnitudo|bmkg)\b/.test(t);
+  const naturalEvents = /\b(bencana|gunung berapi|erupsi|kebakaran hutan|badai|topan|banjir|nasa|eonet|kejadian alam|kondisi bumi)\b/.test(t);
+  const iss = /\b(iss|stasiun luar angkasa|space station|orbit bumi|posisi satelit)\b/.test(t);
+  const earthGeneral = /\b(real-?time di bumi|data bumi|keadaan bumi|terjadi di bumi|live bumi)\b/.test(t);
   const rates = /\b(kurs|nilai tukar|dolar|usd|euro|eur|rupiah|idr|yen|ringgit)\b/.test(t);
   const crypto = /\b(bitcoin|btc|ethereum|eth|kripto|crypto|solana|dogecoin|doge|bnb)\b/.test(t);
   const headlines = /(berita|kabar|headline|ada apa|apa yang terjadi|lagi ramai|trending|viral|peristiwa)/.test(t);
   const facts = /(siapa|apa itu|apa yang dimaksud|profil|biografi|ibu kota|presiden|menteri|gubernur|ceo|pemimpin|jumlah penduduk|berapa)/.test(
     t
   );
-  const specialOnly = (weather || rates || crypto) && !headlines && !facts;
-  return { weather, rates, crypto, headlines, facts, specialOnly };
+  const earthAny = earthquakes || naturalEvents || iss || airQuality || earthGeneral;
+  const specialOnly = (weather || rates || crypto || earthAny) && !headlines && !facts;
+  return { weather, airQuality, earthquakes, naturalEvents, iss, earthGeneral, rates, crypto, headlines, facts, specialOnly };
 }
 
 /* ------------------------------ Berita ------------------------------ */
@@ -300,6 +310,63 @@ export async function buildRealtimeContext(query: string, tz?: string): Promise<
   const jobs: Job[] = [];
 
   if (intent.weather) jobs.push({ label: 'Cuaca', source: 'Open-Meteo', run: () => weather(query, tz) });
+  if (intent.airQuality) {
+    jobs.push({
+      label: 'Kualitas udara (AQI)',
+      source: 'Open-Meteo Air Quality',
+      run: async () => {
+        const city = extractCity(query, tz);
+        const geo = await geocodeCity(city);
+        const a = await fetchAtmosphere(geo?.lat, geo?.lon, geo?.label || city);
+        return [
+          `Lokasi: ${a.location} (${a.lat}, ${a.lon})`,
+          a.usAqi != null ? `US AQI: ${a.usAqi}` : '',
+          a.pm25 != null ? `PM2.5: ${a.pm25} µg/m³` : '',
+          a.pm10 != null ? `PM10: ${a.pm10} µg/m³` : '',
+          a.ozone != null ? `Ozon: ${a.ozone} µg/m³` : '',
+        ]
+          .filter(Boolean)
+          .join('\n');
+      },
+    });
+  }
+  if (intent.earthquakes || intent.earthGeneral) {
+    jobs.push({
+      label: 'Gempa bumi global terbaru (M4.5+ 24 jam)',
+      source: 'USGS Earthquake',
+      run: async () => {
+        const quakes = await fetchEarthquakes(6);
+        if (!quakes.length) throw new Error('kosong');
+        return quakes
+          .map(
+            (x, i) =>
+              `${i + 1}. M${x.magnitude} — ${x.place} (kedalaman ${x.depthKm} km, ${new Date(x.time).toISOString().slice(0, 16).replace('T', ' ')} UTC${x.tsunami ? ', potensi tsunami' : ''})`
+          )
+          .join('\n');
+      },
+    });
+  }
+  if (intent.naturalEvents || intent.earthGeneral) {
+    jobs.push({
+      label: 'Kejadian alam aktif di Bumi',
+      source: 'NASA EONET',
+      run: async () => {
+        const ev = await fetchNaturalEvents(6);
+        if (!ev.length) throw new Error('kosong');
+        return ev.map((e, i) => `${i + 1}. [${e.category}] ${e.title}${e.date ? ` (${e.date.slice(0, 10)})` : ''}`).join('\n');
+      },
+    });
+  }
+  if (intent.iss || intent.earthGeneral) {
+    jobs.push({
+      label: 'Posisi langsung ISS (orbit Bumi)',
+      source: 'WhereTheISS',
+      run: async () => {
+        const p = await fetchIssPosition();
+        return `Lintang: ${p.latitude}°, Bujur: ${p.longitude}° | Ketinggian: ${p.altitudeKm} km | Kecepatan: ${p.velocityKmh.toLocaleString('id-ID')} km/jam | Kondisi: ${p.visibility === 'daylight' ? 'siang' : 'bayangan Bumi'}`;
+      },
+    });
+  }
   if (intent.rates) jobs.push({ label: 'Kurs mata uang', source: 'open.er-api.com', run: rates });
   if (intent.crypto) jobs.push({ label: 'Harga kripto', source: 'CoinGecko', run: crypto });
 

@@ -24,19 +24,42 @@ function isSameOrigin(url: string): boolean {
   }
 }
 
+const BLOCKED_DATA_MIME_RE = /^data:(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/javascript|application\/javascript|text\/xml|application\/xml)\b/i;
+
+function isSafeOpenUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url, window.location.href);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export async function downloadFromUrl(url: string, filename: string): Promise<void> {
-  if (/^(data:|blob:)/i.test(url) || isSameOrigin(url)) {
-    clickAnchor(url, filename);
+  const trimmed = url.trim();
+  if (!trimmed || /^(javascript|vbscript):/i.test(trimmed)) return;
+  if (/^data:/i.test(trimmed)) {
+    if (BLOCKED_DATA_MIME_RE.test(trimmed)) return;
+    clickAnchor(trimmed, filename);
     return;
   }
+  if (/^blob:/i.test(trimmed) || isSameOrigin(trimmed)) {
+    clickAnchor(trimmed, filename);
+    return;
+  }
+  if (!isSafeOpenUrl(trimmed)) return;
   try {
-    const res = await fetch(url, { mode: 'cors' });
+    const res = await fetch(trimmed, { mode: 'cors' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    clickAnchor(objectUrl, filename);
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 15_000);
+    downloadBlob(blob, filename);
   } catch {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(trimmed, '_blank', 'noopener,noreferrer');
   }
+}
+
+export function downloadBlob(blob: Blob, filename: string): void {
+  const objectUrl = URL.createObjectURL(blob);
+  clickAnchor(objectUrl, filename);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 15_000);
 }

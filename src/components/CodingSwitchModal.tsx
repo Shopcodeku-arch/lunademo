@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 interface CodingSwitchModalProps {
   isOpen: boolean;
-  /** "Ya, pindah ke Luna Coder": ganti model lalu kirim pesan. */
+  /** "Ya, pindah ke Lumi Coder": ganti model lalu kirim pesan. */
   onConfirmSwitch: () => void;
   /** "Tidak, tetap di sini" atau Esc: kirim pesan dengan model yang sedang dipakai. */
   onDecline: () => void;
@@ -16,7 +16,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
   isOpen,
   onConfirmSwitch,
   onDecline,
-  currentModelName = 'Luna',
+  currentModelName = 'Lumi',
   userPromptSnippet,
 }) => {
   // Esc = tetap di model sekarang
@@ -34,7 +34,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Beralih ke Luna Coder">
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Beralih ke Lumi Coder">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -65,7 +65,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-                        Mode Luna Coder
+                        Mode Lumi Coder
                       </span>
                     </div>
                     <span className="text-xs text-neutral-400 mt-0.5 block">
@@ -84,10 +84,10 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                 </button>
               </div>
 
-              {/* Pertanyaan: ini usulan, bukan penolakan. Luna tetap bisa menjawab di model yang sedang dipakai. */}
+              {/* Pertanyaan: ini usulan, bukan penolakan. Lumi tetap bisa menjawab di model yang sedang dipakai. */}
               <div className="mt-2 mb-4">
                 <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-snug">
-                  Pertanyaan ini terkait pemrograman. Mau beralih ke Luna Coder?
+                  Pertanyaan ini terkait pemrograman. Mau beralih ke Lumi Coder?
                 </h3>
               </div>
 
@@ -96,13 +96,13 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                 <div className="flex items-start gap-2.5">
                   <Terminal className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
                   <p>
-                    Saat ini Anda memakai <strong className="text-white">{currentModelName}</strong>. Luna tetap bisa menjawab di sini, tetapi Luna Coder lebih teliti untuk urusan kode.
+                    Saat ini Anda memakai <strong className="text-white">{currentModelName}</strong>. Lumi tetap bisa menjawab di sini, tetapi Lumi Coder lebih teliti untuk urusan kode.
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5 pt-1 border-t border-neutral-800/60">
                   <Cpu className="h-4 w-4 text-teal-400 shrink-0 mt-0.5" />
                   <p className="text-neutral-400 text-[11px]">
-                    <strong className="text-emerald-300 font-medium">Luna Coder</strong> menulis kode lengkap, menjelaskan akar bug, dan menyusun struktur program dengan suhu jawaban rendah agar hasilnya konsisten.
+                    <strong className="text-emerald-300 font-medium">Lumi Coder</strong> menulis kode lengkap, menjelaskan akar bug, dan menyusun struktur program dengan suhu jawaban rendah agar hasilnya konsisten.
                   </p>
                 </div>
                 {userPromptSnippet && (
@@ -128,7 +128,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                   <span>Tidak, tetap di sini</span>
                 </button>
 
-                {/* Pindah ke Luna Coder */}
+                {/* Pindah ke Lumi Coder */}
                 <button
                   type="button"
                   onClick={onConfirmSwitch}
@@ -136,7 +136,7 @@ export const CodingSwitchModal: React.FC<CodingSwitchModalProps> = ({
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 px-4 py-3 text-sm font-bold text-neutral-950 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all active:scale-[0.98]"
                 >
                   <Code2 className="h-4 w-4 text-neutral-950" />
-                  <span>Ya, pindah ke Luna Coder</span>
+                  <span>Ya, pindah ke Lumi Coder</span>
                   <ArrowRight className="h-4 w-4 text-neutral-950" />
                 </button>
               </div>

@@ -29,7 +29,7 @@ export const ToolProgress: React.FC<{ type?: 'tiktok' | 'removebg' }> = ({ type 
   >
     <div className="pointer-events-none absolute inset-0 animate-luna-shimmer bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
     <div className="flex items-center gap-3">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-neutral-800 text-violet-300">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-neutral-800 text-neutral-100">
         {type === 'tiktok' ? <Video className="h-5 w-5" /> : <Scissors className="h-5 w-5 text-cyan-300" />}
       </div>
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -44,7 +44,7 @@ export const ToolProgress: React.FC<{ type?: 'tiktok' | 'removebg' }> = ({ type 
   </div>
 );
 
-/** Kartu video TikTok: pemutar, statistik, tagar, dan tombol unduh (lewat proxy server Luna). */
+/** Kartu video TikTok: pemutar, statistik, tagar, dan tombol unduh (lewat proxy server Lumi). */
 export const TikTokCard: React.FC<{ data: TikTokData }> = ({ data }) => {
   const fileName = `tiktok_${data.id || 'video'}_nowm.mp4`;
   const name = data.author?.nickname || data.author?.username || 'TikTok Creator';
@@ -74,7 +74,7 @@ export const TikTokCard: React.FC<{ data: TikTokData }> = ({ data }) => {
             <span className="block truncate font-mono text-[11px] text-neutral-400">@{data.author?.username || 'user'}</span>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+        <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-200">
           No Watermark
         </span>
       </div>
@@ -101,7 +101,7 @@ export const TikTokCard: React.FC<{ data: TikTokData }> = ({ data }) => {
           <MessageCircle className="h-4 w-4 fill-sky-500/20" />
           <span className="font-semibold">{formatCount(data.stats?.comments)}</span>
         </span>
-        <span className="flex items-center gap-1.5 text-violet-400" title="Tayangan">
+        <span className="flex items-center gap-1.5 text-neutral-300" title="Tayangan">
           <Eye className="h-4 w-4" />
           <span className="font-semibold">{formatCount(data.stats?.views)}</span>
         </span>
@@ -120,7 +120,7 @@ export const TikTokCard: React.FC<{ data: TikTokData }> = ({ data }) => {
       <a
         href={tiktokProxyUrl(data.downloadUrl, { name: fileName })}
         download={fileName}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-400 active:scale-[0.99]"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-neutral-950 transition hover:bg-neutral-200 active:scale-[0.99]"
       >
         <Download className="h-4 w-4" />
         Unduh video (tanpa watermark)
@@ -168,7 +168,7 @@ export const ImageResultCard: React.FC<{
   );
 };
 
-/** Galat sementara saat Luna gagal menjawab. Tidak tersimpan di riwayat; "Coba lagi" meminta jawaban ulang. */
+/** Galat sementara saat Lumi gagal menjawab. Tidak tersimpan di riwayat; "Coba lagi" meminta jawaban ulang. */
 export const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
   <div role="alert" className="w-full max-w-xl rounded-2xl border border-rose-500/30 bg-rose-500/[0.08] p-3.5">
     <div className="flex items-start gap-3">
@@ -176,13 +176,13 @@ export const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = 
         <AlertTriangle className="h-[18px] w-[18px]" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-rose-100">Luna belum bisa menjawab</p>
+        <p className="text-sm font-semibold text-rose-100">Lumi belum bisa menjawab</p>
         <p className="mt-1 break-words text-[13px] leading-relaxed text-rose-200/80">{message}</p>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-500/25 active:scale-95"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-500/25 active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Coba lagi

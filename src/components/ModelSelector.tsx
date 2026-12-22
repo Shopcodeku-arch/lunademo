@@ -9,24 +9,24 @@ interface ModelSelectorProps {
   selectedModel: ModelVariant;
   onSelectModel: (variant: ModelVariant) => void;
   className?: string;
-  /** Model tidak bisa diganti selagi Luna menjawab (pergantian di tengah jawaban membingungkan konteksnya). */
+  /** Model tidak bisa diganti selagi Lumi menjawab (pergantian di tengah jawaban membingungkan konteksnya). */
   disabled?: boolean;
 }
 
 const LOOK: Record<ModelVariant, { Icon: LucideIcon; active: string; icon: string }> = {
-  pengetahuan: { Icon: BookOpen, active: 'bg-violet-500/15 ring-violet-400/30', icon: 'text-violet-300' },
-  teman: { Icon: Heart, active: 'bg-rose-500/15 ring-rose-400/30', icon: 'text-rose-300' },
-  coder: { Icon: Code2, active: 'bg-emerald-500/15 ring-emerald-400/30', icon: 'text-emerald-300' },
+  pengetahuan: { Icon: BookOpen, active: 'bg-white/[0.12] ring-white/25', icon: 'text-white' },
+  teman: { Icon: Heart, active: 'bg-white/[0.12] ring-white/25', icon: 'text-white' },
+  coder: { Icon: Code2, active: 'bg-white/[0.12] ring-white/25', icon: 'text-white' },
 };
 
-/** Pemilih tiga model Luna: Pengetahuan, Teman, dan Coder. Daftar & deskripsi diambil dari src/models.ts. */
+/** Pemilih tiga model Lumi: Pengetahuan, Teman, dan Coder. Daftar & deskripsi diambil dari src/models.ts. */
 export const ModelSelector: React.FC<ModelSelectorProps> = ({ selectedModel, onSelectModel, className = '', disabled = false }) => {
   return (
     <div
       role="radiogroup"
-      aria-label="Pilih model Luna"
+      aria-label="Pilih model Lumi"
       aria-disabled={disabled || undefined}
-      className={`flex max-w-full items-center gap-0.5 rounded-2xl border border-violet-300/[0.08] bg-[#100c1a]/90 p-1 shadow-sm backdrop-blur-sm transition-opacity ${
+      className={`flex max-w-full items-center gap-0.5 rounded-2xl border border-white/[0.10] bg-[#0b0c12]/80 p-1 shadow-sm backdrop-blur-sm transition-opacity ${
         disabled ? 'opacity-60' : ''
       } ${className}`}
     >
@@ -41,14 +41,16 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({ selectedModel, onS
             aria-checked={selected}
             disabled={disabled}
             onClick={() => onSelectModel(model.id)}
-            title={disabled ? 'Tunggu Luna selesai menjawab untuk berganti model' : `${model.name} — ${model.description}`}
+            title={disabled ? 'Tunggu Lumi selesai menjawab untuk berganti model' : `${model.name} — ${model.description}`}
             className={`relative flex min-w-0 select-none items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 sm:px-3 ${
-              selected ? 'font-semibold text-white' : 'text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200'
+              selected
+                ? 'font-semibold text-white'
+                : 'text-neutral-400 hover:bg-white/[0.05] hover:text-neutral-200'
             }`}
           >
             {selected && (
               <motion.span
-                layoutId="luna-model-pill"
+                layoutId="lumi-model-pill"
                 transition={{ type: 'spring', stiffness: 520, damping: 38 }}
                 className={`absolute inset-0 rounded-xl ring-1 ${active}`}
                 aria-hidden="true"

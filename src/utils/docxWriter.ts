@@ -300,7 +300,7 @@ export async function markdownToDocx(markdown: string, options: DocxOptions = {}
   const blocks = parseMarkdown(markdown);
   const ctx: Ctx = { links: [], nums: [] };
   const body = blocks.map((b) => blockXml(ctx, b)).join('') || para('');
-  const title = options.title || documentTitle(blocks, 'Dokumen Luna');
+  const title = options.title || documentTitle(blocks, 'Dokumen Lumi');
   const date = (options.date ?? new Date()).toISOString().replace(/\.\d+Z$/, 'Z');
 
   const documentXml =
@@ -325,10 +325,10 @@ export async function markdownToDocx(markdown: string, options: DocxOptions = {}
   const core =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
     'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-    `<dc:title>${esc(title)}</dc:title><dc:creator>${esc(options.author || 'Luna (Gimoy Studio)')}</dc:creator>` +
+    `<dc:title>${esc(title)}</dc:title><dc:creator>${esc(options.author || 'Lumi (Gimoy Studio)')}</dc:creator>` +
     `<dcterms:created xsi:type="dcterms:W3CDTF">${date}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${date}</dcterms:modified></cp:coreProperties>`;
   const app =
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Luna (Gimoy Studio)</Application></Properties>';
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Lumi (Gimoy Studio)</Application></Properties>';
 
   return createZip(
     [

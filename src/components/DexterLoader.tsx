@@ -13,7 +13,7 @@ export const DexterLoader: React.FC = () => {
           </span>
         ))}
       </div>
-      <p className="text-xs text-neutral-400 font-medium tracking-wide">Luna sedang merumuskan jawaban...</p>
+      <p className="text-xs text-neutral-400 font-medium tracking-wide">Lumi sedang merumuskan jawaban...</p>
     </div>
   );
 };

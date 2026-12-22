@@ -12,9 +12,9 @@ interface SystemNoteProps {
 
 /** Warna sebutan model di catatan pergantian. */
 const TINT: Record<string, string> = {
-  pengetahuan: 'text-violet-300',
-  teman: 'text-rose-300',
-  coder: 'text-emerald-300',
+  pengetahuan: 'text-white',
+  teman: 'text-neutral-200',
+  coder: 'text-neutral-200',
 };
 
 /**
@@ -28,17 +28,17 @@ export const SystemNote = React.memo(function SystemNote({ msg, onNewChat }: Sys
     const to = getModelDef(msg.toModel);
     return (
       <div role="note" className="w-full" data-testid="model-switch-note">
-        <div className="flex items-center gap-3 text-[11px] font-medium text-neutral-400">
+        <div className="flex items-center gap-3 text-[11px] font-medium text-[#8d909d]">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" aria-hidden="true" />
-          <span className="inline-flex max-w-[80%] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1">
-            <ArrowLeftRight className="h-3 w-3 shrink-0 text-violet-300" aria-hidden="true" />
+          <span className="inline-flex max-w-[80%] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
+            <ArrowLeftRight className="h-3 w-3 shrink-0 text-neutral-300" aria-hidden="true" />
             <span className="truncate">
               Pindah ke <span className={TINT[to.id]}>{to.name}</span>
             </span>
           </span>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" aria-hidden="true" />
         </div>
-        <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-neutral-400 [overflow-wrap:anywhere]">
+        <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-[#8d909d] [overflow-wrap:anywhere]">
           Obrolan sebelumnya dengan <span className={`font-semibold ${TINT[from.id]}`}>{from.name}</span> dihentikan karena kamu pindah ke{' '}
           <span className={`font-semibold ${TINT[to.id]}`}>{to.name}</span>. {to.name} hanya membahas {to.domain}; pertanyaan di luar itu
           akan disarankan ke model yang lebih tepat.
@@ -48,7 +48,7 @@ export const SystemNote = React.memo(function SystemNote({ msg, onNewChat }: Sys
   }
 
   if (msg.kind === 'locked') {
-    const reason = msg.lockCategory ? SAFETY_REASON[msg.lockCategory] : 'melanggar kebijakan penggunaan Luna';
+    const reason = msg.lockCategory ? SAFETY_REASON[msg.lockCategory] : 'melanggar kebijakan penggunaan Lumi';
     return (
       <div
         role="alert"
@@ -66,7 +66,7 @@ export const SystemNote = React.memo(function SystemNote({ msg, onNewChat }: Sys
           <button
             type="button"
             onClick={onNewChat}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-neutral-900 transition-all hover:bg-neutral-100 active:scale-95"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#020204] transition-all hover:opacity-90 active:scale-95"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Mulai obrolan baru

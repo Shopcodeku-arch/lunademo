@@ -62,9 +62,12 @@ const VERIFY = process.env.KOMIK_VERIFY !== '0';
 
 /** Muat sedikit byte gambar untuk memastikan benar-benar bisa diambil (bukan 404 / node mati / bukan gambar). */
 async function probeImage(url: string): Promise<boolean> {
+  const safe = parseSafeKomikImageUrl(url);
+  if (!safe) return false;
   try {
-    const res = await fetch(url, {
+    const res = await fetch(safe, {
       headers: { 'User-Agent': UA, Range: 'bytes=0-1023' },
+      redirect: 'manual',
       signal: AbortSignal.timeout(3500),
     });
     if (res.status === 429) return true; // dibatasi, bukan rusak
@@ -186,7 +189,9 @@ export function parseSafeKomikImageUrl(raw: string): URL | null {
     return null;
   }
   if (u.protocol !== 'https:') return null;
-  const host = u.hostname.toLowerCase();
+  if (u.username || u.password) return null;
+  if (u.port && u.port !== '443') return null;
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   if (host === 'uploads.mangadex.org' || host.endsWith('.mangadex.network')) return u;
   return null;
 }
@@ -376,7 +381,7 @@ export async function getKomik(id: string, langInput?: string) {
   const [mangaJson] = await Promise.all([mangaReq, feedReq]);
   const m = mangaJson.data;
   if (m?.attributes?.contentRating !== 'safe') {
-    throw new KomikError(403, 'Konten ini tidak tersedia di Perpustakaan Luna.');
+    throw new KomikError(403, 'Konten ini tidak tersedia di Perpustakaan Lumi.');
   }
   const all = normalizeChapters(feed);
   const chapters = dropBrokenChapters(all);
@@ -415,7 +420,7 @@ export async function getChapterPages(chapterId: string) {
     if (attempt === 0) {
       manga = (meta.data?.relationships || []).find((r: any) => r.type === 'manga');
       if (manga?.attributes?.contentRating && manga.attributes.contentRating !== 'safe') {
-        throw new KomikError(403, 'Konten ini tidak tersedia di Perpustakaan Luna.');
+        throw new KomikError(403, 'Konten ini tidak tersedia di Perpustakaan Lumi.');
       }
       if (meta.data?.attributes?.externalUrl) {
         throw new KomikError(404, 'Bab ini hanya tersedia di situs penerbit aslinya.');

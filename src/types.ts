@@ -19,6 +19,8 @@ export interface ChatFileAttachment {
   pages?: number;
   /** Catatan singkat hasil pembacaan (mis. "PDF pindaian tanpa teks"). */
   note?: string;
+  /** Lokasi penyimpanan permanen berkas ('storage' = Firebase Storage, 'firestore' = tersimpan langsung di database). */
+  storageMode?: 'storage' | 'firestore';
 }
 
 export interface TikTokData {
@@ -59,19 +61,21 @@ export interface ChatMessage {
   fromModel?: ModelVariant;
   toModel?: ModelVariant;
   lockCategory?: 'jailbreak' | 'seksual' | 'berbahaya';
-  /** Catatan berpikir ringkas Luna (ditampilkan abu-abu kecil dan bisa dilipat). */
+  /** Catatan berpikir ringkas Lumi (ditampilkan abu-abu kecil dan bisa dilipat). */
   thinking?: string;
-  /** Lama Luna berpikir, dalam milidetik. */
+  /** Lama Lumi berpikir, dalam milidetik. */
   thinkingMs?: number;
-  /** Langkah proses selama Luna bekerja ("Langkah 1 dari 5 …"). Hanya hidup selama sesi; tidak disimpan ke database. */
+  /** Langkah proses selama Lumi bekerja ("Langkah 1 dari 5 …"). Hanya hidup selama sesi; tidak disimpan ke database. */
   steps?: StepItem[];
-  /** Luna menyarankan pindah ke model ini karena pertanyaannya di luar keahlian model aktif. */
+  /** Lumi menyarankan pindah ke model ini karena pertanyaannya di luar keahlian model aktif. */
   suggestModel?: ModelVariant;
   /** Jawaban sempat terpotong oleh server dan disambung otomatis sebanyak ini. */
   continuedParts?: number;
   imageUrl?: string;
   storagePath?: string;
   imageName?: string;
+  /** Lokasi penyimpanan permanen gambar ('storage' = Firebase Storage, 'firestore' = tersimpan langsung di database). */
+  storageMode?: 'storage' | 'firestore';
   tiktokData?: TikTokData;
   fileAttachment?: ChatFileAttachment;
   isProcessingTool?: boolean;

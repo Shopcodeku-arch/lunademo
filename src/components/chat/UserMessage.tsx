@@ -45,7 +45,7 @@ export const UserMessage = React.memo(function UserMessage({ msg, onPreviewImage
         <button
           type="button"
           onClick={() => onPreviewImage({ url: msg.imageUrl!, name: msg.imageName })}
-          className="group/img relative max-w-[min(15rem,85%)] cursor-zoom-in overflow-hidden rounded-2xl border border-neutral-700/70 bg-neutral-900"
+          className="group/img relative max-w-[min(15rem,85%)] cursor-zoom-in overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0d0e14]"
           title="Klik untuk melihat ukuran penuh"
           aria-label={`Perbesar gambar ${msg.imageName || 'lampiran'}`}
         >
@@ -66,7 +66,7 @@ export const UserMessage = React.memo(function UserMessage({ msg, onPreviewImage
       {file && <FileCard file={file} variant="message" />}
 
       {text && (
-        <div className="chat-wrap-down max-w-[88%] rounded-[22px] rounded-br-md border border-violet-300/15 bg-gradient-to-br from-[#271b45] via-[#1f1538] to-[#19112e] px-4 py-2.5 text-[15px] leading-relaxed text-[#f3effc] shadow-[0_10px_28px_-14px_rgba(91,33,182,0.55)] sm:max-w-[80%]">
+        <div className="chat-wrap-down max-w-[88%] rounded-[22px] rounded-br-md border border-white/[0.12] bg-gradient-to-br from-[#191b23] via-[#13151c] to-[#0e0f15] px-4 py-2.5 text-[15px] leading-relaxed text-[#f4f5f8] shadow-[0_10px_28px_-14px_rgba(0,0,0,0.75)] sm:max-w-[80%]">
           {renderUserText(text)}
         </div>
       )}

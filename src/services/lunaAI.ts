@@ -57,7 +57,7 @@ function generateUUID(): string {
 export class PolicyError extends Error {
   readonly category: SafetyCategory;
   constructor(category: SafetyCategory, message?: string) {
-    super(message || 'Percakapan ini dikunci karena melanggar kebijakan Luna.');
+    super(message || 'Percakapan ini dikunci karena melanggar kebijakan Lumi.');
     this.name = 'PolicyError';
     this.category = category;
   }
@@ -281,22 +281,23 @@ export function buildAiMessages(input: BuildMessagesInput): { messages: AiMessag
 
 /* ---------------------------- Data real-time ---------------------------- */
 
-// Kata kunci yang hampir pasti butuh data terkini
+// Kata kunci yang hampir pasti butuh data terkini (termasuk waktu dunia, pemimpin negara, & kondisi Bumi real-time)
 const REALTIME_STRONG =
-  /(\b(berita|headline|trending|viral|cuaca|kurs|nilai tukar|dolar|usd|bitcoin|btc|ethereum|kripto|crypto|skor|klasemen|terbaru|terkini|barusan)\b|baru[- ]baru ini|hasil pertandingan|ada apa|apa yang (sedang )?terjadi|siapa\s+(presiden|wakil presiden|menteri|gubernur|wali kota|bupati|ceo|perdana menteri)|harga\s+(emas|bbm|bensin|saham|beras|cabai|minyak)|^\s*\/cari\b)/i;
+  /(\b(berita|headline|trending|viral|cuaca|prakiraan|suhu|kurs|nilai tukar|dolar|usd|bitcoin|btc|ethereum|kripto|crypto|skor|klasemen|terbaru|terkini|barusan|gempa|tsunami|erupsi|volkano|polusi|aqi|pm2\.?5|pm10|iss|satelit|ozon|eonet|usgs)\b|gunung berapi|kebakaran hutan|kualitas udara|kondisi bumi|data bumi|bencana alam|baru[- ]baru ini|hasil pertandingan|ada apa|apa yang (sedang )?terjadi|yang terjadi\s+(hari ini|sekarang|saat ini|di dunia|di indonesia)|siapa\s+(?:yang\s+menjadi\s+|sih\s+)?(presiden|wakil presiden|wapres|menteri|gubernur|wali kota|bupati|ceo|perdana menteri|raja|paus|sekjen|pelatih|juara)|(?:presiden|wakil presiden|wapres|perdana menteri|menteri|gubernur|ceo)\b.{0,28}\b(sekarang|saat ini|hari ini|terbaru|terkini|aktif)\b|harga\s+(emas|bbm|bensin|saham|beras|cabai|minyak)|^\s*\/cari\b)/i;
 // Kata yang baru butuh data terkini bila disertai penanda waktu
 const REALTIME_TOPIC =
-  /\b(harga|jadwal|presiden|menteri|gubernur|ceo|juara|rilis|pemilu|kabar|update|peluncuran|diluncurkan|pemenang)\b/i;
+  /\b(harga|jadwal|presiden|wapres|menteri|gubernur|pemimpin|ceo|juara|rilis|pemilu|kabar|update|peluncuran|diluncurkan|pemenang|badai|banjir|kejadian|peristiwa|terjadi|berita|negara|dunia)\b/i;
 const REALTIME_TIMECUE =
-  /\b(sekarang|saat ini|hari ini|tahun ini|bulan ini|minggu ini|kemarin|besok|malam ini|202[5-9])\b/i;
-const TIME_ONLY = /^[^\n]{0,25}\b(jam|pukul|tanggal|hari)\s+(berapa|apa)\b[^\n]{0,20}$/i;
+  /\b(sekarang|saat ini|hari ini|tahun ini|bulan ini|minggu ini|kemarin|besok|malam ini|terkini|202[5-9])\b/i;
+const TIME_ONLY = /^[^\n]{0,25}\b(jam|pukul|tanggal|hari)\s+(berapa|apa)\b[^\n]{0,18}$/i;
+const WORLD_TIME_CUE = /\b(jam|pukul|waktu|tanggal)\b.{0,20}\b(di|kota|negara|zona|utc|gmt|wib|wita|wit|tokyo|jepang|london|new york|korea|seoul|singapura|mekkah|arab|usa|amerika|eropa|paris|dubai|sydney|jakarta)\b/i;
 
-/** Perlukah mengambil data real-time (berita, web, cuaca, dsb.) untuk pesan ini? */
+/** Perlukah mengambil data real-time (berita, web, cuaca, gempa, pemimpin terkini, dsb.) untuk pesan ini? */
 export function needsRealtime(text: string): boolean {
   const t = text.trim().replace(/apa kabar/gi, '');
   if (!t || t.length > 600) return false;
-  if (TIME_ONLY.test(t) && !/(berita|kabar|cuaca|kurs|harga)/i.test(t)) return false;
-  return REALTIME_STRONG.test(t) || (REALTIME_TOPIC.test(t) && REALTIME_TIMECUE.test(t));
+  if (TIME_ONLY.test(t) && !WORLD_TIME_CUE.test(t) && !/(berita|kabar|cuaca|kurs|harga|gempa|terjadi|presiden)/i.test(t)) return false;
+  return WORLD_TIME_CUE.test(t) || REALTIME_STRONG.test(t) || (REALTIME_TOPIC.test(t) && REALTIME_TIMECUE.test(t));
 }
 
 async function fetchRealtimeBlock(query: string, signal?: AbortSignal): Promise<string | null> {
@@ -372,7 +373,7 @@ async function postChat(messages: AiMessage[], temperature: number, signal?: Abo
     });
   } catch (err: any) {
     if (err?.name === 'AbortError') throw err;
-    throw new Error('Tidak bisa terhubung ke server Luna. Periksa koneksi internet lalu coba lagi.');
+    throw new Error('Tidak bisa terhubung ke server Lumi. Periksa koneksi internet lalu coba lagi.');
   }
 }
 
@@ -391,11 +392,11 @@ async function readFailure(res: Response): Promise<Failure> {
 
 function failureToError(f: Failure): Error {
   if (f.status === 404) {
-    return new Error('Server AI Luna tidak ditemukan (404 di /api/ai/chat). Buka alamat-situsmu/api/health untuk mengecek apakah server API aktif.');
+    return new Error('Server AI Lumi tidak ditemukan (404 di /api/ai/chat). Buka alamat-situsmu/api/health untuk mengecek apakah server API aktif.');
   }
   if (f.status === 429) return new Error('Layanan AI sedang ramai. Tunggu sebentar lalu kirim ulang.');
   const clean = f.detail.replace(/\s+/g, ' ').trim();
-  return new Error(clean && clean.length < 220 ? clean : `Server AI Luna membalas HTTP ${f.status}. Coba lagi sebentar lagi.`);
+  return new Error(clean && clean.length < 220 ? clean : `Server AI Lumi membalas HTTP ${f.status}. Coba lagi sebentar lagi.`);
 }
 
 /* -------------------------------- Streaming -------------------------------- */
@@ -470,7 +471,7 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
     }
     throw failureToError(failure);
   }
-  if (!res.body) throw new Error('Server AI Luna tidak mengirim data.');
+  if (!res.body) throw new Error('Server AI Lumi tidak mengirim data.');
   if (res.headers.get('X-Luna-Vision') === 'unsupported') options.onVisionUnsupported?.();
 
   /* ----- Membaca jawaban, menyambung bila terpotong ----- */
@@ -602,8 +603,8 @@ export async function streamLunaChat(userPrompt: string, options: LunaChatStream
         throw new Error(
           sse.error ||
             (idleStalled
-              ? 'Luna terlalu lama merespons dan koneksinya terputus. Coba kirim ulang pesanmu.'
-              : 'Luna tidak memberi jawaban. Coba kirim ulang pesanmu.')
+              ? 'Lumi terlalu lama merespons dan koneksinya terputus. Coba kirim ulang pesanmu.'
+              : 'Lumi tidak memberi jawaban. Coba kirim ulang pesanmu.')
         );
       }
       if (!existing.trim() && thinking.trim()) {

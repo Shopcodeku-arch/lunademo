@@ -3,6 +3,7 @@ import { AlertCircle, Download, Loader2, X } from 'lucide-react';
 import type { ChatFileAttachment } from '../types';
 import { detectFileKind, formatBytes, KIND_META, pageUnit } from '../utils/fileType';
 import { FileTypeIcon } from './FileTypeIcon';
+import { cloudSafeFileUrl } from '../services/cloudMessage';
 
 interface FileCardProps {
   file: Pick<ChatFileAttachment, 'name' | 'size' | 'type' | 'url' | 'dataUrl' | 'pages' | 'truncated' | 'note' | 'text'>;
@@ -17,7 +18,11 @@ interface FileCardProps {
 /** Kartu berkas: ikon jenis berkas, nama, jenis · ukuran, dan tombol unduh bila tersedia. */
 export const FileCard: React.FC<FileCardProps> = ({ file, variant = 'message', status = 'ready', onRemove, className = '' }) => {
   const kind = detectFileKind(file.name, file.type);
-  const href = file.url || file.dataUrl;
+  const rawHref = file.url || file.dataUrl;
+  const href =
+    cloudSafeFileUrl(file.url) ||
+    cloudSafeFileUrl(file.dataUrl) ||
+    (rawHref && /^blob:/i.test(rawHref) ? rawHref : undefined);
   const unreadable = !file.text && !!file.note && kind !== 'image';
 
   const meta: string[] = [KIND_META[kind].label];
@@ -28,7 +33,7 @@ export const FileCard: React.FC<FileCardProps> = ({ file, variant = 'message', s
   if (variant === 'composer') {
     if (status === 'reading') {
       hint = (
-        <span className="inline-flex items-center gap-1 text-violet-300">
+        <span className="inline-flex items-center gap-1 text-neutral-200">
           <Loader2 className="h-3 w-3 animate-spin" />
           Membaca isi dokumen...
         </span>
@@ -44,14 +49,14 @@ export const FileCard: React.FC<FileCardProps> = ({ file, variant = 'message', s
       hint = <span className="text-emerald-400">{file.truncated ? 'Sebagian isi terbaca (dipotong)' : 'Isi dokumen terbaca'}</span>;
     }
   } else if (file.truncated) {
-    hint = <span className="text-neutral-400">Hanya sebagian awal isi yang dibaca Luna</span>;
+    hint = <span className="text-neutral-400">Hanya sebagian awal isi yang dibaca Lumi</span>;
   }
 
   const body = (
     <>
       <FileTypeIcon name={file.name} type={file.type} size={34} />
       <div className="min-w-0 flex-1 text-left">
-        <div className="truncate text-[13px] font-semibold leading-snug text-neutral-50" title={file.name}>
+        <div className="truncate text-[13px] font-semibold leading-snug text-[#f4f5f8]" title={file.name}>
           {file.name}
         </div>
         <div className="mt-0.5 truncate text-[11px] leading-snug text-neutral-400">{meta.join(' · ')}</div>
@@ -60,7 +65,7 @@ export const FileCard: React.FC<FileCardProps> = ({ file, variant = 'message', s
     </>
   );
 
-  const shell = `flex w-full min-w-0 max-w-[20rem] items-center gap-3 rounded-2xl border border-neutral-700/70 bg-[#1b1a24] p-2.5 ${className}`;
+  const shell = `flex w-full min-w-0 max-w-[20rem] items-center gap-3 rounded-2xl border border-white/[0.12] bg-[#0e0f15] p-2.5 ${className}`;
 
   if (variant === 'composer') {
     return (

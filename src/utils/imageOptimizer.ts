@@ -306,3 +306,21 @@ export async function createThumbnail(dataUrl: string, maxDimension = 480, quali
     decoded.release();
   }
 }
+
+/**
+ * Kompres gambar se-tajam mungkin agar muat di dokumen Firestore (< maxChars karakter base64).
+ * Dipakai otomatis sebagai cadangan saat unggahan ke Firebase Storage gagal/dibatasi.
+ */
+export async function compressImageToBudget(source: File | Blob | string, maxChars = 680_000): Promise<string> {
+  if (typeof source === 'string' && source.startsWith('data:image/') && source.length <= maxChars) {
+    return source;
+  }
+  const res = await optimizeImage(source, {
+    maxDimension: 1280,
+    quality: 0.82,
+    maxDataUrlChars: maxChars,
+  });
+  if (res.dataUrl.length <= maxChars) return res.dataUrl;
+  const fallback = typeof source === 'string' ? source : res.dataUrl;
+  return createThumbnail(fallback, 900, 0.72);
+}

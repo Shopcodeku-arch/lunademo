@@ -1249,8 +1249,8 @@ export default function App() {
         className="luna-stage flex flex-1 flex-col h-full max-h-full min-w-0 relative overflow-hidden"
         data-busy={isLoading}
       >
-        {/* Bilah atas */}
-        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-1.5 sm:gap-3 border-b border-white/[0.08] px-2.5 sm:px-4 md:px-6 pointer-events-auto">
+        {/* Bilah atas melengkung */}
+        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-1.5 sm:gap-3 rounded-b-[24px] sm:rounded-b-[28px] border-b border-x border-white/[0.11] px-3.5 sm:px-5 md:px-6 pointer-events-auto">
           <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
             {/* Tombol menu SVG animasi khusus tanpa background/bingkai */}
             <button
@@ -1264,7 +1264,7 @@ export default function App() {
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-[21px] w-[21px] sm:h-[22px] sm:w-[22px] overflow-visible"
+                className="h-[20px] w-[20px] sm:h-[22px] sm:w-[22px] overflow-visible"
                 aria-hidden="true"
               >
                 <defs>
@@ -1307,7 +1307,7 @@ export default function App() {
 
             {/* Nama merek Lumi & pemilih model mesin AI */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
-              <span className="shrink-0 select-none bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[19px] sm:text-[22px] font-bold tracking-tight leading-none text-transparent">
+              <span className="shrink-0 select-none bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[18px] sm:text-[22px] font-bold tracking-tight leading-none text-transparent">
                 Lumi
               </span>
               <EngineModelSwitcher

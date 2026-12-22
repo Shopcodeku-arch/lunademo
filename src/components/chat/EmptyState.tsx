@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { ModelVariant, UserProfile } from '../../types';
 import { getModelDef } from '../../models';
 import { BlackHole3D, type BlackHolePhase } from './BlackHole3D';
+import { BlackHoleExplorer } from './BlackHoleExplorer';
 
 interface PromptTemplate {
   text: string;
@@ -189,6 +190,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
   const [phase, setPhase] = useState<BlackHolePhase>('spawning');
   const [paused, setPaused] = useState(false);
   const [sendingSlot, setSendingSlot] = useState<number | null>(null);
+  const [explorerOpen, setExplorerOpen] = useState(false);
   const [reduced] = useState(() => prefersReducedMotion());
 
   const holeWrapRef = useRef<HTMLDivElement>(null);
@@ -294,7 +296,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
 
   // State machine independen per fase: setiap efek hanya mengelola timernya sendiri sehingga tidak pernah saling membatalkan!
   useEffect(() => {
-    if (sendingSlot !== null) return;
+    if (sendingSlot !== null || explorerOpen) return;
 
     if (phase === 'spawning') {
       const t = window.setTimeout(() => setPhase('idle'), reduced ? 160 : spawnTotalMs);
@@ -318,7 +320,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
     }
 
     return undefined;
-  }, [phase, paused, sendingSlot, batchCount, reduced, spawnTotalMs, suckTotalMs, measureOffsets]);
+  }, [phase, paused, sendingSlot, explorerOpen, batchCount, reduced, spawnTotalMs, suckTotalMs, measureOffsets]);
 
   // Kirim prompt otomatis dengan animasi pesawat kertas meluncur + aman bila batal (mis. modal login muncul)
   const handlePick = useCallback(
@@ -365,12 +367,21 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
 
   return (
     <div className="msg-in flex w-full flex-col items-center justify-center px-1 sm:px-2 pb-2 pt-0 text-center sm:py-2">
-      {/* Aset 3D Black Hole monokrom di tengah (z-10 agar huruf masuk ke balik horizon hitam) */}
+      {/* Aset 3D Black Hole monokrom di tengah — klik/sentuh untuk masuk ke tampilan 3D interaktif */}
       <div ref={holeWrapRef} className="relative z-10 flex items-center justify-center">
-        <BlackHole3D
-          phase={blackHolePhase}
-          className="h-[172px] w-[272px] sm:h-[196px] sm:w-[316px] lg:h-[212px] lg:w-[344px]"
-        />
+        <button
+          type="button"
+          onClick={() => setExplorerOpen(true)}
+          aria-label="Masuk ke tampilan 3D Black Hole"
+          title="Klik untuk masuk & putar Black Hole 3D"
+          className="group relative flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer transition-transform duration-300 ease-out hover:scale-[1.04] active:scale-[0.95]"
+        >
+          <BlackHole3D
+            phase={blackHolePhase}
+            paused={explorerOpen}
+            className="h-[172px] w-[272px] sm:h-[196px] sm:w-[316px] lg:h-[212px] lg:w-[344px]"
+          />
+        </button>
       </div>
 
       {/* Sapaan utama obsidian-putih bersih */}
@@ -591,6 +602,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Mode eksplorasi 3D fullscreen saat Black Hole diklik/disentuh */}
+      <BlackHoleExplorer isOpen={explorerOpen} onClose={() => setExplorerOpen(false)} />
     </div>
   );
 };

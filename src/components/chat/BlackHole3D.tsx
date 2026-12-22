@@ -1,5 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import {
+  CORONA_FRAGMENT,
+  DISK_FRAGMENT,
+  DISK_VERTEX,
+  isSoftwareGlProbe,
+  LENS_FRAGMENT,
+  PARTICLE_FRAGMENT,
+  PARTICLE_VERTEX,
+  PHOTON_RING_FRAGMENT,
+  prefersReducedMotion,
+} from './blackHoleShaders';
 
 export type BlackHolePhase = 'idle' | 'sucking' | 'spawning';
 
@@ -8,249 +19,26 @@ interface BlackHole3DProps {
   phase: BlackHolePhase;
   /** Kelas ukuran wadah kanvas (mis. "h-48 w-64 sm:h-56 sm:w-80"). */
   className?: string;
+  /** Hentikan sementara render loop ketika mode eksplorasi fullscreen aktif. */
+  paused?: boolean;
 }
 
-const isSoftwareGlProbe = (): boolean => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param));
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return true;
-  }
-};
-
-const prefersReducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 const _pointerTarget = new THREE.Vector2(0, 0);
-
-// ---------------------------------------------------------------------------
-// GLSL: Cakram akresi ekuatorial + jalur plasma miring khas Gargantua
-// ---------------------------------------------------------------------------
-const DISK_VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vLocalPos;
-  void main() {
-    vUv = uv;
-    vLocalPos = position;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const DISK_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uEnergy;
-  uniform float uInner;
-  uniform float uOuter;
-  varying vec3 vLocalPos;
-
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 4; i++) {
-      v += a * noise(p);
-      p = p * 2.06 + vec2(13.1, 7.7);
-      a *= 0.5;
-    }
-    return v;
-  }
-
-  void main() {
-    float r = length(vLocalPos.xy);
-    float t = clamp((r - uInner) / (uOuter - uInner), 0.0, 1.0);
-    if (t <= 0.0 || t >= 1.0) discard;
-
-    float angle = atan(vLocalPos.y, vLocalPos.x);
-
-    // Putaran Keplerian: makin dekat ke inti makin cepat
-    float spin = uTime * (1.25 + (1.0 - t) * 2.35);
-    float spiral = angle + spin - log(r + 0.25) * 3.8;
-
-    float streakA = fbm(vec2(r * 4.5, sin(spiral * 3.0) * 1.6 + cos(spiral * 2.0) * 1.2));
-    float streakB = fbm(vec2(r * 9.0 - uTime * 0.45, sin(spiral * 5.0) * 1.4));
-    float bands = 0.52 + 0.48 * sin(r * 34.0 - uTime * 2.2 + streakA * 4.0);
-    float plasma = mix(streakA, streakB, 0.45) * 0.72 + bands * 0.28;
-
-    // Masker tepi tajam di dekat horizon & memudar halus ke ujung jauh
-    float innerEdge = smoothstep(0.0, 0.075, t);
-    float outerFade = pow(1.0 - t, 1.65);
-
-    // Efek Doppler: satu sisi sedikit lebih terang
-    float doppler = 0.8 + 0.36 * cos(angle + 0.35);
-
-    float coreBoost = exp(-t * 5.5) * 1.35;
-    float intensity = (plasma * 0.95 + coreBoost) * innerEdge * outerFade * doppler;
-    intensity *= 1.0 + uEnergy * 0.65;
-
-    // Palet monokrom perak-putih tajam khas Gargantua dengan sedikit rona abu-starlight
-    vec3 outerTint = vec3(0.46, 0.48, 0.56);
-    vec3 midTint = vec3(0.84, 0.85, 0.90);
-    vec3 hotTint = vec3(1.0, 1.0, 1.0);
-    vec3 col = mix(hotTint, midTint, smoothstep(0.04, 0.42, t));
-    col = mix(col, outerTint, smoothstep(0.42, 0.94, t) * 0.62);
-
-    // Pijar putih-perak lembut saat menyedot karakter teks
-    col = mix(col, vec3(0.95, 0.96, 1.0), uEnergy * 0.25 * (1.0 - exp(-t * 4.5)));
-
-    float alpha = clamp(intensity * 1.18, 0.0, 1.0);
-    gl_FragColor = vec4(col * intensity * 1.24, alpha);
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// GLSL: Cincin lengkung gravitasi (lensing atas & bawah seperti Gargantua)
-// ---------------------------------------------------------------------------
-const LENS_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uEnergy;
-  uniform float uInner;
-  uniform float uOuter;
-  varying vec3 vLocalPos;
-
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  void main() {
-    float r = length(vLocalPos.xy);
-    float t = clamp((r - uInner) / (uOuter - uInner), 0.0, 1.0);
-    if (t <= 0.0 || t >= 1.0) discard;
-
-    float angle = atan(vLocalPos.y, vLocalPos.x);
-
-    // Puncak cahaya di sisi atas dan bawah bola hitam (efek lensa gravitasi)
-    float arcProfile = pow(abs(sin(angle)), 0.72);
-    float flow = noise(vec2(angle * 3.0 + uTime * 0.55, r * 14.0));
-    float flowFine = noise(vec2(angle * 7.0 - uTime * 0.85, r * 26.0));
-    float ribbons = 0.58 + 0.42 * sin(t * 18.0 + flow * 4.2 - uTime * 1.1);
-
-    float innerGlow = smoothstep(0.0, 0.14, t);
-    float outerFade = pow(1.0 - t, 1.9);
-
-    // Asimetri tipis atas-bawah supaya tampak seperti foto asli
-    float topBoost = 0.82 + 0.34 * smoothstep(-0.3, 0.9, sin(angle));
-    float intensity = (0.65 + 0.45 * mix(flow, flowFine, 0.5)) * ribbons * innerGlow * outerFade * (0.42 + 0.78 * arcProfile) * topBoost;
-    intensity *= 1.0 + uEnergy * 0.7;
-
-    vec3 col = mix(vec3(1.0, 1.0, 1.0), vec3(0.76, 0.78, 0.86), smoothstep(0.18, 0.85, t) * 0.5);
-    float alpha = clamp(intensity * 1.32, 0.0, 1.0);
-    gl_FragColor = vec4(col * intensity * 1.28, alpha);
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// GLSL: Cincin foton tipis tepat di sekeliling horizon peristiwa
-// ---------------------------------------------------------------------------
-const PHOTON_RING_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uEnergy;
-  varying vec3 vLocalPos;
-  void main() {
-    float angle = atan(vLocalPos.y, vLocalPos.x);
-    float shimmer = 0.84 + 0.16 * sin(angle * 6.0 - uTime * 1.8) + 0.08 * cos(angle * 11.0 + uTime * 2.4);
-    float glow = shimmer * (1.0 + uEnergy * 0.65);
-    vec3 col = mix(vec3(1.0, 1.0, 1.0), vec3(0.88, 0.9, 0.96), 0.18 + uEnergy * 0.22);
-    gl_FragColor = vec4(col * glow, 0.96);
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// GLSL: Halo atmosfer monokrom lembut di belakang lubang hitam
-// ---------------------------------------------------------------------------
-const CORONA_FRAGMENT = /* glsl */ `
-  uniform float uEnergy;
-  varying vec2 vUv;
-  void main() {
-    float d = length((vUv - 0.5) * 2.0);
-    if (d >= 1.0) discard;
-    float glow = pow(max(0.0, 1.0 - d), 3.4) * (0.24 + uEnergy * 0.26);
-    vec3 col = mix(vec3(0.94, 0.95, 1.0), vec3(0.32, 0.34, 0.44), smoothstep(0.2, 0.85, d));
-    gl_FragColor = vec4(col * glow, glow);
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// GLSL: Partikel debu & cahaya bintang yang mengorbit lalu tersedot ke dalam
-// ---------------------------------------------------------------------------
-const PARTICLE_VERTEX = /* glsl */ `
-  uniform float uTime;
-  uniform float uEnergy;
-  uniform float uPixelRatio;
-  attribute float aPhase;
-  attribute float aRadius;
-  attribute float aSpeed;
-  attribute float aHeight;
-  attribute float aSize;
-  varying float vAlpha;
-
-  void main() {
-    float pull = mod(uTime * (0.09 + uEnergy * 0.26) * aSpeed + aPhase, 1.0);
-    float r = mix(aRadius, 0.88, pull * pull);
-    float theta = aPhase * 6.2831853 + uTime * (0.5 + (1.4 / max(r, 0.8))) * aSpeed + pull * 2.8;
-
-    vec3 pos = vec3(cos(theta) * r, aHeight * (1.0 - pull * 0.88), sin(theta) * r);
-    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-    gl_Position = projectionMatrix * mvPos;
-
-    float fadeIn = smoothstep(0.0, 0.14, pull);
-    float fadeOut = 1.0 - smoothstep(0.76, 1.0, pull);
-    vAlpha = fadeIn * fadeOut * (0.52 + uEnergy * 0.45);
-    gl_PointSize = clamp(aSize * uPixelRatio * (1.0 + uEnergy * 0.45) * (5.8 / max(-mvPos.z, 1.0)), 1.0, 9.0);
-  }
-`;
-
-const PARTICLE_FRAGMENT = /* glsl */ `
-  uniform float uEnergy;
-  varying float vAlpha;
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    if (d > 0.5) discard;
-    float soft = pow(max(0.0, 1.0 - d * 2.0), 2.1);
-    vec3 col = mix(vec3(0.96, 0.97, 1.0), vec3(0.76, 0.78, 0.86), uEnergy * 0.35);
-    gl_FragColor = vec4(col, soft * vAlpha);
-  }
-`;
 
 /**
  * Aset 3D Black Hole bergaya Gargantua (miring diagonal dengan cakram akresi,
  * cincin lengkung gravitasi, cincin foton, dan partikel debu yang mengorbit).
  */
-export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-48 w-64 sm:h-56 sm:w-80' }) => {
+export const BlackHole3D: React.FC<BlackHole3DProps> = ({
+  phase,
+  className = 'h-48 w-64 sm:h-56 sm:w-80',
+  paused = false,
+}) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<BlackHolePhase>(phase);
+  const pausedRef = useRef<boolean>(paused);
   phaseRef.current = phase;
+  pausedRef.current = paused;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -361,6 +149,8 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
     const photonUniforms = {
       uTime: { value: 0 },
       uEnergy: { value: 0 },
+      uInner: { value: 0.925 },
+      uOuter: { value: 1.045 },
     };
     const photonMat = track(
       new THREE.ShaderMaterial({
@@ -373,7 +163,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
         blending: THREE.AdditiveBlending,
       })
     );
-    const photonGeo = track(new THREE.RingGeometry(0.935, 0.985, 96, 1));
+    const photonGeo = track(new THREE.RingGeometry(0.925, 1.045, 96, 4));
     const photonMesh = new THREE.Mesh(photonGeo, photonMat);
     photonMesh.position.z = 0.02;
     photonMesh.renderOrder = 3;
@@ -385,6 +175,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
       uEnergy: { value: 0 },
       uInner: { value: 0.95 },
       uOuter: { value: 3.65 },
+      uOpacity: { value: 1.0 },
     };
     const diskMat = track(
       new THREE.ShaderMaterial({
@@ -399,7 +190,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
     );
     const diskGeo = track(new THREE.RingGeometry(0.95, 3.65, 112, 10));
     const diskMesh = new THREE.Mesh(diskGeo, diskMat);
-    diskMesh.rotation.x = Math.PI * 0.455; // hampir edge-on, sedikit miring agar terlihat 3D
+    diskMesh.rotation.x = Math.PI * 0.455;
     diskMesh.renderOrder = 4;
     rootGroup.add(diskMesh);
 
@@ -409,6 +200,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
       uEnergy: { value: 0 },
       uInner: { value: 0.92 },
       uOuter: { value: 3.1 },
+      uOpacity: { value: 0.72 },
     };
     const bladeMat = track(
       new THREE.ShaderMaterial({
@@ -504,7 +296,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
 
     // Parallax sentuh / kursor halus (hanya di desktop)
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || pausedRef.current) return;
       _pointerTarget.x = ((e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1) * 0.14;
       _pointerTarget.y = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1) * 0.09;
     };
@@ -596,6 +388,13 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
       const now = performance.now();
       const dt = Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
+
+      if (pausedRef.current) {
+        // Hemat CPU/GPU saat mode eksplorasi fullscreen aktif
+        frameId = window.setTimeout(tick, 180);
+        return;
+      }
+
       renderFrame(dt);
       if (isSoftwareGl) afterDraw(tick);
       else frameId = requestAnimationFrame(tick);

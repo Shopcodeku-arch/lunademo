@@ -78,7 +78,7 @@ export const EngineModelSwitcher: React.FC<EngineModelSwitcherProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed left-3 right-3 top-[70px] z-50 w-auto sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-[292px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.82)] backdrop-blur-xl"
+            className="fixed left-3 right-3 top-[72px] z-50 w-auto sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2.5 sm:w-[292px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.82)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2 border-b border-white/[0.08]">
               <span className="text-[11px] font-semibold tracking-wide text-neutral-300">

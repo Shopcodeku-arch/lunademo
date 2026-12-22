@@ -19,6 +19,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { CodingSwitchModal } from './components/CodingSwitchModal';
 import { UserAvatar } from './components/UserAvatar';
 import { ShareModal } from './components/ShareModal';
+import { EngineModelSwitcher } from './components/EngineModelSwitcher';
 import { useLocation, navigate, isLibraryPath, isArtifactsPath } from './utils/router';
 import { setPageMeta } from './utils/pageMeta';
 import { chatPath, chatUrl, MISSING_CHAT_MESSAGE, NEW_CHAT_PATH, parseChatRoute } from './utils/chatRoutes';
@@ -44,7 +45,7 @@ import { friendlyFirebaseError, getFirebaseUser, signOutFirebase, subscribeAuth 
 import { resolveAttachment } from './utils/attachment';
 import { cleanCustomPrompt } from './utils/persona';
 import { createSmoothStream } from './utils/smoothStream';
-import { DEFAULT_MODEL, getModelDef, normalizeModel } from './models';
+import { DEFAULT_ENGINE_MODEL_ID, DEFAULT_MODEL, getEngineModelDef, getModelDef, normalizeModel } from './models';
 
 // Halaman berat dimuat hanya saat dibuka, supaya layar obrolan tampil lebih cepat
 const Library = lazy(() => import('./library/Library').then((m) => ({ default: m.Library })));
@@ -54,6 +55,15 @@ const SharedChatView = lazy(() => import('./components/SharedChatView').then((m)
 const WhatsNew = lazy(() => import('./library/WhatsNew').then((m) => ({ default: m.WhatsNew })));
 
 const MODEL_STORAGE_KEY = 'luna_model';
+const ENGINE_STORAGE_KEY = 'lumi_engine_model';
+
+function readStoredEngine(): string {
+  try {
+    return getEngineModelDef(localStorage.getItem(ENGINE_STORAGE_KEY)).id;
+  } catch {
+    return DEFAULT_ENGINE_MODEL_ID;
+  }
+}
 
 interface Banner {
   kind: 'error' | 'info' | 'warning';
@@ -168,6 +178,17 @@ export default function App() {
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [activeChat, setActiveChat] = useState<ChatSession | null>(null);
   const [selectedModel, setSelectedModel] = useState<ModelVariant>(readStoredModel);
+  const [selectedEngineId, setSelectedEngineId] = useState<string>(readStoredEngine);
+
+  const chooseEngine = useCallback((id: string) => {
+    const resolved = getEngineModelDef(id).id;
+    setSelectedEngineId(resolved);
+    try {
+      localStorage.setItem(ENGINE_STORAGE_KEY, resolved);
+    } catch {
+      // abaikan jika penyimpanan browser penuh / diblokir
+    }
+  }, []);
   // Di HP bilah sisi tertutup saat pertama masuk (langsung beranda); di layar lebar terbuka
   const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 768
@@ -1281,14 +1302,16 @@ export default function App() {
               </svg>
             </button>
 
-            {/* Nama merek Lumi */}
-            <div className="flex min-w-0 items-center gap-2.5 select-none">
-              <span className="bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
+            {/* Nama merek Lumi & pemilih model mesin AI */}
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <span className="select-none bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
                 Lumi
               </span>
-              <span className="hidden min-[440px]:inline text-[11px] sm:text-xs text-neutral-400 font-medium whitespace-nowrap">
-                oleh Gimoy Studio
-              </span>
+              <EngineModelSwitcher
+                selectedEngineId={selectedEngineId}
+                onSelectEngine={chooseEngine}
+                disabled={isLoading}
+              />
             </div>
           </div>
 

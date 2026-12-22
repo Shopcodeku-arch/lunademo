@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { ModelVariant } from '../../types';
+import type { EngineModelIconId } from '../../models';
 
 export interface LumiIconProps {
   className?: string;
@@ -158,4 +159,95 @@ export const ModelIcon: React.FC<LumiIconProps & { model: ModelVariant }> = ({ m
     default:
       return <KnowledgeIcon {...props} />;
   }
+};
+
+/**
+ * Ikon model mesin AI untuk pemilih model di header atas (samping tulisan "Lumi").
+ * - `blackhole`: ikon Gargantua Black Hole monokrom khas Lumi (statis & tajam)
+ * - `claude`: ikon starburst khas Anthropic Claude (siap dipakai saat model Claude ditambahkan)
+ * - `openai`: ikon simpul geometris OpenAI (siap dipakai)
+ * - `gemini`: ikon bintang 4-sudut Gemini (siap dipakai)
+ */
+export const EngineBrandIcon: React.FC<{
+  icon: EngineModelIconId;
+  className?: string;
+}> = ({ icon, className = 'h-4 w-4 shrink-0' }) => {
+  const uid = useId().replace(/:/g, '');
+
+  if (icon === 'blackhole') {
+    const bladeId = `lumi-eng-bh-blade-${uid}`;
+    const ringId = `lumi-eng-bh-ring-${uid}`;
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={bladeId} x1="0" y1="12" x2="24" y2="12" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="20%" stopColor="currentColor" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="currentColor" stopOpacity="1" />
+            <stop offset="80%" stopColor="currentColor" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={ringId} x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="currentColor" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-33 12 12)">
+          <path
+            d="M5.5 11.4C6 7 8.7 4.8 12 4.8C15.3 4.8 18 7 18.5 11.4"
+            stroke="currentColor"
+            strokeOpacity="0.88"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M6.2 12.7C6.8 16.9 9.1 19 12 19C14.9 19 17.2 16.9 17.8 12.7"
+            stroke="currentColor"
+            strokeOpacity="0.72"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="12" r="5.3" fill="#05060a" stroke={`url(#${ringId})`} strokeWidth="0.9" />
+          <path
+            d="M0.8 12.2C5.2 11.2 8.6 10.9 12 10.9C15.4 10.9 18.8 11.2 23.2 12.2C18.8 13.0 15.4 13.2 12 13.2C8.6 13.2 5.2 13.0 0.8 12.2Z"
+            fill={`url(#${bladeId})`}
+          />
+          <line x1="3.4" y1="11.9" x2="20.6" y2="11.9" stroke="currentColor" strokeOpacity="0.95" strokeWidth="0.75" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (icon === 'claude') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+        <path d="M12 2.2c.55 0 1 .45 1 1v5.15l3.64-3.64a1 1 0 1 1 1.42 1.42L14.4 9.8l5.15-.01a1 1 0 1 1 0 2h-5.15l3.66 3.66a1 1 0 0 1-1.42 1.42L13 13.2v5.6a1 1 0 1 1-2 0v-5.6l-3.64 3.67a1 1 0 0 1-1.42-1.42L9.6 11.8H4.45a1 1 0 1 1 0-2H9.6L5.94 6.13a1 1 0 0 1 1.42-1.42L11 8.35V3.2c0-.55.45-1 1-1Z" />
+      </svg>
+    );
+  }
+
+  if (icon === 'openai') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M12 2.8a4.6 4.6 0 0 1 4.4 3.2A4.6 4.6 0 0 1 20 12a4.6 4.6 0 0 1-3.6 6A4.6 4.6 0 0 1 12 21.2a4.6 4.6 0 0 1-4.4-3.2A4.6 4.6 0 0 1 4 12a4.6 4.6 0 0 1 3.6-6A4.6 4.6 0 0 1 12 2.8Z" />
+      </svg>
+    );
+  }
+
+  if (icon === 'gemini') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+        <path d="M12 2c.35 5.45 4.55 9.65 10 10-5.45.35-9.65 4.55-10 10-.35-5.45-4.55-9.65-10-10 5.45-.35 9.65-4.55 10-10Z" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
+    </svg>
+  );
 };

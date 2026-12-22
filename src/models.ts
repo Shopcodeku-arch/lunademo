@@ -121,3 +121,49 @@ export function normalizeModel(value: unknown): ModelVariant {
 export function getModelDef(value: unknown): ModelDef {
   return BY_ID[normalizeModel(value)];
 }
+
+/**
+ * Daftar model mesin AI yang bisa dipilih di dropdown header samping logo "Lumi".
+ * Saat ini hanya berisi lumi-soul 1.1 (ikon Black Hole).
+ * Untuk menambah model baru nanti (misalnya Claude Anthropic), cukup tambahkan satu objek baru di array ENGINE_MODELS di bawah:
+ *
+ *   {
+ *     id: 'claude-sonnet',
+ *     name: 'Claude Sonnet',
+ *     provider: 'Anthropic',
+ *     description: 'Penalaran mendalam dan penulisan terstruktur.',
+ *     icon: 'claude',
+ *     available: true,
+ *   }
+ */
+export type EngineModelIconId = 'blackhole' | 'claude' | 'openai' | 'gemini' | 'custom';
+
+export interface EngineModelDef {
+  id: string;
+  name: string;
+  provider: string;
+  description: string;
+  icon: EngineModelIconId;
+  badge?: string;
+  available: boolean;
+}
+
+export const ENGINE_MODELS: EngineModelDef[] = [
+  {
+    id: 'lumi-soul-1.1',
+    name: LUMI_MODEL_VERSION,
+    provider: 'Gimoy Studio',
+    description: 'Model utama Lumi dengan pemahaman real-time, kode utuh, dan analisis dokumen.',
+    icon: 'blackhole',
+    badge: 'Utama',
+    available: true,
+  },
+];
+
+export const DEFAULT_ENGINE_MODEL_ID = ENGINE_MODELS[0].id;
+
+export function getEngineModelDef(id?: string | null): EngineModelDef {
+  if (!id) return ENGINE_MODELS[0];
+  return ENGINE_MODELS.find((m) => m.id === id) ?? ENGINE_MODELS[0];
+}
+

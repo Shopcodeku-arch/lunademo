@@ -140,14 +140,27 @@ function getLegacySessionUser(req: express.Request): string | null {
   return verifySessionToken(token);
 }
 
+function effectiveHost(req: express.Request): string | undefined {
+  const fwd = req.headers['x-forwarded-host'];
+  const raw = Array.isArray(fwd) ? fwd[0] : fwd;
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw.split(',')[0].trim();
+  }
+  return req.headers.host;
+}
+
 function requireLegacySession(req: express.Request, res: express.Response, next: express.NextFunction) {
   const auth = req.headers.authorization;
   const usingBearer = Boolean(auth && /^Bearer\s+.+$/i.test(auth));
   const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase());
   if (isMutation && !usingBearer) {
     const origin = req.headers.origin;
-    if (origin && !isAllowedOrigin(origin, req.headers.host)) {
+    const hasCustomHeader = typeof req.headers['x-requested-with'] === 'string' && req.headers['x-requested-with'].length > 0;
+    if (origin && !isAllowedOrigin(origin, effectiveHost(req))) {
       return res.status(403).json({ error: 'Asal permintaan tidak diizinkan.' });
+    }
+    if (!origin && !hasCustomHeader && parseCookie(req.headers.cookie, SESSION_COOKIE)) {
+      return res.status(403).json({ error: 'Permintaan tidak dapat diverifikasi asalnya.' });
     }
   }
   const user = getLegacySessionUser(req);
@@ -167,11 +180,13 @@ function setSessionCookie(req: express.Request, res: express.Response, token: st
   const attrs = [
     `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
     'HttpOnly',
-    'SameSite=Lax',
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
     'Path=/',
     `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
   ];
-  if (isHttps) attrs.push('Secure');
+  if (isHttps) {
+    attrs.push('Secure', 'Partitioned');
+  }
   res.setHeader('Set-Cookie', attrs.join('; '));
 }
 
@@ -251,7 +266,8 @@ app.use(express.json({ limit: '15mb' }));
 // Scoped CORS middleware (allows same-host, local dev, production & Vercel previews)
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && isAllowedOrigin(origin, req.headers.host)) {
+  const host = effectiveHost(req);
+  if (origin && isAllowedOrigin(origin, host)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -260,7 +276,7 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Expose-Headers', 'X-Luna-Vision');
   }
   if (req.method === 'OPTIONS') {
-    if (origin && !isAllowedOrigin(origin, req.headers.host)) {
+    if (origin && !isAllowedOrigin(origin, host)) {
       return res.status(403).end();
     }
     return res.status(204).end();

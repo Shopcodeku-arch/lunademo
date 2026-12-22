@@ -13,13 +13,12 @@ import {
   Check,
   X,
   MoreVertical,
-  BookOpen,
   Share2,
   Loader2,
   Lock,
   Link2,
-  Archive,
 } from 'lucide-react';
+import { ArtifactIcon, LibraryIcon } from './icons/LumiIcons';
 import { ChatSummary, UserProfile } from '../types';
 import { LunaOrb } from './LunaOrb';
 import { UserAvatar } from './UserAvatar';
@@ -434,7 +433,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'border-white/[0.09] bg-white/[0.03] text-neutral-200 hover:border-white/25 hover:bg-white/[0.08]'
                 }`}
               >
-                <Archive className="h-3.5 w-3.5 text-neutral-300 shrink-0" />
+                <ArtifactIcon className="h-4 w-4 text-neutral-300 shrink-0" />
                 <span className="truncate">Artefak</span>
               </Link>
               <Link
@@ -447,7 +446,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'border-white/[0.09] bg-white/[0.03] text-neutral-200 hover:border-white/25 hover:bg-white/[0.08]'
                 }`}
               >
-                <BookOpen className="h-3.5 w-3.5 text-neutral-300 shrink-0" />
+                <LibraryIcon className="h-4 w-4 text-neutral-300 shrink-0" />
                 <span className="truncate">Perpustakaan</span>
               </Link>
             </div>

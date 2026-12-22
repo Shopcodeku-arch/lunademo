@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ArrowUpDown, BookOpen, Bookmark, Loader2, RefreshCw, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, Loader2, RefreshCw, Search, X } from 'lucide-react';
+import { LibraryIcon } from '../components/icons/LumiIcons';
 import { Link, navigate } from '../utils/router';
 import { setPageMeta } from '../utils/pageMeta';
 import {
@@ -40,7 +41,7 @@ const Cover: React.FC<{ src?: string; alt: string; className?: string }> = ({ sr
   if (!src || mode === 'failed') {
     return (
       <div className={`grid place-items-center bg-[#0d0e14] text-neutral-600 ${className}`}>
-        <BookOpen className="h-7 w-7" />
+        <LibraryIcon className="h-7 w-7" />
       </div>
     );
   }
@@ -496,7 +497,7 @@ export const KomikDetailView: React.FC<{ id: string; search: string }> = ({ id, 
                 to={readLink}
                 className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-neutral-950 transition-all hover:bg-neutral-200 active:scale-95"
               >
-                <BookOpen className="h-4 w-4" />
+                <LibraryIcon className="h-4 w-4" />
                 {resume ? `Lanjutkan ${progress.label}` : 'Mulai membaca'}
               </Link>
             )}

@@ -148,6 +148,40 @@ export const DoneIcon: React.FC<LumiIconProps> = ({ className, strokeWidth = 2.0
   </svg>
 );
 
+/**
+ * Artefak — Ikon folder terbuka bergaris tegas dengan penutup depan miring ke kanan.
+ * Disesuaikan dari aset ikon yang diunggah pengguna.
+ */
+export const ArtifactIcon: React.FC<LumiIconProps> = ({ className, strokeWidth = 1.95, title }) => (
+  <svg {...baseProps(className, title)} strokeWidth={strokeWidth}>
+    {/* Panel belakang dengan tab kiri atas */}
+    <path d="M2.25 18.85V5.55a1.35 1.35 0 0 1 1.35-1.35h3.55c.4 0 .78.18 1.04.48l1.24 1.42c.26.3.64.48 1.04.48h6.88a1.35 1.35 0 0 1 1.35 1.35v1.6" />
+    {/* Penutup depan folder miring ke kanan */}
+    <path d="M2.25 18.85 4.82 10.7a1.3 1.3 0 0 1 1.24-.92h14.42c.9 0 1.54.88 1.26 1.74l-2.32 7.22a1.3 1.3 0 0 1-1.24.91H3.2c-.66 0-1.15-.63-.95-1.2Z" />
+  </svg>
+);
+
+/**
+ * Perpustakaan — Dua buku berdiri perspektif isometrik dengan punggung melengkung
+ * dan ruang negatif pada bagian atas halaman.
+ * Disesuaikan dari aset ikon yang diunggah pengguna.
+ */
+export const LibraryIcon: React.FC<LumiIconProps> = ({ className, title }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className ?? 'h-4 w-4 shrink-0'}
+    role={title ? 'img' : undefined}
+    aria-hidden={title ? undefined : true}
+    aria-label={title}
+  >
+    {/* Buku belakang (kiri atas) */}
+    <path d="M2.9 6.6c0-1 .52-1.62 1.42-2.08l6.22-3.2c.66-.34 1.34.03 1.34.72v.95c0 .25-.14.47-.36.59l-.45.23c-.18.09-.38.07-.55-.02L5.68 6.26c-.98.5-.76 1.62.28 1.88.38.1.8.04 1.17-.15l6.46-3.3c.65-.33 1.38.05 1.38.75v.55c0 .31-.18.6-.46.74L7.7 10.2c-.46.24-.82.66-.82 1.2v6.9c0 .33-.29.58-.62.54-1.56-.18-3.36-.88-3.36-2.34V6.6Z" />
+    {/* Buku depan (kanan bawah) */}
+    <path d="M8.85 10.75c0-1.08.56-1.76 1.54-2.26l5.95-3.04c.66-.34 1.36.04 1.36.76v1.08c0 .28-.16.54-.41.67l-.45.23c-.2.1-.43.09-.61-.02l-4.56 2.33c-1.02.52-.82 1.7.26 1.98.4.1.84.03 1.24-.17l6.95-3.55c.72-.37 1.58.15 1.58.96v8.35c0 .54-.3 1.03-.78 1.27l-7.22 3.68c-1.62.82-4.85.1-4.85-1.92v-10.34Z" />
+  </svg>
+);
+
 /** Memilih ikon kustom yang sesuai untuk ketiga mode Lumi. */
 export const ModelIcon: React.FC<LumiIconProps & { model: ModelVariant }> = ({ model, ...props }) => {
   switch (model) {

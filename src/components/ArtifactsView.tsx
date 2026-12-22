@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Archive,
   Download,
   ExternalLink,
   Eye,
@@ -14,7 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { CoderIcon } from './icons/LumiIcons';
+import { ArtifactIcon, CoderIcon } from './icons/LumiIcons';
 import type { ChatMessage, ChatSummary, UserProfile } from '../types';
 import { StorageService } from '../services/storage';
 import { makeMessageDurable } from '../services/messageMedia';
@@ -397,7 +396,7 @@ export const ArtifactsView: React.FC<ArtifactsViewProps> = ({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-neutral-400">
-              <Archive className="w-5 h-5" />
+              <ArtifactIcon className="w-5 h-5" />
               <span className="text-xs font-semibold uppercase tracking-[0.14em]">Brankas Akun</span>
             </div>
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-white">
@@ -459,7 +458,7 @@ export const ArtifactsView: React.FC<ArtifactsViewProps> = ({
         {!user ? (
           <div className="rounded-2xl border border-white/[0.09] bg-[#0b0c12] p-10 text-center space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-neutral-200">
-              <Archive className="w-6 h-6" />
+              <ArtifactIcon className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-white">Masuk untuk melihat artefak Anda</h2>

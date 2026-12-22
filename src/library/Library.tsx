@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { LibraryIcon } from '../components/icons/LumiIcons';
 import { Link, parseLibraryRoute } from '../utils/router';
 import { setPageMeta } from '../utils/pageMeta';
 import { DONGENG, FEATURED_SLUGS, getDongeng } from './dongengData';
@@ -16,7 +17,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const HubCover: React.FC<{ src?: string }> = ({ src }) => {
   const [mode, setMode] = useState<'direct' | 'proxy' | 'failed'>('direct');
   useEffect(() => setMode('direct'), [src]);
-  if (!src || mode === 'failed') return <BookOpen className="h-4 w-4 text-neutral-500" />;
+  if (!src || mode === 'failed') return <LibraryIcon className="h-4 w-4 text-neutral-500" />;
   return (
     <img
       src={mode === 'proxy' ? komikProxyUrl(src) : src}

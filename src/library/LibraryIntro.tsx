@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { LibraryIcon } from '../components/icons/LumiIcons';
 
 const SEEN_KEY = 'luna:libintro:at';
 
@@ -65,7 +65,7 @@ export const LibraryIntro: React.FC<Props> = ({ name, onDone }) => {
       {/* Sapaan editorial */}
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
         <div className="lib-intro-badge">
-          <BookOpen className="h-6 w-6 text-neutral-100" strokeWidth={1.6} />
+          <LibraryIcon className="h-6 w-6 text-neutral-100" />
         </div>
         <h1 className="lib-intro-title mt-7 max-w-md break-words text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl">
           Ingin membaca apa{name ? ',' : ' hari ini?'}

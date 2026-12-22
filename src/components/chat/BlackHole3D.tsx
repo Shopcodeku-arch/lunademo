@@ -554,7 +554,7 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
     const renderFrame = (dt: number) => {
       const currentPhase = phaseRef.current;
       const targetEnergy = currentPhase === 'sucking' ? 1.0 : currentPhase === 'spawning' ? 0.55 : 0.0;
-      const targetScale = currentPhase === 'sucking' ? 0.94 : currentPhase === 'spawning' ? 1.06 : 1.0;
+      const targetScale = currentPhase === 'sucking' ? 0.98 : currentPhase === 'spawning' ? 1.07 : 1.0;
 
       energy = THREE.MathUtils.damp(energy, targetEnergy, currentPhase === 'sucking' ? 6.5 : 3.2, dt);
       scaleVal = THREE.MathUtils.damp(scaleVal, targetScale, 5.2, dt);

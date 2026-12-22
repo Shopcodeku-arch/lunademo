@@ -383,7 +383,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   const iconBtn =
-    'flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/[0.08] active:scale-90 transition-all duration-150';
+    'flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/[0.08] active:scale-90 transition-all duration-150';
 
   const placeholder = disabled
     ? 'Membuka obrolan...'
@@ -538,8 +538,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-2 sm:px-3 pb-2 pt-0.5">
-          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+        <div className="flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-3 pb-2 pt-0.5">
+          <div className="flex items-center gap-0 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
@@ -614,7 +614,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             <ModelSelector
               variant="compact"
               selectedModel={selectedModel}
@@ -626,7 +626,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               <button
                 type="button"
                 onClick={onStopGeneration}
-                className="flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#020204] hover:opacity-90 active:scale-90 transition-all"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#020204] hover:opacity-90 active:scale-90 transition-all"
                 title="Hentikan jawaban"
                 aria-label="Hentikan jawaban"
               >
@@ -637,7 +637,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 type="button"
                 onClick={handleSend}
                 disabled={!canSubmit}
-                className={`flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ${
                   canSubmit
                     ? 'bg-white text-[#020204] hover:bg-neutral-200 active:scale-90'
                     : 'bg-white/[0.08] text-neutral-500 cursor-not-allowed'

@@ -1247,13 +1247,13 @@ export default function App() {
         data-busy={isLoading}
       >
         {/* Bilah atas */}
-        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] px-3 sm:px-4 md:px-6 pointer-events-auto">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="luna-glass absolute top-0 inset-x-0 z-30 flex h-16 shrink-0 items-center justify-between gap-1.5 sm:gap-3 border-b border-white/[0.08] px-2.5 sm:px-4 md:px-6 pointer-events-auto">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
             {/* Tombol menu SVG animasi khusus tanpa background/bingkai */}
             <button
               type="button"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="group relative flex h-10 w-10 shrink-0 items-center justify-center bg-transparent border-0 shadow-none text-[#f4f5f8] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:opacity-80 active:scale-[0.92] focus-visible:rounded-lg cursor-pointer"
+              className="group relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center bg-transparent border-0 shadow-none text-[#f4f5f8] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:opacity-80 active:scale-[0.92] focus-visible:rounded-lg cursor-pointer"
               title={isSidebarOpen ? 'Tutup Bilah Sisi' : 'Buka Bilah Sisi'}
               aria-label="Toggle Menu"
               aria-expanded={isSidebarOpen}
@@ -1261,7 +1261,7 @@ export default function App() {
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-[22px] w-[22px] overflow-visible"
+                className="h-[21px] w-[21px] sm:h-[22px] sm:w-[22px] overflow-visible"
                 aria-hidden="true"
               >
                 <defs>
@@ -1303,8 +1303,8 @@ export default function App() {
             </button>
 
             {/* Nama merek Lumi & pemilih model mesin AI */}
-            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-              <span className="select-none bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[22px] font-bold tracking-tight leading-none text-transparent">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+              <span className="shrink-0 select-none bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-[19px] sm:text-[22px] font-bold tracking-tight leading-none text-transparent">
                 Lumi
               </span>
               <EngineModelSwitcher
@@ -1316,7 +1316,7 @@ export default function App() {
           </div>
 
           {/* Sisi kanan */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               onClick={startNewChat}
               className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-neutral-100 transition-colors hover:border-white/35 hover:bg-white/[0.12] active:scale-95 cursor-pointer whitespace-nowrap"
@@ -1343,19 +1343,19 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openShare(viewChat.id)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
+                className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
                 title="Bagikan obrolan ini"
                 aria-label="Bagikan obrolan ini"
               >
-                <Share2 className="h-4 w-4" />
+                <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             )}
 
             {currentUser?.uid ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5">
                 {/* Profil: hanya tampilan, tidak bisa diklik */}
                 <div
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] p-1 sm:pr-3 select-none cursor-default"
+                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] p-0.5 sm:p-1 sm:pr-3 select-none cursor-default"
                   title={`${currentUser.displayName} (${currentUser.email || currentUser.username})`}
                 >
                   <UserAvatar user={currentUser} className="h-7 w-7" ringClassName="ring-1 ring-white/35" />
@@ -1368,17 +1368,17 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsSettingsModalOpen(true)}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
+                  className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 transition-colors hover:border-white/30 hover:bg-white/[0.10] hover:text-white active:scale-90 cursor-pointer"
                   title="Edit profil & pengaturan"
                   aria-label="Edit profil dan pengaturan"
                 >
-                  <SquarePen className="h-[15px] w-[15px]" aria-hidden="true" />
+                  <SquarePen className="h-[14px] w-[14px] sm:h-[15px] sm:w-[15px]" aria-hidden="true" />
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => setIsAuthModalOpen(true)}
-                className="flex items-center gap-2 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 px-3 sm:px-3.5 py-1.5 text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer border border-neutral-200"
+                className="flex shrink-0 items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full bg-white hover:bg-neutral-100 text-neutral-900 px-2.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer border border-neutral-200"
                 title="Masuk dengan Akun Google"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">

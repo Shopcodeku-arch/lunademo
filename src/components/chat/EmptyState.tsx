@@ -364,20 +364,20 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
   const blackHolePhase: BlackHolePhase = sendingSlot !== null ? 'sucking' : phase;
 
   return (
-    <div className="msg-in flex w-full flex-col items-center justify-center px-2 pb-3 pt-1 text-center sm:py-3">
+    <div className="msg-in flex w-full flex-col items-center justify-center px-1 sm:px-2 pb-2 pt-0 text-center sm:py-2">
       {/* Aset 3D Black Hole monokrom di tengah (z-10 agar huruf masuk ke balik horizon hitam) */}
       <div ref={holeWrapRef} className="relative z-10 flex items-center justify-center">
         <BlackHole3D
           phase={blackHolePhase}
-          className="h-[200px] w-[300px] sm:h-[248px] sm:w-[380px]"
+          className="h-[172px] w-[272px] sm:h-[196px] sm:w-[316px] lg:h-[212px] lg:w-[344px]"
         />
       </div>
 
       {/* Sapaan utama obsidian-putih bersih */}
-      <div className="relative z-[5] mt-1 w-full max-w-xl space-y-1 sm:mt-2">
+      <div className="relative z-[5] mt-0.5 w-full max-w-2xl space-y-1 sm:mt-1">
         <h1
           data-testid="greeting"
-          className="text-[24px] font-medium leading-[1.2] tracking-[-0.025em] text-white [overflow-wrap:anywhere] sm:text-[34px]"
+          className="text-[22px] font-medium leading-[1.2] tracking-[-0.025em] text-white [overflow-wrap:anywhere] sm:text-[28px] lg:text-[31px]"
         >
           Halo {firstName}, apa yang ingin Anda tanyakan?
         </h1>
@@ -392,7 +392,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
         onMouseLeave={() => {
           if (sendingSlot === null) setPaused(false);
         }}
-        className="relative z-[6] mt-5 flex w-full max-w-md flex-col items-stretch sm:mt-7"
+        className="relative z-[6] mt-4 flex w-full max-w-md flex-col items-stretch sm:mt-5"
       >
         <div className="flex flex-col divide-y divide-white/[0.06]" role="list" aria-label="Saran pertanyaan">
           {activeItems.map((item, slot) => {
@@ -424,7 +424,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
                 }}
                 whileTap={sendingSlot === null ? { scale: 0.985 } : undefined}
                 aria-label={`Kirim pertanyaan: ${item.text}`}
-                className="group relative flex w-full items-center justify-between gap-3 py-2.5 text-left transition-opacity focus:outline-none focus-visible:text-white disabled:cursor-default sm:py-3"
+                className="group relative flex w-full items-center justify-between gap-3 py-2 text-left transition-opacity focus:outline-none focus-visible:text-white disabled:cursor-default sm:py-2.5"
               >
                 {/* Jejak cahaya foton tipis saat baris dikirim */}
                 <AnimatePresence>
@@ -559,7 +559,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ currentUser, selectedMod
         </div>
 
         {/* Tombol Ide berikutnya / indikator mengirim */}
-        <div className="mt-3 flex h-6 items-center justify-center">
+        <div className="mt-2.5 flex h-6 items-center justify-center sm:mt-3">
           <AnimatePresence mode="wait">
             {sendingSlot !== null ? (
               <motion.span

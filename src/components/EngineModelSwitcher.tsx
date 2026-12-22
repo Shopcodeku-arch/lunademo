@@ -45,7 +45,7 @@ export const EngineModelSwitcher: React.FC<EngineModelSwitcherProps> = ({
   const availableCount = ENGINE_MODELS.filter((m) => m.available).length;
 
   return (
-    <div ref={rootRef} className="relative min-w-0">
+    <div ref={rootRef} className="relative min-w-0 flex-1 sm:flex-none">
       <button
         type="button"
         disabled={disabled}
@@ -54,16 +54,16 @@ export const EngineModelSwitcher: React.FC<EngineModelSwitcherProps> = ({
         aria-expanded={open}
         aria-label={`Model aktif: ${active.name} (${active.provider}). Klik untuk memilih model.`}
         data-testid="engine-model-switcher"
-        className={`flex h-8 max-w-[165px] sm:max-w-[220px] items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
+        className={`flex h-8 max-w-full min-w-0 items-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-2.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
           open
             ? 'border-white/30 bg-white/[0.12] text-white'
             : 'border-white/[0.11] bg-white/[0.04] text-neutral-200 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
         }`}
       >
-        <EngineBrandIcon icon={active.icon} className="h-[17px] w-[17px] shrink-0 text-white" />
-        <span className="truncate font-mono text-[11.5px] tracking-tight">{active.name}</span>
+        <EngineBrandIcon icon={active.icon} className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px] shrink-0 text-white" />
+        <span className="min-w-0 truncate font-mono text-[11px] sm:text-[11.5px] tracking-tight">{active.name}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform duration-150 ${
+          className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-neutral-400 transition-transform duration-150 ${
             open ? 'rotate-180 text-white' : ''
           }`}
         />
@@ -78,7 +78,7 @@ export const EngineModelSwitcher: React.FC<EngineModelSwitcherProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-0 top-full mt-2 z-50 w-[268px] sm:w-[292px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.82)] backdrop-blur-xl"
+            className="fixed left-3 right-3 top-[70px] z-50 w-auto sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-[292px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.82)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2 border-b border-white/[0.08]">
               <span className="text-[11px] font-semibold tracking-wide text-neutral-300">

@@ -511,14 +511,16 @@ export const BlackHole3D: React.FC<BlackHole3DProps> = ({ phase, className = 'h-
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const resize = () => {
-      const nextW = container.clientWidth || 320;
-      const nextH = container.clientHeight || 224;
+      const nextW = container.clientWidth;
+      const nextH = container.clientHeight;
+      if (nextW < 4 || nextH < 4) return;
       if (nextW === width && nextH === height) return;
       width = nextW;
       height = nextH;
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      renderer.render(scene, camera);
     };
     const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     resizeObserver?.observe(container);

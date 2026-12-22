@@ -47,7 +47,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
 
   if (variant === 'compact') {
     return (
-      <div ref={menuRef} className={`relative min-w-0 ${className}`}>
+      <div ref={menuRef} className={`sm:relative min-w-0 ${className}`}>
         <button
           type="button"
           disabled={disabled}
@@ -60,16 +60,16 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               ? 'Tunggu Lumi selesai menjawab untuk berganti model'
               : `${activeDef.name} · ${LUMI_MODEL_VERSION}`
           }
-          className={`flex h-9 sm:h-8 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-[12px] font-medium transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 ${
+          className={`flex h-8 max-w-full min-w-0 items-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 text-[11px] sm:text-[12px] font-medium whitespace-nowrap transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 ${
             open
               ? 'border-white/30 bg-white/[0.12] text-white'
               : 'border-white/[0.10] bg-white/[0.04] text-neutral-200 hover:border-white/22 hover:bg-white/[0.08] hover:text-white'
           }`}
         >
-          <ModelIcon model={activeDef.id} className="h-[15px] w-[15px] shrink-0 text-white" />
-          <span className="truncate">{activeDef.short}</span>
+          <ModelIcon model={activeDef.id} className="h-[14px] w-[14px] sm:h-[15px] sm:w-[15px] shrink-0 text-white" />
+          <span className="min-w-0 truncate">{activeDef.short}</span>
           <ChevronDown
-            className={`h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform duration-150 ${
+            className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-neutral-400 transition-transform duration-150 ${
               open ? 'rotate-180 text-white' : ''
             }`}
           />
@@ -84,7 +84,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 bottom-full mb-2.5 z-50 w-[268px] sm:w-[292px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+              className="absolute left-0 right-0 bottom-full mb-2 sm:left-auto sm:right-0 sm:mb-2.5 z-50 sm:w-[304px] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b0c12]/98 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl"
             >
               <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2 border-b border-white/[0.08]">
                 <span className="text-[11px] font-semibold tracking-wide text-neutral-300">

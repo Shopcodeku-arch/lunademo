@@ -263,8 +263,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
         onPointerDown={markIntent}
         className={`scrollbar-thin w-full min-h-0 flex-1 overflow-x-hidden overscroll-none px-4 [overflow-anchor:none] ${
           isEmpty
-            ? 'flex flex-col overflow-y-auto pb-4 pt-20 sm:pt-24'
-            : 'overflow-y-auto pb-6 pt-20 sm:pt-22'
+            ? 'flex flex-col overflow-y-auto pb-3 pt-[72px] sm:pt-[76px]'
+            : 'overflow-y-auto pb-6 pt-[76px] sm:pt-20'
         }`}
       >
         {/* Layar awal dipusatkan dengan margin otomatis: bila isinya lebih tinggi dari layar (nama panjang, layar pendek),
